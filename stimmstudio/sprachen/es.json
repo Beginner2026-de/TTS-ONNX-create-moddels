@@ -280,5 +280,10 @@
  "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "Aquí no hay más sugerencias. Elige otra categoría o longitud.",
  "Meine Ziele": "Mis destinos",
  "Meine Ziele, eins pro Zeile:": "Mis destinos, uno por línea:",
- "Zum Beispiel: Arbeit, Oma, Ostsee": "Por ejemplo: trabajo, abuela, la playa"
+ "Zum Beispiel: Arbeit, Oma, Ostsee": "Por ejemplo: trabajo, abuela, la playa",
+ "Laute prüfen": "Revisar sonidos",
+ "Laute werden gezählt …": "Contando sonidos …",
+ "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Muy bien: los {anzahl} sonidos aparecen al menos {genug} veces.",
+ "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} de {anzahl} sonidos aparecen menos de {genug} veces. Palabras de ejemplo y cantidad actual:",
+ "{saetze} passende Sätze einfügen?": "¿Insertar {saetze} frases adecuadas?"
 }

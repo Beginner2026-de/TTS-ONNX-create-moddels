@@ -280,5 +280,10 @@
  "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "There are no more suggestions here. Choose another category or length.",
  "Meine Ziele": "My destinations",
  "Meine Ziele, eins pro Zeile:": "My destinations, one per line:",
- "Zum Beispiel: Arbeit, Oma, Ostsee": "For example: work, grandma, the seaside"
+ "Zum Beispiel: Arbeit, Oma, Ostsee": "For example: work, grandma, the seaside",
+ "Laute prüfen": "Check sounds",
+ "Laute werden gezählt …": "Counting sounds …",
+ "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Very good: all {anzahl} sounds occur at least {genug} times.",
+ "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} of {anzahl} sounds occur fewer than {genug} times. Example words and count so far:",
+ "{saetze} passende Sätze einfügen?": "Insert {saetze} matching sentences?"
 }

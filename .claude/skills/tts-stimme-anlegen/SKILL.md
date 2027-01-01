@@ -15,7 +15,8 @@ stimmen/<person>/<stil>/export/     piper/, android/
 
 - `.venv/bin/python -m stimmstudio.core.cli` `neue-person "Anna" --einverstanden`
 - `.venv/bin/python -m stimmstudio.core.cli` `neuer-stil anna "Ruhig" --sprache de_DE`
-- `.venv/bin/python -m stimmstudio.core.cli` `plane anna ruhig navigation --anzahl 100` (Themen: navigation, umgebung, allgemein, dialog, service)
+- `.venv/bin/python -m stimmstudio.core.cli` `plane anna ruhig navigation --anzahl 100` (Themen: alle, navigation, umgebung, ziele, allgemein, dialog, service, ausdruck; `--laenge kurz|mittel|lang`)
+- `.venv/bin/python -m stimmstudio.core.cli` `pruefe-laute anna ruhig` zeigt seltene Laute
 - `.venv/bin/python -m stimmstudio.core.cli` `umgebung "<Ort>" --umkreis 25` lädt Straßen und Orte für das Thema `umgebung`
 
 Zu welcher Kategorie ein Satz gehört, steht in `<stil>/kategorien.json`. Der Textplan mischt alle Kategorien gleichmäßig. Immer über `texte.nach_thema` und `texte.speichere` ändern, nie `textplan.txt` allein.

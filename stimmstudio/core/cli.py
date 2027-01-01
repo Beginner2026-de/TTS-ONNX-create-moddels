@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    erkennung, export, grundmodelle, karte, modelle, projekt, sicherung, texte, training, umgebung,
+    erkennung, export, grundmodelle, karte, laute, modelle, projekt, sicherung, texte, training, umgebung,
 )
 
 
@@ -56,6 +56,7 @@ def main(argumente: list[str] | None = None) -> int:
     b.add_argument("thema", choices=["alle", *texte.THEMEN])
     b.add_argument("--anzahl", type=int, default=50)
     b.add_argument("--laenge", default="", choices=texte.LAENGEN)
+    stilbefehl("pruefe-laute", "Zeigen, welche Laute in Plan und Aufnahmen selten sind")
     stilbefehl("pruefe-daten", "Aufnahmen und Texte prüfen")
     stilbefehl("pruefe-texte", "Vorlesefehler mit Spracherkennung suchen")
     b = stilbefehl("trainiere", "Training im Hintergrund starten")
@@ -191,6 +192,11 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         erkennung.pruefe(stil, lambda n: print(f"Abhören {n} %", flush=True))
         for fund in erkennung.funde(stil)[0]:
             print(f"{fund.clip.nummer}: „{fund.gehoert}“ statt „{fund.clip.text}“")
+    elif a.befehl == "pruefe-laute":
+        e = laute.pruefe(stil.textplan(), stil.sprache)
+        for laut, anzahl in e.fehlend.items():
+            print(f"{laut}  {anzahl}  {e.beispiele.get(laut, '')}")
+        print(f"{len(e.fehlend)} von {e.geprueft} Lauten sind selten")
     elif a.befehl == "trainiere":
         print("Prozess", training.starte(stil, a.grundmodell or next(
             m.id for m in grundmodelle.katalog() if m.sprache == stil.sprache), a.epochen, a.batch, a.fortsetzen))

@@ -280,5 +280,10 @@
  "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "Plus aucune suggestion ici. Choisis une autre catégorie ou longueur.",
  "Meine Ziele": "Mes destinations",
  "Meine Ziele, eins pro Zeile:": "Mes destinations, une par ligne :",
- "Zum Beispiel: Arbeit, Oma, Ostsee": "Par exemple : travail, mamie, la mer"
+ "Zum Beispiel: Arbeit, Oma, Ostsee": "Par exemple : travail, mamie, la mer",
+ "Laute prüfen": "Vérifier les sons",
+ "Laute werden gezählt …": "Comptage des sons …",
+ "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Très bien : les {anzahl} sons apparaissent au moins {genug} fois.",
+ "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} sons sur {anzahl} apparaissent moins de {genug} fois. Mots d'exemple et nombre actuel :",
+ "{saetze} passende Sätze einfügen?": "Insérer {saetze} phrases adaptées ?"
 }

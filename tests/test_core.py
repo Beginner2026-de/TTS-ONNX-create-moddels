@@ -10,7 +10,7 @@ import pytest
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, markierung, modelle, projekt, sicherung, texte, training,
+    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, sicherung, texte, training,
 )
 
 
@@ -461,3 +461,21 @@ def test_eigene_ziele(sprache):
     assert karte.umgebung() == {} and not any(texte.hinweise(s) for s in saetze)
     karte.vergiss()
     assert karte.ziele() == ["Oma", "Ostsee"]
+
+
+@pytest.mark.parametrize("sprache", projekt.SPRACHEN)
+def test_laute_finden_und_ergaenzen(sprache):
+    pytest.importorskip("piper_tts")
+    plan = texte.vorschlaege("navigation", sprache)[:15]
+    e = laute.pruefe(plan, sprache)
+    assert e.fehlend and e.beispiele.keys() <= e.fehlend.keys() and e.beispiele and e.geprueft > 20
+    neu = [s for zeilen in e.saetze.values() for s in zeilen]
+    assert 0 < len(neu) <= 60 and not set(neu) & set(plan)
+    danach = laute.pruefe(plan + neu, sprache)
+    assert len(danach.fehlend) < len(e.fehlend) / 2
+
+
+def test_zerleger_kennt_doppellaute_und_ich_laut():
+    pytest.importorskip("piper_tts")
+    zerlege = laute.Zerleger("de_DE")
+    assert "aɪ" in zerlege("weiter") and "aʊ" in zerlege("Ausfahrt") and "c\u0327" in zerlege("ich")

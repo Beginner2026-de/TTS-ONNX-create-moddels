@@ -1,11 +1,11 @@
 """Schritt 7: Festlegen, was gesprochen wird."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QPlainTextEdit, QSpinBox
+from PySide6.QtWidgets import QComboBox, QMessageBox, QPlainTextEdit, QSpinBox
 
-from ...core import karte, texte
+from ...core import karte, laute, texte
 from ...sprache import t
-from ..bausteine import Seite, knopf, melde, reihe, text
+from ..bausteine import Arbeit, Seite, knopf, melde, reihe, text
 from ..umgebung import UmgebungDialog
 
 
@@ -37,8 +37,11 @@ class TexteSeite(Seite):
         for schluessel, (name, *_) in texte.LAENGEN.items():
             self.laenge.addItem(t(name), schluessel)
         self.einfuegen = knopf(t("Vorschläge einfügen"), self._vorschlagen)
+        self.lautknopf = knopf(t("Laute prüfen"), self._pruefe_laute)
+        self.arbeit: Arbeit | None = None
         self.layout_.addLayout(reihe(self.thema, self.laenge, self.anzahl, self.einfuegen, None))
-        self.layout_.addLayout(reihe(knopf(t("Meine Umgebung …"), self._umgebung), None))
+        self.layout_.addLayout(reihe(
+            knopf(t("Meine Umgebung …"), self._umgebung), self.lautknopf, None))
         self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
         self.layout_.addWidget(self.feld, 1)
@@ -99,6 +102,43 @@ class TexteSeite(Seite):
         self.feld.setPlainText("\n".join(self._zeilen() + neu[: self.anzahl.value()]))
         if not neu:
             melde(self.meldung, t(KEINE), False)
+
+    def _pruefe_laute(self) -> None:
+        if self.arbeit:
+            return
+        stil, saetze = self.zustand.stil, list(set(self._alle()) | self._aufgenommen)
+        self.lautknopf.setEnabled(False)
+        melde(self.meldung, t("Laute werden gezählt …"))
+        self.arbeit = Arbeit(lambda: laute.pruefe(saetze, stil.sprache), self)
+        self.arbeit.ergebnis.connect(lambda e: stil == self.zustand.stil and self._zeige_laute(e))
+        self.arbeit.fehler.connect(lambda f: melde(self.meldung, str(f), False))
+        self.arbeit.finished.connect(self._laute_fertig)
+        self.arbeit.start()
+
+    def _laute_fertig(self) -> None:
+        self.arbeit = None
+        self.lautknopf.setEnabled(True)
+
+    def _zeige_laute(self, e: laute.Ergebnis) -> None:
+        self._zaehle()
+        if not self.isVisible():
+            return
+        if not e.fehlend:
+            melde(self.meldung, t("Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.",
+                                  anzahl=e.geprueft, genug=laute.GENUG), True)
+            return
+        liste = "<br>".join(
+            f"• {wort}: {e.fehlend[laut]}" + (f" ({laut})" if laut != wort else "")
+            for laut, wort in list(e.beispiele.items())[:12])
+        anzahl = sum(map(len, e.saetze.values()))
+        frage = t("{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. "
+                  "Beispielwörter und bisherige Anzahl:", fehlend=len(e.fehlend),
+                  anzahl=e.geprueft, genug=laute.GENUG) + f"<br><br>{liste}<br><br>" + t(
+                  "{saetze} passende Sätze einfügen?", saetze=anzahl)
+        if anzahl and QMessageBox.question(self, "Stimmstudio", frage) == QMessageBox.StandardButton.Yes:
+            for thema, zeilen in e.saetze.items():
+                self.teile[thema] = self.teile[thema] + zeilen
+            self._oeffne()
 
     def _zaehle(self) -> None:
         if not self._offen:

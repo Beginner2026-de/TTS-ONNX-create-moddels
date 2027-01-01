@@ -580,3 +580,23 @@ def test_ziele_eintragen(fenster, stil, monkeypatch):
     s.thema.setCurrentIndex(s.thema.findData("ziele"))
     s.einfuegen.click()
     assert s.thema.currentData() == "ziele" and "Neues Ziel: Oma." in s._zeilen()
+
+
+def test_laute_pruefen_fuegt_saetze_ein(app, fenster, stil, monkeypatch):
+    from stimmstudio.core import laute, projekt
+    ergebnisse = [laute.Ergebnis({"ʏ": 1}, {"ʏ": "fünf"}, {"dialog": ["Fünf Hütten."]}, 40),
+                  laute.Ergebnis({}, {}, {}, 40)]
+    fragen = []
+    monkeypatch.setattr(laute, "pruefe", lambda *_: ergebnisse.pop(0))
+    monkeypatch.setattr(QMessageBox, "question",
+                        lambda *a: fragen.append(a[2]) or QMessageBox.StandardButton.Yes)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.show()
+    fenster.oeffne(fenster.seiten.index(s))
+    s.lautknopf.click()
+    warte_auf(app, lambda: s.arbeit is None)
+    assert "fünf: 1" in fragen[0] and s.teile["dialog"] == ["Fünf Hütten."]
+    s.lautknopf.click()
+    warte_auf(app, lambda: s.arbeit is None)
+    assert "Alle 40 Laute" in s.meldung.text() and len(fragen) == 1
