@@ -3,10 +3,13 @@
 import json
 import random
 import re
+from collections import Counter
+from pathlib import Path
 
 from .. import pfade
 from ..sprache import t
 from . import karte, ortssaetze
+from .projekt import Stil, lies_json, schreibe_json
 
 WOERTER_PRO_MINUTE = 130
 
@@ -16,6 +19,7 @@ THEMEN = {
     "allgemein": "Allgemein",
     "dialog": "Gespräch",
     "service": "Service",
+    "eigene": "Eigene Sätze",
 }
 
 ENTFERNUNGEN = [
@@ -114,11 +118,47 @@ def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
         return navigationssaetze(sprache)
     if thema == "umgebung":
         return ortssaetze.saetze(karte.umgebung(), sprache)
+    if thema == "eigene":
+        return []
     if thema not in THEMEN:
         raise ValueError(t("Unbekanntes Thema: {thema}", thema=thema))
     zeilen = (pfade.TEXTE / sprache / f"{thema}.txt").read_text(encoding="utf-8").splitlines()
     # Ziffern werden je nach Sprecher verschieden gelesen, deshalb weglassen.
     return [z for z in zeilen if z and not any(c.isdigit() or c == "|" for c in z)]
+
+
+def _kategoriedatei(stil: Stil) -> Path:
+    return stil.ordner / "kategorien.json"
+
+
+def nach_thema(stil: Stil) -> dict[str, list[str]]:
+    """Der Textplan, aufgeteilt nach Themen. Unbekannte Sätze sind eigene."""
+    bekannt, plan = lies_json(_kategoriedatei(stil)), stil.textplan()
+    if any(satz not in bekannt for satz in plan):  # Plan aus einer älteren Fassung
+        for thema in THEMEN:
+            for satz in vorschlaege(thema, stil.sprache):
+                bekannt.setdefault(satz, thema)
+    teile: dict[str, list[str]] = {thema: [] for thema in THEMEN}
+    for satz in plan:
+        teile[bekannt.get(satz, "eigene")].append(satz)
+    return teile
+
+
+def speichere(stil: Stil, teile: dict[str, list[str]]) -> None:
+    """Schreibt alle Themen gleichmäßig gemischt in den Textplan."""
+    themen: dict[str, str] = {}
+    for thema, zeilen in teile.items():
+        for satz in zeilen:
+            themen.setdefault(" ".join(satz.split()), thema)
+    themen.pop("", None)
+    groesse = Counter(themen.values())
+    gezaehlt: Counter = Counter()
+    platz = {}
+    for satz, thema in themen.items():
+        platz[satz] = (gezaehlt[thema] + 0.5) / groesse[thema]
+        gezaehlt[thema] += 1
+    stil.setze_textplan(sorted(themen, key=platz.get))
+    schreibe_json(_kategoriedatei(stil), themen)
 
 
 def minuten(zeilen: list[str]) -> float:

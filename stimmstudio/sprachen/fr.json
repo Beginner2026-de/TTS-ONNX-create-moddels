@@ -34,7 +34,6 @@
  "• Ruhiger Raum mit Teppich, Vorhang oder Sofa, Fenster zu<br>• Mikrofon eine Handbreit neben dem Mund, Abstand immer gleich<br>• Vor und nach dem Satz kurz still sein<br>• Normal laut und gleichmäßig sprechen": "• Pièce calme avec tapis, rideau ou canapé, fenêtres fermées<br>• Micro à une largeur de main à côté de la bouche, toujours à la même distance<br>• Un court silence avant et après la phrase<br>• Parle à un volume normal et régulier",
  "Texte planen": "Préparer les textes",
  "Texte": "Textes",
- "Ein Satz pro Zeile. Schreib eigene Sätze oder füge Vorschläge ein. Gut ist eine Mischung aus Navigation und allgemeinen Sätzen. Ziel: etwa 60 Minuten.": "Une phrase par ligne. Écris tes propres phrases ou insère des suggestions. L'idéal est de mélanger navigation et phrases générales. Objectif : environ 60 minutes.",
  "Aufnehmen": "Enregistrer",
  "Aufnahme": "Enregistrement",
  "Aufnahmen prüfen und sichern": "Vérifier et sauvegarder les enregistrements",
@@ -185,7 +184,6 @@
  "Name des neuen Sprechstils": "Nom du nouveau style de parole",
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, enregistrements : {clips})",
  "Anlegen": "Créer",
- "{zeilen} Sätze, ungefähr {minuten:.0f} Minuten Sprechzeit.": "{zeilen} phrases, environ {minuten:.0f} minutes de parole.",
  "Eigene Sätze hier eingeben …": "Saisis ici tes propres phrases …",
  "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "Toutes les suggestions de ce thème sont déjà insérées.",
  "Sätze": "phrases",
@@ -270,5 +268,8 @@
  "Diese Adresse wurde nicht gefunden.": "Cette adresse est introuvable.",
  "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "OpenStreetMap ne répond pas pour le moment. Réessaie plus tard.",
  "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Rien trouvé dans ce rayon. Choisis-en un plus grand.",
- "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Rues : {strassen}, lieux : {orte}, autoroutes : {autobahnen}, sorties : {ausfahrten}"
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Rues : {strassen}, lieux : {orte}, autoroutes : {autobahnen}, sorties : {ausfahrten}",
+ "Eigene Sätze": "Mes phrases",
+ "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Chaque catégorie a sa propre liste, une phrase par ligne. L'idéal est d'en mélanger plusieurs. Elles alternent à l'enregistrement. Objectif : environ 60 minutes.",
+ "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Ici {hier} phrases, dont {fertig} enregistrées. Toutes les catégories : {alle} phrases, environ {minuten:.0f} minutes."
 }

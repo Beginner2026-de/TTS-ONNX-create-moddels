@@ -14,20 +14,24 @@ class TexteSeite(Seite):
     kurz = "Texte"
     braucht = "stil"
     hinweis = (
-        "Ein Satz pro Zeile. Schreib eigene Sätze oder füge Vorschläge ein. Gut ist eine Mischung "
-        "aus Navigation und allgemeinen Sätzen. Ziel: etwa 60 Minuten."
+        "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. "
+        "Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten."
     )
 
     def baue(self) -> None:
+        self.teile: dict[str, list[str]] = {}
+        self._offen = ""  # Kategorie, deren Sätze gerade im Feld stehen
+        self._aufgenommen: set[str] = set()
         self.thema = QComboBox()
-        for schluessel, name in texte.THEMEN.items():
-            self.thema.addItem(t(name), schluessel)
+        self.thema.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        for schluessel in texte.THEMEN:
+            self.thema.addItem("", schluessel)
+        self.thema.currentIndexChanged.connect(lambda _: self._wechsle())
         self.anzahl = QSpinBox(minimum=5, maximum=500, value=50, singleStep=10, suffix=" " + t("Sätze"))
         self.anzahl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.layout_.addLayout(reihe(
-            self.thema, self.anzahl, knopf(t("Vorschläge einfügen"), self._vorschlagen), None,
-            knopf(t("Meine Umgebung …"), self._umgebung)
-        ))
+        self.einfuegen = knopf(t("Vorschläge einfügen"), self._vorschlagen)
+        self.layout_.addLayout(reihe(self.thema, self.anzahl, self.einfuegen, None))
+        self.layout_.addLayout(reihe(knopf(t("Meine Umgebung …"), self._umgebung), None))
         self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
         self.layout_.addWidget(self.feld, 1)
@@ -35,10 +39,24 @@ class TexteSeite(Seite):
         self.layout_.addWidget(self.meldung)
 
     def zeige(self) -> None:
-        self.feld.setPlainText("\n".join(self.zustand.stil.textplan()))
+        stil = self.zustand.stil
+        self.teile = texte.nach_thema(stil)
+        self._aufgenommen = {c.text for c in stil.clips() if c.audio.exists()}
+        self._oeffne()
+
+    def _oeffne(self) -> None:
+        self._offen = ""
+        self.feld.setPlainText("\n".join(self.teile[self.thema.currentData()]))
+        self._offen = self.thema.currentData()
+        self.einfuegen.setEnabled(self._offen != "eigene")
+        self._zaehle()
+
+    def _wechsle(self) -> None:
+        if self.teile:
+            self._oeffne()
 
     def _zeilen(self) -> list[str]:
-        return [z.strip() for z in self.feld.toPlainText().splitlines() if z.strip()]
+        return [" ".join(z.split()) for z in self.feld.toPlainText().splitlines() if z.strip()]
 
     def _umgebung(self) -> None:
         UmgebungDialog(self).exec()
@@ -46,20 +64,29 @@ class TexteSeite(Seite):
             self.thema.setCurrentIndex(self.thema.findData("umgebung"))
 
     def _vorschlagen(self) -> None:
-        if self.thema.currentData() == "umgebung" and not karte.umgebung():
+        if self._offen == "umgebung" and not karte.umgebung():
             self._umgebung()
             if not karte.umgebung():
                 return
-        vorhanden = self._zeilen()
-        alle = texte.vorschlaege(self.thema.currentData(), self.zustand.stil.sprache)
+        vorhanden = {satz for zeilen in self.teile.values() for satz in zeilen} | self._aufgenommen
+        alle = texte.vorschlaege(self._offen, self.zustand.stil.sprache)
         neu = [satz for satz in alle if satz not in vorhanden]
-        self.feld.setPlainText("\n".join(vorhanden + neu[: self.anzahl.value()]))
+        self.feld.setPlainText("\n".join(self._zeilen() + neu[: self.anzahl.value()]))
         if not neu:
             melde(self.meldung, t("Zu diesem Thema sind schon alle Vorschläge eingefügt."), False)
 
     def _zaehle(self) -> None:
-        zeilen = self._zeilen()
-        inhalt = t("{zeilen} Sätze, ungefähr {minuten:.0f} Minuten Sprechzeit.", zeilen=len(zeilen), minuten=texte.minuten(zeilen))
+        if not self._offen:
+            return
+        zeilen = self.teile[self._offen] = self._zeilen()
+        for i in range(self.thema.count()):
+            schluessel = self.thema.itemData(i)
+            self.thema.setItemText(i, f"{t(texte.THEMEN[schluessel])} ({len(self.teile[schluessel])})")
+        alle = {satz for teil in self.teile.values() for satz in teil}
+        inhalt = t("Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, "
+                   "ungefähr {minuten:.0f} Minuten.", hier=len(zeilen),
+                   fertig=sum(z in self._aufgenommen for z in zeilen), alle=len(alle),
+                   minuten=texte.minuten(list(alle)))
         funde = [(z, h) for z in zeilen for h in texte.hinweise(z)]
         if funde:
             melde(self.meldung, f"{inhalt} {funde[0][1]} („{funde[0][0][:60]}“)", False)
@@ -68,7 +95,7 @@ class TexteSeite(Seite):
         self.stand_geaendert.emit()
 
     def verlasse(self) -> None:
-        self.zustand.stil.setze_textplan(self._zeilen())
+        texte.speichere(self.zustand.stil, self.teile)
 
     def erledigt(self) -> bool:
-        return bool(self._zeilen())
+        return any(self.teile.values())

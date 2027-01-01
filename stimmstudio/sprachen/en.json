@@ -34,7 +34,6 @@
  "• Ruhiger Raum mit Teppich, Vorhang oder Sofa, Fenster zu<br>• Mikrofon eine Handbreit neben dem Mund, Abstand immer gleich<br>• Vor und nach dem Satz kurz still sein<br>• Normal laut und gleichmäßig sprechen": "• Quiet room with a carpet, curtain or sofa, windows closed<br>• Microphone a hand's width beside your mouth, always at the same distance<br>• Stay silent briefly before and after the sentence<br>• Speak at a normal, even volume",
  "Texte planen": "Plan the texts",
  "Texte": "Texts",
- "Ein Satz pro Zeile. Schreib eigene Sätze oder füge Vorschläge ein. Gut ist eine Mischung aus Navigation und allgemeinen Sätzen. Ziel: etwa 60 Minuten.": "One sentence per line. Write your own sentences or insert suggestions. A mix of navigation and general sentences works well. Goal: about 60 minutes.",
  "Aufnehmen": "Record",
  "Aufnahme": "Recording",
  "Aufnahmen prüfen und sichern": "Check and back up recordings",
@@ -185,7 +184,6 @@
  "Name des neuen Sprechstils": "Name of the new speaking style",
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, recordings: {clips})",
  "Anlegen": "Create",
- "{zeilen} Sätze, ungefähr {minuten:.0f} Minuten Sprechzeit.": "{zeilen} sentences, about {minuten:.0f} minutes of speech.",
  "Eigene Sätze hier eingeben …": "Enter your own sentences here …",
  "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "All suggestions on this topic have already been inserted.",
  "Sätze": "sentences",
@@ -270,5 +268,8 @@
  "Diese Adresse wurde nicht gefunden.": "This address was not found.",
  "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "OpenStreetMap is not responding right now. Please try again later.",
  "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Nothing was found within this radius. Choose a larger one.",
- "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Roads: {strassen}, places: {orte}, motorways: {autobahnen}, exits: {ausfahrten}"
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Roads: {strassen}, places: {orte}, motorways: {autobahnen}, exits: {ausfahrten}",
+ "Eigene Sätze": "My own sentences",
+ "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Each category has its own list, one sentence per line. A mix of several works well. They alternate while recording. Goal: about 60 minutes.",
+ "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Here {hier} sentences, {fertig} of them recorded. All categories: {alle} sentences, about {minuten:.0f} minutes."
 }

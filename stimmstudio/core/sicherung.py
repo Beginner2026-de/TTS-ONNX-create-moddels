@@ -10,7 +10,8 @@ from ..sprache import t
 
 
 def dateien() -> list[Path]:
-    muster = ("*/person.json", "*/*/stil.json", "*/*/textplan.txt", "*/*/trainingsdaten/*/*")
+    muster = ("*/person.json", "*/*/stil.json", "*/*/textplan.txt", "*/*/kategorien.json",
+              "*/*/trainingsdaten/*/*")
     return sorted(p for m in muster for p in pfade.STIMMEN.glob(m) if p.is_file())
 
 

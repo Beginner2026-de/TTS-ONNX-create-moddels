@@ -62,6 +62,7 @@ def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkey
     fenster.weiter.click()
     fenster.weiter.click()
     texte = seite(fenster, "Texte")
+    texte.thema.setCurrentIndex(texte.thema.findData("eigene"))
     texte.feld.setPlainText("Erster Satz.\nZweiter Satz.")
     fenster.weiter.click()
 
@@ -516,3 +517,26 @@ def test_auch_qt_fenster_sind_dunkel_und_uebersetzt(app):
         f.uebersetze_qt(app)
         kasten = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         assert kasten.buttons()[0].text().replace("&", "") == erwartet
+
+
+def test_texte_zeigen_nur_die_gewaehlte_kategorie(fenster, stil, sprache):
+    from stimmstudio.core import projekt, texte
+    navi = texte.vorschlaege("navigation")[:2]
+    stil.setze_textplan(navi)
+    audio.schreibe(stil.neuer_clip(navi[0]).audio, *sprache)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    assert s.feld.toPlainText().splitlines() == navi and "davon 1 aufgenommen" in s.meldung.text()
+    s.thema.setCurrentIndex(s.thema.findData("allgemein"))
+    assert s.feld.toPlainText() == ""
+    s.anzahl.setValue(5)
+    s.einfuegen.click()
+    s.einfuegen.click()
+    assert len(set(s._zeilen())) == 10 and s.thema.currentText() == "Allgemein (10)"
+    s.thema.setCurrentIndex(s.thema.findData("navigation"))
+    assert s._zeilen() == navi
+    fenster.oeffne(0)
+    assert len(stil.textplan()) == 12 and len(stil.offene_texte()) == 11
+    fenster.oeffne(fenster.seiten.index(s))
+    assert len(s.teile["allgemein"]) == 10

@@ -34,7 +34,6 @@
  "• Ruhiger Raum mit Teppich, Vorhang oder Sofa, Fenster zu<br>• Mikrofon eine Handbreit neben dem Mund, Abstand immer gleich<br>• Vor und nach dem Satz kurz still sein<br>• Normal laut und gleichmäßig sprechen": "• Stanza silenziosa con tappeto, tenda o divano, finestre chiuse<br>• Microfono a un palmo di lato dalla bocca, sempre alla stessa distanza<br>• Breve silenzio prima e dopo la frase<br>• Parla a volume normale e costante",
  "Texte planen": "Preparare i testi",
  "Texte": "Testi",
- "Ein Satz pro Zeile. Schreib eigene Sätze oder füge Vorschläge ein. Gut ist eine Mischung aus Navigation und allgemeinen Sätzen. Ziel: etwa 60 Minuten.": "Una frase per riga. Scrivi frasi tue o inserisci i suggerimenti. L'ideale è mescolare navigazione e frasi generali. Obiettivo: circa 60 minuti.",
  "Aufnehmen": "Registrare",
  "Aufnahme": "Registrazione",
  "Aufnahmen prüfen und sichern": "Controllare e salvare le registrazioni",
@@ -185,7 +184,6 @@
  "Name des neuen Sprechstils": "Nome del nuovo stile di voce",
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, registrazioni: {clips})",
  "Anlegen": "Crea",
- "{zeilen} Sätze, ungefähr {minuten:.0f} Minuten Sprechzeit.": "{zeilen} frasi, circa {minuten:.0f} minuti di parlato.",
  "Eigene Sätze hier eingeben …": "Scrivi qui le tue frasi …",
  "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "Tutti i suggerimenti su questo argomento sono già inseriti.",
  "Sätze": "frasi",
@@ -270,5 +268,8 @@
  "Diese Adresse wurde nicht gefunden.": "Indirizzo non trovato.",
  "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "OpenStreetMap non risponde al momento. Riprova più tardi.",
  "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Non è stato trovato nulla in questo raggio. Scegline uno più grande.",
- "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Strade: {strassen}, luoghi: {orte}, autostrade: {autobahnen}, uscite: {ausfahrten}"
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Strade: {strassen}, luoghi: {orte}, autostrade: {autobahnen}, uscite: {ausfahrten}",
+ "Eigene Sätze": "Le mie frasi",
+ "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Ogni categoria ha la sua lista, una frase per riga. L'ideale è mescolarne diverse. Durante la registrazione si alternano. Obiettivo: circa 60 minuti.",
+ "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Qui {hier} frasi, {fertig} già registrate. Tutte le categorie: {alle} frasi, circa {minuten:.0f} minuti."
 }

@@ -34,7 +34,6 @@
  "• Ruhiger Raum mit Teppich, Vorhang oder Sofa, Fenster zu<br>• Mikrofon eine Handbreit neben dem Mund, Abstand immer gleich<br>• Vor und nach dem Satz kurz still sein<br>• Normal laut und gleichmäßig sprechen": "• Ambiente silencioso com tapete, cortina ou sofá, janelas fechadas<br>• Microfone a um palmo ao lado da boca, sempre à mesma distância<br>• Um breve silêncio antes e depois da frase<br>• Fale em volume normal e constante",
  "Texte planen": "Planejar os textos",
  "Texte": "Textos",
- "Ein Satz pro Zeile. Schreib eigene Sätze oder füge Vorschläge ein. Gut ist eine Mischung aus Navigation und allgemeinen Sätzen. Ziel: etwa 60 Minuten.": "Uma frase por linha. Escreva suas próprias frases ou insira sugestões. O ideal é misturar navegação e frases gerais. Meta: cerca de 60 minutos.",
  "Aufnehmen": "Gravar",
  "Aufnahme": "Gravação",
  "Aufnahmen prüfen und sichern": "Verificar e salvar as gravações",
@@ -185,7 +184,6 @@
  "Name des neuen Sprechstils": "Nome do novo estilo de fala",
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, gravações: {clips})",
  "Anlegen": "Criar",
- "{zeilen} Sätze, ungefähr {minuten:.0f} Minuten Sprechzeit.": "{zeilen} frases, cerca de {minuten:.0f} minutos de fala.",
  "Eigene Sätze hier eingeben …": "Digite aqui suas próprias frases …",
  "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "Todas as sugestões deste tema já foram inseridas.",
  "Sätze": "frases",
@@ -270,5 +268,8 @@
  "Diese Adresse wurde nicht gefunden.": "Endereço não encontrado.",
  "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "O OpenStreetMap não está respondendo agora. Tente mais tarde.",
  "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Nada foi encontrado neste raio. Escolha um maior.",
- "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Ruas: {strassen}, lugares: {orte}, rodovias: {autobahnen}, saídas: {ausfahrten}"
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Ruas: {strassen}, lugares: {orte}, rodovias: {autobahnen}, saídas: {ausfahrten}",
+ "Eigene Sätze": "Minhas frases",
+ "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Cada categoria tem sua própria lista, uma frase por linha. O ideal é misturar várias. Na gravação elas se alternam. Meta: cerca de 60 minutos.",
+ "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Aqui {hier} frases, {fertig} já gravadas. Todas as categorias: {alle} frases, cerca de {minuten:.0f} minutos."
 }

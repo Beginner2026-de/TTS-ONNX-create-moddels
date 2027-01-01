@@ -18,6 +18,8 @@ stimmen/<person>/<stil>/export/     piper/, android/
 - `.venv/bin/python -m stimmstudio.core.cli` `plane anna ruhig navigation --anzahl 100` (Themen: navigation, umgebung, allgemein, dialog, service)
 - `.venv/bin/python -m stimmstudio.core.cli` `umgebung "<Ort>" --umkreis 25` lädt Straßen und Orte für das Thema `umgebung`
 
+Zu welcher Kategorie ein Satz gehört, steht in `<stil>/kategorien.json`. Der Textplan mischt alle Kategorien gleichmäßig. Immer über `texte.nach_thema` und `texte.speichere` ändern, nie `textplan.txt` allein.
+
 ## Regeln
 
 - `meine_orte.json` verrät den Wohnort: nie committen, nie ausgeben. Zum Testen eine öffentliche Adresse und einen anderen `pfade.KARTE` nehmen.

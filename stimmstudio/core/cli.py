@@ -163,9 +163,11 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
 
     stil = projekt.finde_stil(a.person, a.stil)
     if a.befehl == "plane":
+        teile = texte.nach_thema(stil)
         plan = stil.textplan()
         neu = [t for t in texte.vorschlaege(a.thema, stil.sprache) if t not in plan][: a.anzahl]
-        stil.setze_textplan(plan + neu)
+        teile[a.thema] += neu
+        texte.speichere(stil, teile)
         print(f"{len(neu)} neu, {texte.minuten(stil.textplan()):.0f} Minuten geplant")
     elif a.befehl == "pruefe-daten":
         p = training.pruefe_daten(stil)

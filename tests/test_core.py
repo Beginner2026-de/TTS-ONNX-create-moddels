@@ -67,7 +67,7 @@ def test_bearbeiten(sprache):
 
 
 def test_vorschlaege_sind_sprechbar():
-    for thema in set(texte.THEMEN) - {"umgebung"}:
+    for thema in set(texte.THEMEN) - {"umgebung", "eigene"}:
         zeilen = texte.vorschlaege(thema)
         assert len(zeilen) == len(set(zeilen)) > 200
         assert not [z for z in zeilen if any(c.isdigit() for c in z) or "|" in z]
@@ -304,7 +304,7 @@ def test_oberflaeche_folgt_einstellung_dann_system(monkeypatch):
 
 @pytest.mark.parametrize("sprache", projekt.SPRACHEN)
 def test_vorschlaege_in_jeder_sprache(sprache):
-    for thema in set(texte.THEMEN) - {"umgebung"}:
+    for thema in set(texte.THEMEN) - {"umgebung", "eigene"}:
         zeilen = texte.vorschlaege(thema, sprache)
         assert len(zeilen) == len(set(zeilen)) or thema != "navigation"
         assert len(set(zeilen)) > 100, thema
@@ -409,3 +409,18 @@ def test_karte_meldet_fehler_verstaendlich(monkeypatch):
     monkeypatch.setattr(karte, "_lade", kaputt)
     with pytest.raises(RuntimeError, match="antwortet"):
         karte.suche("Musterstadt")
+
+
+def test_textplan_nach_kategorien(stil):
+    navi, allgemein = texte.vorschlaege("navigation")[:4], texte.vorschlaege("allgemein")[:2]
+    stil.setze_textplan(navi + ["Mein Satz."] + allgemein)  # alter Plan ohne Kategorien
+    teile = texte.nach_thema(stil)
+    assert teile["navigation"] == navi and teile["allgemein"] == allgemein
+    assert teile["eigene"] == ["Mein Satz."]
+    teile["service"] = ["  Neu   hier. ", "Mein Satz."]
+    texte.speichere(stil, teile)
+    plan = stil.textplan()
+    assert sorted(plan) == sorted([*navi, *allgemein, "Mein Satz.", "Neu hier."])
+    assert plan[:4] != navi  # Kategorien wechseln sich ab
+    assert [z for z in plan if z in navi] == navi
+    assert texte.nach_thema(stil)["service"] == ["Neu hier.", "Mein Satz."]

@@ -134,7 +134,8 @@ Geprüft am Quellcode von Version 4.1, noch nicht auf einem Handy getestet.
 stimmen/                     nur lokal, nie auf GitHub
 └── <person>/
     └── <sprechstil>/        zum Beispiel ruhig, froehlich, navigation
-        ├── textplan.txt
+        ├── textplan.txt         alle geplanten Sätze, gemischt
+        ├── kategorien.json      Kategorie jedes Satzes
         ├── trainingsdaten/
         │   ├── 0001/        original.wav, audio.wav, text.txt
         │   └── 0002/
