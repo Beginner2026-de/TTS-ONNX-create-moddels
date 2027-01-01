@@ -6,7 +6,6 @@ from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, Qt, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QMessageBox, QProgressBar, QVBoxLayout, QWidget,
 )
@@ -17,6 +16,7 @@ from ...core.projekt import Clip
 from ...sprache import t
 from .. import ton
 from ..bausteine import Seite, knopf, komma, melde, reihe, text
+from ..taste import Aufnahmetaste
 
 
 class Zuhoerer(QObject):
@@ -69,14 +69,14 @@ class AufnahmeSeite(Seite):
         self.pegel = QProgressBar(textVisible=False)
         self.layout_.addWidget(self.pegel)
         self.aufnehmen = knopf(t("Aufnehmen"), self._umschalten, "aufnahme")
-        self.aufnehmen.setToolTip(t("Leertaste"))
         self.anhoeren = knopf(t("Anhören"), lambda: self.spieler.spiele(self.clip.audio))
         self.naechster = knopf(t("Nächster Satz"), self._naechster, "haupt")
         self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None, self.naechster))
         self.automatisch = QCheckBox(t("Nach einer guten Aufnahme gleich zum nächsten Satz"))
         self.automatisch.setChecked(einstellungen.lies("automatisch_weiter", False))
         self.automatisch.toggled.connect(lambda an: einstellungen.setze("automatisch_weiter", an))
-        self.layout_.addWidget(self.automatisch)
+        self.taste = Aufnahmetaste(self, self._umschalten)
+        self.layout_.addLayout(reihe(self.automatisch, None, self.taste))
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
 
@@ -109,11 +109,9 @@ class AufnahmeSeite(Seite):
         self.zuhoerer.fertig.connect(self._gehoert)
         for k in (self.aufnehmen, self.anhoeren, self.naechster, self.automatisch):
             k.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        kuerzel = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
-        kuerzel.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        kuerzel.activated.connect(self._umschalten)
 
     def zeige(self) -> None:
+        self.taste.lade()
         clip, self.zustand.clip = self.zustand.clip, None
         if clip and clip.ordner.exists() and clip.stil == self.zustand.stil:
             self._oeffne(clip, clip.text)
@@ -145,7 +143,7 @@ class AufnahmeSeite(Seite):
         self.spieler.stoppe()
         self.clip, self.satz = clip, satz
         self.anzeige.setText(escape(satz) or t("Kein offener Satz. Weitere Texte gibt es im Schritt davor."))
-        melde(self.meldung, t("Taste zum Starten und Stoppen: Leertaste"))
+        melde(self.meldung, "")
         self._liste()
         self._zeige_ton()
 
@@ -192,12 +190,13 @@ class AufnahmeSeite(Seite):
             self.spieler.stoppe()
             if self.rekorder.starte():
                 self.aufnehmen.setText(t("Stopp"))
-                for teil in (self.auswahl, self.anhoeren, self.naechster, self.werkzeuge):
+                for teil in (self.auswahl, self.anhoeren, self.naechster, self.werkzeuge, self.taste):
                     teil.setEnabled(False)
                 melde(self.meldung, t("Aufnahme läuft …"))
             return
         samples = self.rekorder.stoppe()
         self.auswahl.setEnabled(True)
+        self.taste.setEnabled(True)
         self.werkzeuge.setEnabled(True)
         b = audio.bewerte(samples, audio.AUFNAHMERATE)
         if not len(samples) or b.sprache_db < -60:
@@ -218,7 +217,8 @@ class AufnahmeSeite(Seite):
         elif self.automatisch.isChecked() and self.zustand.stil.offene_texte():
             nummer = self.clip.nummer
             self._naechster()
-            melde(self.meldung, t("Aufnahme {nummer} ist gut. Weiter mit der Leertaste.", nummer=nummer), True)
+            melde(self.meldung, t(
+                "Aufnahme {nummer} ist gut. Weiter mit: {taste}", nummer=nummer, taste=self.taste.name), True)
 
     def _auswahl(self) -> None:
         self.schneiden.setEnabled(self.welle.auswahl is not None)

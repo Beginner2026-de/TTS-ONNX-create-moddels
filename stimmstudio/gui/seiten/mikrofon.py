@@ -10,6 +10,7 @@ from ...core import audio, projekt, texte
 from ...sprache import t
 from .. import ton
 from ..bausteine import Seite, knopf, melde, reihe, text
+from ..taste import Aufnahmetaste
 
 
 class MikrofonSeite(Seite):
@@ -39,7 +40,8 @@ class MikrofonSeite(Seite):
         self.aufnehmen = knopf(t("Testaufnahme starten"), self._umschalten, "aufnahme")
         self.anhoeren = knopf(t("Anhören"), self._anhoeren)
         self.anhoeren.setEnabled(False)
-        self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None))
+        self.taste = Aufnahmetaste(self, self._umschalten)
+        self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None, self.taste))
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
         self.layout_.addStretch()
@@ -51,6 +53,7 @@ class MikrofonSeite(Seite):
         self.datei = Path(self._ordner.name) / "test.wav"
 
     def zeige(self) -> None:
+        self.taste.lade()
         stil = self.zustand.stil
         self.satz.setText(texte.testsatz(stil.sprache if stil else projekt.standardsprache()))
         self.mikrofon.lade()
@@ -64,11 +67,13 @@ class MikrofonSeite(Seite):
             if self.rekorder.starte():
                 self.aufnehmen.setText(t("Stopp"))
                 self.mikrofon.setEnabled(False)
+                self.taste.setEnabled(False)
                 melde(self.meldung, t("Aufnahme läuft …"))
             return
         samples = self.rekorder.stoppe()
         self.aufnehmen.setText(t("Testaufnahme starten"))
         self.mikrofon.setEnabled(True)
+        self.taste.setEnabled(True)
         b = audio.bewerte(samples, audio.AUFNAHMERATE)
         if len(samples):
             audio.schreibe(self.datei, samples, audio.AUFNAHMERATE)

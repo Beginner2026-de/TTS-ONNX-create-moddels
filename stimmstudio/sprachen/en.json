@@ -125,7 +125,6 @@
  "Auswahl behalten": "Keep selection",
  "Mit der Maus einen Bereich in der Wellenform markieren": "Mark a range in the waveform with the mouse",
  "Nächster offener Satz ({offen} offen, {clips} aufgenommen)": "Next open sentence ({offen} open, {clips} recorded)",
- "Taste zum Starten und Stoppen: Leertaste": "Key to start and stop: space bar",
  "Alle geplanten Sätze sind aufgenommen.": "All planned sentences are recorded.",
  "Kein offener Satz. Weitere Texte gibt es im Schritt davor.": "No open sentence. You can add more texts in the previous step.",
  "Neu aufnehmen": "Record again",
@@ -138,7 +137,6 @@
  "Stopp": "Stop",
  "Aufnahme läuft …": "Recording …",
  "Es wurde nichts gespeichert.": "Nothing was saved.",
- "Aufnahme {nummer} ist gut. Weiter mit der Leertaste.": "Recording {nummer} is good. Press the space bar to continue.",
  "Modell erzeugen": "Create model",
  "Mit Piper anhören": "Listen with Piper",
  "Wie am Handy anhören": "Listen as on the phone",
@@ -242,5 +240,9 @@
  "kein Gerät": "no device",
  "Wie im System eingestellt ({name})": "As set in the system ({name})",
  "Kein Mikrofon gefunden.": "No microphone found.",
- "Das Mikrofon lässt sich nicht öffnen.": "The microphone cannot be opened."
+ "Das Mikrofon lässt sich nicht öffnen.": "The microphone cannot be opened.",
+ "Anklicken und die gewünschte Taste drücken. Esc bricht ab.": "Click, then press the key you want. Esc cancels.",
+ "Taste: {taste}": "Key: {taste}",
+ "Taste drücken …": "Press a key …",
+ "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "Recording {nummer} is good. Continue with: {taste}"
 }

@@ -125,7 +125,6 @@
  "Auswahl behalten": "Garder la sélection",
  "Mit der Maus einen Bereich in der Wellenform markieren": "Sélectionne une zone de l'onde avec la souris",
  "Nächster offener Satz ({offen} offen, {clips} aufgenommen)": "Prochaine phrase à faire ({offen} à faire, {clips} enregistrées)",
- "Taste zum Starten und Stoppen: Leertaste": "Touche pour démarrer et arrêter : barre d'espace",
  "Alle geplanten Sätze sind aufgenommen.": "Toutes les phrases prévues sont enregistrées.",
  "Kein offener Satz. Weitere Texte gibt es im Schritt davor.": "Aucune phrase à faire. Tu peux ajouter des textes à l'étape précédente.",
  "Neu aufnehmen": "Réenregistrer",
@@ -138,7 +137,6 @@
  "Stopp": "Arrêter",
  "Aufnahme läuft …": "Enregistrement en cours …",
  "Es wurde nichts gespeichert.": "Rien n'a été enregistré.",
- "Aufnahme {nummer} ist gut. Weiter mit der Leertaste.": "L'enregistrement {nummer} est bon. Continue avec la barre d'espace.",
  "Modell erzeugen": "Créer le modèle",
  "Mit Piper anhören": "Écouter avec Piper",
  "Wie am Handy anhören": "Écouter comme sur le téléphone",
@@ -242,5 +240,9 @@
  "kein Gerät": "aucun appareil",
  "Wie im System eingestellt ({name})": "Comme dans le système ({name})",
  "Kein Mikrofon gefunden.": "Aucun micro trouvé.",
- "Das Mikrofon lässt sich nicht öffnen.": "Impossible d'ouvrir le micro."
+ "Das Mikrofon lässt sich nicht öffnen.": "Impossible d'ouvrir le micro.",
+ "Anklicken und die gewünschte Taste drücken. Esc bricht ab.": "Clique, puis appuie sur la touche voulue. Échap annule.",
+ "Taste: {taste}": "Touche : {taste}",
+ "Taste drücken …": "Appuie sur une touche …",
+ "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "L'enregistrement {nummer} est bon. Continue avec : {taste}"
 }

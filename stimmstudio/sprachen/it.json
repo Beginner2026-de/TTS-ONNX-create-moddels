@@ -125,7 +125,6 @@
  "Auswahl behalten": "Mantieni selezione",
  "Mit der Maus einen Bereich in der Wellenform markieren": "Seleziona una parte dell'onda con il mouse",
  "Nächster offener Satz ({offen} offen, {clips} aufgenommen)": "Prossima frase da registrare ({offen} da fare, {clips} registrate)",
- "Taste zum Starten und Stoppen: Leertaste": "Tasto per avviare e fermare: barra spaziatrice",
  "Alle geplanten Sätze sind aufgenommen.": "Tutte le frasi previste sono registrate.",
  "Kein offener Satz. Weitere Texte gibt es im Schritt davor.": "Nessuna frase da registrare. Puoi aggiungere testi nel passo precedente.",
  "Neu aufnehmen": "Registra di nuovo",
@@ -138,7 +137,6 @@
  "Stopp": "Ferma",
  "Aufnahme läuft …": "Registrazione in corso …",
  "Es wurde nichts gespeichert.": "Non è stato salvato nulla.",
- "Aufnahme {nummer} ist gut. Weiter mit der Leertaste.": "La registrazione {nummer} è buona. Continua con la barra spaziatrice.",
  "Modell erzeugen": "Crea modello",
  "Mit Piper anhören": "Ascolta con Piper",
  "Wie am Handy anhören": "Ascolta come sul telefono",
@@ -242,5 +240,9 @@
  "kein Gerät": "nessun dispositivo",
  "Wie im System eingestellt ({name})": "Come nel sistema ({name})",
  "Kein Mikrofon gefunden.": "Nessun microfono trovato.",
- "Das Mikrofon lässt sich nicht öffnen.": "Impossibile aprire il microfono."
+ "Das Mikrofon lässt sich nicht öffnen.": "Impossibile aprire il microfono.",
+ "Anklicken und die gewünschte Taste drücken. Esc bricht ab.": "Fai clic e premi il tasto desiderato. Esc annulla.",
+ "Taste: {taste}": "Tasto: {taste}",
+ "Taste drücken …": "Premi un tasto …",
+ "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "La registrazione {nummer} è buona. Continua con: {taste}"
 }

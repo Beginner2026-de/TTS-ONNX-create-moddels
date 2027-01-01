@@ -264,3 +264,50 @@ def test_grundmodelle_passen_zum_sprechstil(fenster):
     fenster.oeffne(fenster.seiten.index(s))
     sichtbar = [z.modell.sprache for z in s.zeilen if not z.isHidden()]
     assert sichtbar and set(sichtbar) == {"es_ES"}
+
+
+@pytest.mark.parametrize("name", ["Mikrofon", "Aufnahme"])
+def test_eigene_aufnahmetaste(app, fenster, stil, name):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from stimmstudio.core import einstellungen, projekt
+    stil.setze_textplan(["Eins."])
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, name)
+    gedrueckt = []
+    s._umschalten = lambda: gedrueckt.append(1)
+    s.taste._kuerzel.activated.disconnect()
+    s.taste._kuerzel.activated.connect(lambda: s._umschalten())
+    fenster.show()
+    fenster.activateWindow()
+    assert QTest.qWaitForWindowActive(fenster)
+    fenster.oeffne(fenster.seiten.index(s))
+    app.processEvents()
+
+    fenster.leiste.setFocus()  # wirkt auch, wenn gerade etwas anderes angeklickt war
+    QTest.keyClick(fenster.leiste, Qt.Key.Key_Space)
+    assert len(gedrueckt) == 1
+
+    def waehle(taste, zusatz=Qt.KeyboardModifier.NoModifier):
+        QTest.mouseClick(s.taste, Qt.MouseButton.LeftButton)
+        QTest.keyClick(s.taste, taste, zusatz)
+
+    waehle(Qt.Key.Key_Space)  # die bisherige Taste darf dabei nichts auslösen
+    waehle(Qt.Key.Key_Escape)
+    assert len(gedrueckt) == 1 and s.taste.text() == "Taste: Leertaste"
+    for taste, zusatz, gemerkt in (
+        (Qt.Key.Key_F9, Qt.KeyboardModifier.NoModifier, "F9"),
+        (Qt.Key.Key_Tab, Qt.KeyboardModifier.NoModifier, "Tab"),
+        (Qt.Key.Key_Enter, Qt.KeyboardModifier.KeypadModifier, "Enter"),
+        (Qt.Key.Key_R, Qt.KeyboardModifier.ControlModifier, "Ctrl+R"),
+    ):
+        gedrueckt.clear()
+        waehle(taste, zusatz)
+        assert einstellungen.lies("aufnahmetaste") == gemerkt and not gedrueckt
+        QTest.keyClick(s, taste, zusatz)
+        assert len(gedrueckt) == 1, gemerkt
+        QTest.keyClick(s, Qt.Key.Key_Space)
+        assert len(gedrueckt) == 1, gemerkt
+    andere = seite(fenster, "Aufnahme" if name == "Mikrofon" else "Mikrofon")
+    fenster.oeffne(fenster.seiten.index(andere))
+    assert andere.taste.name == "Ctrl+R"

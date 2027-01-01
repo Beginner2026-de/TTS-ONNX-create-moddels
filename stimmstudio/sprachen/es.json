@@ -125,7 +125,6 @@
  "Auswahl behalten": "Conservar selección",
  "Mit der Maus einen Bereich in der Wellenform markieren": "Marca un tramo de la onda con el ratón",
  "Nächster offener Satz ({offen} offen, {clips} aufgenommen)": "Siguiente frase pendiente ({offen} pendientes, {clips} grabadas)",
- "Taste zum Starten und Stoppen: Leertaste": "Tecla para iniciar y parar: barra espaciadora",
  "Alle geplanten Sätze sind aufgenommen.": "Todas las frases previstas están grabadas.",
  "Kein offener Satz. Weitere Texte gibt es im Schritt davor.": "No hay frases pendientes. Puedes añadir más textos en el paso anterior.",
  "Neu aufnehmen": "Grabar de nuevo",
@@ -138,7 +137,6 @@
  "Stopp": "Parar",
  "Aufnahme läuft …": "Grabando …",
  "Es wurde nichts gespeichert.": "No se ha guardado nada.",
- "Aufnahme {nummer} ist gut. Weiter mit der Leertaste.": "La grabación {nummer} es buena. Continúa con la barra espaciadora.",
  "Modell erzeugen": "Crear modelo",
  "Mit Piper anhören": "Escuchar con Piper",
  "Wie am Handy anhören": "Escuchar como en el móvil",
@@ -242,5 +240,9 @@
  "kein Gerät": "ningún dispositivo",
  "Wie im System eingestellt ({name})": "Como en el sistema ({name})",
  "Kein Mikrofon gefunden.": "No se ha encontrado ningún micrófono.",
- "Das Mikrofon lässt sich nicht öffnen.": "No se puede abrir el micrófono."
+ "Das Mikrofon lässt sich nicht öffnen.": "No se puede abrir el micrófono.",
+ "Anklicken und die gewünschte Taste drücken. Esc bricht ab.": "Haz clic y pulsa la tecla que quieras. Esc cancela.",
+ "Taste: {taste}": "Tecla: {taste}",
+ "Taste drücken …": "Pulsa una tecla …",
+ "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "La grabación {nummer} es buena. Continúa con: {taste}"
 }

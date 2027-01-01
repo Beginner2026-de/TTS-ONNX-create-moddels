@@ -20,4 +20,5 @@ description: Die Oberfläche Stimmstudio ändern oder erweitern (PySide6): neue 
 - Neue Kernfunktion: auch in `core/cli.py` und im passenden Skill ergänzen.
 - Symbole liegen in `gui/bilder/` und werden in `stil.qss` als `url(BILDER/name.svg)` genannt.
 - Mikrofon und Lautsprecher wählt `ton.GeraeteWahl`, gespeichert in `einstellungen.json`.
+- Die Taste für Start und Stopp wählt `taste.Aufnahmetaste`. Sie gilt für beide Seiten mit Aufnahme.
 - Tests: `.venv/bin/python -m pytest`. Sie laufen ohne Bildschirm und nie im echten Ordner `stimmen/`.

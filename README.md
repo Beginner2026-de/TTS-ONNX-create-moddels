@@ -66,6 +66,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 ### 6. Mikrofon
 
 - [ ] Ruhiger Raum, Mikrofon und Lautsprecher gewählt
+- [ ] Aufnahmetaste geprüft: Leertaste, oder über „Taste: …“ eine eigene gewählt
 - [ ] Testaufnahme wird als gut bewertet und klingt beim Anhören sauber
 
 ### 7. Texte
