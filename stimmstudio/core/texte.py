@@ -4,6 +4,7 @@ import json
 import random
 import re
 from collections import Counter
+from itertools import zip_longest
 from pathlib import Path
 
 from .. import pfade
@@ -19,6 +20,7 @@ THEMEN = {
     "allgemein": "Allgemein",
     "dialog": "Gespräch",
     "service": "Service",
+    "ausdruck": "Fragen und Ausrufe",
     "eigene": "Eigene Sätze",
 }
 
@@ -120,6 +122,11 @@ def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
         return ortssaetze.saetze(karte.umgebung(), sprache)
     if thema == "eigene":
         return []
+    if thema == "ausdruck":  # Die Stimme soll auch fragen und rufen lernen.
+        alle = [s for quelle in ("allgemein", "dialog", "service") for s in vorschlaege(quelle, sprache)]
+        rufe, fragen = ([s for s in dict.fromkeys(alle) if s.endswith(z)] for z in "!?")
+        paare = [s for paar in zip_longest(fragen, rufe) for s in paar if s]
+        return paare
     if thema not in THEMEN:
         raise ValueError(t("Unbekanntes Thema: {thema}", thema=thema))
     zeilen = (pfade.TEXTE / sprache / f"{thema}.txt").read_text(encoding="utf-8").splitlines()
@@ -127,13 +134,18 @@ def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
     return [z for z in zeilen if z and not any(c.isdigit() or c == "|" for c in z)]
 
 
-ANTEILE = {"navigation": 4, "umgebung": 6, "allgemein": 6, "dialog": 3, "service": 2}
+ANTEILE = {"navigation": 4, "umgebung": 6, "allgemein": 6, "dialog": 3, "service": 2,
+           "ausdruck": 3}
 
 
 def mische(sprache: str, anzahl: int, vorhanden: set[str]) -> dict[str, list[str]]:
     """Neue Sätze aus allen Themen. Ist ein Thema leer, füllen die anderen auf."""
-    vorrat = {thema: [s for s in vorschlaege(thema, sprache) if s not in vorhanden]
-              for thema in ANTEILE}
+    vorrat, vergeben = {}, set(vorhanden)
+    for thema in reversed(ANTEILE):  # Fragen zuerst, sie stehen auch in anderen Themen
+        vorrat[thema] = [s for s in vorschlaege(thema, sprache) if s not in vergeben]
+        if thema == "ausdruck":
+            vorrat[thema] = vorrat[thema][:max(anzahl, 1)]
+        vergeben.update(vorrat[thema])
     neu: dict[str, list[str]] = {thema: [] for thema in ANTEILE}
     for _ in range(anzahl):
         offen = [thema for thema in ANTEILE if len(neu[thema]) < len(vorrat[thema])]

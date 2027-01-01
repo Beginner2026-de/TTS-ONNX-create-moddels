@@ -273,5 +273,6 @@
  "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Each category has its own list, one sentence per line. A mix of several works well. They alternate while recording. Goal: about 60 minutes.",
  "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Here {hier} sentences, {fertig} of them recorded. All categories: {alle} sentences, about {minuten:.0f} minutes.",
  "Alle, bunt gemischt": "All, mixed",
- "Es sind schon alle Vorschläge eingefügt.": "All suggestions have already been inserted."
+ "Es sind schon alle Vorschläge eingefügt.": "All suggestions have already been inserted.",
+ "Fragen und Ausrufe": "Questions and exclamations"
 }

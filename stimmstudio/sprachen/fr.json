@@ -273,5 +273,6 @@
  "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Chaque catégorie a sa propre liste, une phrase par ligne. L'idéal est d'en mélanger plusieurs. Elles alternent à l'enregistrement. Objectif : environ 60 minutes.",
  "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Ici {hier} phrases, dont {fertig} enregistrées. Toutes les catégories : {alle} phrases, environ {minuten:.0f} minutes.",
  "Alle, bunt gemischt": "Toutes, mélangées",
- "Es sind schon alle Vorschläge eingefügt.": "Toutes les suggestions sont déjà insérées."
+ "Es sind schon alle Vorschläge eingefügt.": "Toutes les suggestions sont déjà insérées.",
+ "Fragen und Ausrufe": "Questions et exclamations"
 }

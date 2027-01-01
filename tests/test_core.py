@@ -434,3 +434,13 @@ def test_bunt_gemischt(sprache):
     satz = neu["navigation"][0]
     assert satz not in texte.mische(sprache, 60, {satz})["navigation"]
     assert sum(map(len, texte.mische(sprache, 99999, set()).values())) > 800
+
+
+@pytest.mark.parametrize("sprache", projekt.SPRACHEN)
+def test_fragen_und_ausrufe(sprache):
+    saetze = texte.vorschlaege("ausdruck", sprache)
+    assert {s[-1] for s in saetze} == {"?", "!"} and len(saetze) > 200
+    assert {s[-1] for s in saetze[:10]} == {"?", "!"}
+    neu = texte.mische(sprache, 100, set())
+    alle = [s for zeilen in neu.values() for s in zeilen]
+    assert len(alle) == len(set(alle)) == 100 and neu["ausdruck"]
