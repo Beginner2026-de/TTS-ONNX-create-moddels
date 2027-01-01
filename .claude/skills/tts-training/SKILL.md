@@ -8,6 +8,7 @@ description: Piper-Training starten, beobachten, anhalten, fortsetzen oder Fehle
 - Starten: `.venv/bin/python -m stimmstudio.core.cli` `trainiere <person> <stil> --grundmodell de_DE-thorsten-medium --epochen 2000 --batch 16`
 - Stand: `.venv/bin/python -m stimmstudio.core.cli` `status <person> <stil>`
 - Anhalten und weiter: `stoppe`, dann `trainiere ... --fortsetzen`
+- Fertiges Modell weiter trainieren: `trainiere ... --grundmodell eigenes --epochen N`. Startet mit den Gewichten des letzten Stands, die Epochen zählen neu. `--fortsetzen` gilt nur für angehaltene Läufe.
 - Protokoll: `training/training.log`, Kurven: `.venv/bin/tensorboard --logdir stimmen/<person>/<stil>/training`
 
 Das Training läuft losgelöst und überlebt das Schließen der Oberfläche.

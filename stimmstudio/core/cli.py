@@ -62,7 +62,7 @@ def main(argumente: list[str] | None = None) -> int:
     stilbefehl("pruefe-daten", "Aufnahmen und Texte prüfen")
     stilbefehl("pruefe-texte", "Vorlesefehler mit Spracherkennung suchen")
     b = stilbefehl("trainiere", "Training im Hintergrund starten")
-    b.add_argument("--grundmodell", help="Standard: erstes Modell in der Sprache des Stils")
+    b.add_argument("--grundmodell", help="Standard: erstes Modell in der Sprache des Stils; eigenes: das eigene Modell weiter trainieren")
     b.add_argument("--epochen", type=int, default=2000)
     b.add_argument("--batch", type=int, default=16)
     b.add_argument("--fortsetzen", action="store_true")

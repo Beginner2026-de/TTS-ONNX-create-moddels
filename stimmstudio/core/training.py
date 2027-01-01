@@ -19,6 +19,7 @@ from .projekt import Clip, Stil, lies_json, schreibe_json
 
 MIN_CLIPS = 20
 PRUEFREGELN = 1  # erhöhen, wenn sich an der Bewertung etwas ändert: Dann wird alles neu geprüft
+EIGENES = "eigenes"  # statt eines Grundmodells: der letzte Stand der eigenen Stimme
 SPEICHERN_ALLE = 10  # wie in piper_start.py
 MODUL = "stimmstudio.core.piper_start"
 
@@ -164,6 +165,10 @@ def starte(stil: Stil, modell_id: str, epochen: int = 2000, batch: int = 16,
         # Piper leitet die Lernrate aus den Epochen ab, deshalb gilt der alte Zielwert.
         alt = lies_json(stil.training / "lauf.json")
         epochen, staende = alt.get("epochen", epochen), alt.get("staende", staende)
+    elif modell_id == EIGENES:
+        start = letzter_checkpoint(stil)
+        if start is None:
+            raise ValueError(t("Es gibt noch kein eigenes Modell zum Weitertrainieren."))
     else:
         modell = grundmodelle.finde(modell_id)
         if not modell.vorhanden:

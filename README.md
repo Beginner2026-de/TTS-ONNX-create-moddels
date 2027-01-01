@@ -93,6 +93,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 ### 10. Training
 
 - [ ] Kurzer Probelauf mit 10 Epochen läuft durch
+- [ ] Danach „Mein Modell weiter trainieren“ oder wieder ein Grundmodell gewählt
 - [ ] Volles Training mit 2.000 Epochen abgeschlossen
 
 ### 11. Vergleichen

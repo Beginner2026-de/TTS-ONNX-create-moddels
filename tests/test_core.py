@@ -544,3 +544,19 @@ def test_modellwechsel_hoert_nur_auffaellige_neu(stil, sprache, monkeypatch):
     assert erkennung.offene(stil) == []
     monkeypatch.setattr(erkennung, "aktiv", lambda: SimpleNamespace(id="turbo"))
     assert [c.nummer for c in erkennung.offene(stil)] == ["0002"]
+
+
+def test_training_startet_vom_eigenen_modell(stil, monkeypatch):
+    befehle = []
+    monkeypatch.setattr(training.umgebung, "training_bereit", lambda: True)
+    monkeypatch.setattr(training, "MIN_CLIPS", 0)
+    monkeypatch.setattr(training.subprocess, "Popen",
+                        lambda befehl, **_: befehle.append(befehl) or type("P", (), {"pid": 0}))
+    with pytest.raises(ValueError, match="kein eigenes Modell"):
+        training.starte(stil, training.EIGENES, 10)
+    stand = stil.training / "lightning_logs/version_0/checkpoints/last.ckpt"
+    stand.parent.mkdir(parents=True)
+    stand.write_bytes(b"x")
+    training.starte(stil, training.EIGENES, 10)
+    assert befehle[0][-2:] == ["--model.warmstart_ckpt", str(stand)]
+    assert projekt.lies_json(stil.training / "lauf.json")["epochen"] == 10

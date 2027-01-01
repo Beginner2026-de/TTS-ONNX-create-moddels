@@ -1,5 +1,6 @@
 """Schritt 9 und 10: Daten prüfen, trainieren."""
 
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, Signal
@@ -242,6 +243,7 @@ class TrainingSeite(Seite):
 
     def baue(self) -> None:
         self.modell = QComboBox()
+        self._eigenes: tuple | None = None  # zuletzt angebotener Stand der eigenen Stimme
         self.epochen = QSpinBox(minimum=10, maximum=10000, singleStep=10, value=2000)
         self.epochen.setPrefix(t("Epochen:") + " ")
         self.batch = QSpinBox(minimum=2, maximum=64, singleStep=2, value=16)
@@ -262,14 +264,28 @@ class TrainingSeite(Seite):
         self.takt.timeout.connect(self._stand)
 
     def zeige(self) -> None:
-        gewaehlt = self.modell.currentData()
+        self._fuelle(training.status(self.zustand.stil).laeuft)
+        self._stand()
+        self.takt.start()
+
+    def _eigener_stand(self) -> tuple | None:
+        datei = training.letzter_checkpoint(self.zustand.stil)
+        return (datei, datei.stat().st_mtime) if datei else None
+
+    def _fuelle(self, laeuft: bool) -> None:
+        gewaehlt, eigenes = self.modell.currentData(), self._eigener_stand()
+        if eigenes != self._eigenes and not laeuft:
+            self._eigenes = eigenes
+            gewaehlt = training.EIGENES  # Gerade fertig geworden: damit geht es meist weiter.
         self.modell.clear()
+        if eigenes:
+            stand = datetime.fromtimestamp(eigenes[1])
+            self.modell.addItem(t("Mein Modell weiter trainieren ({stand})", stand=f"{stand:%d.%m. %H:%M}"),
+                                training.EIGENES)
         for m in grundmodelle.katalog():
             if m.vorhanden and m.sprache == self.zustand.stil.sprache:
                 self.modell.addItem(t("Start mit {name}", name=m.name), m.id)
         self.modell.setCurrentIndex(max(0, self.modell.findData(gewaehlt)))
-        self._stand()
-        self.takt.start()
 
     def verlasse(self) -> None:
         self.takt.stop()
@@ -277,6 +293,8 @@ class TrainingSeite(Seite):
     def _stand(self) -> None:
         stil = self.zustand.stil
         s = training.status(stil)
+        if not s.laeuft and self._eigener_stand() != self._eigenes:
+            self._fuelle(False)
         hat_modell = self.modell.count() > 0
         for teil in (self.modell, self.epochen, self.batch):
             teil.setEnabled(not s.laeuft)
@@ -297,7 +315,8 @@ class TrainingSeite(Seite):
                     " " + t("Noch ungefähr {minuten} Minuten.", minuten=max(1, round(s.rest_sekunden / 60)))
             melde(self.meldung, t("Epoche {epoche} von {epochen}.", epoche=s.epoche, epochen=s.epochen) + rest)
         elif s.fertig:
-            melde(self.meldung, t("Das Training ist fertig."), True)
+            melde(self.meldung, t("Das Training ist fertig. Soll die Stimme noch weiter lernen? Wähle oben "
+                                  "„Mein Modell weiter trainieren“ und starte."), True)
         elif s.fehler:
             melde(self.meldung, t("{fehler} Details: {datei}", fehler=s.fehler, datei=stil.training / "training.log"), False)
         elif s.epochen:
@@ -311,10 +330,12 @@ class TrainingSeite(Seite):
 
     def _starte(self, fortsetzen: bool) -> None:
         stil = self.zustand.stil
-        if not fortsetzen and training.checkpoints(stil):
+        eigenes = self.modell.currentData() == training.EIGENES
+        if not fortsetzen and not eigenes and training.checkpoints(stil):
             antwort = QMessageBox.question(
                 self, "Stimmstudio",
-                t("Es gibt schon ein Training. Neu beginnen? Die alten Speicherstände bleiben erhalten."),
+                t("Es gibt schon ein Training. Wieder beim Grundmodell beginnen? Die alten Speicherstände "
+                  "bleiben erhalten."),
             )
             if antwort != QMessageBox.StandardButton.Yes:
                 return

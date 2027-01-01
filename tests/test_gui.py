@@ -732,3 +732,29 @@ def test_hilfe_erklaert_jede_seite(app, fenster, stil):
     assert "Laute prüfen" in fenster.hilfe.inhalt.toPlainText()
     fenster.close()
     assert not fenster.hilfe.isVisible()
+
+
+def test_eigenes_modell_weiter_trainieren(fenster, stil, monkeypatch):
+    from stimmstudio.core import projekt
+    gestartet, fragen = [], []
+    monkeypatch.setattr(training, "starte", lambda *a: gestartet.append(a[1:]))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: fragen.append(a[2]) or QMessageBox.StandardButton.No)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Training")
+    fenster.oeffne(fenster.seiten.index(s))
+    assert s.modell.findData(training.EIGENES) < 0
+    stand = stil.training / "lightning_logs/version_0/checkpoints/last.ckpt"
+    stand.parent.mkdir(parents=True)
+    stand.write_bytes(b"x")
+    projekt.schreibe_json(stil.training / "lauf.json", {"pid": 0, "gestartet": 0, "epochen": 10})
+    (stil.training / "training.log").write_text("Epoch 9\n`max_epochs=10` reached")
+    s._stand()  # das Training endet, während die Seite offen ist
+    assert s.modell.currentData() == training.EIGENES and s.neu.isEnabled() and not s.fortsetzen.isEnabled()
+    assert "weiter lernen" in s.meldung.text()
+    s.epochen.setValue(500)
+    s.neu.click()
+    assert gestartet == [(training.EIGENES, 500, 16, False)] and not fragen
+    s.modell.setCurrentIndex(1)  # Die eigene Wahl bleibt danach stehen.
+    s._stand()
+    s.zeige()
+    assert s.modell.currentData() != training.EIGENES

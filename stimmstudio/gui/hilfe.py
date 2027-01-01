@@ -136,6 +136,10 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "startest neu."),
         ("Grundmodell",
          "Die fertige Stimme, von der das Training startet. Nimm eine mit ähnlicher Stimmlage."),
+        ("Mein Modell weiter trainieren",
+         "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von "
+         "ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder "
+         "ab null und kommen dazu."),
         ("Epochen:",
          "Eine Epoche heißt: Das Programm hat alle deine Aufnahmen einmal durchgelernt. Es ist "
          "wie beim Vokabellernen, erst viele Wiederholungen bringen es. 2000 ist ein guter "
@@ -145,13 +149,13 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "sind das etwa 15 Schritte je Epoche. Lass 16 stehen. Bricht das Training wegen zu "
          "wenig Grafikspeicher ab, nimm 8, dann 4."),
         ("Training starten",
-         "Beginnt ein neues Training vom Grundmodell. Es kann viele Stunden dauern und belegt "
+         "Beginnt ein Training mit dem gewählten Modell. Es kann viele Stunden dauern und belegt "
          "die Grafikkarte. Das Fenster darfst du schließen."),
         ("Anhalten",
          "Stoppt das Training. Gespeichert wird alle 10 Epochen, der Rest seit dem letzten "
          "Speichern geht verloren."),
         ("Fortsetzen",
-         "Macht beim letzten Speicherstand weiter. Es gilt die Epochenzahl vom ersten Start."),
+         "Macht ein angehaltenes Training weiter. Es gilt die Epochenzahl vom ersten Start."),
     ],
     "Vergleichen": [
         ("Zwischenstand",
