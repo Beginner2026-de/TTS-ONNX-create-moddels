@@ -1,0 +1,263 @@
+"""Schritt 9 und 10: Daten prüfen, trainieren."""
+
+from pathlib import Path
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (
+    QComboBox, QFileDialog, QListWidget, QListWidgetItem, QMessageBox, QProgressBar, QSpinBox,
+)
+
+from ...core import erkennung, grundmodelle, sicherung, training
+from .. import ton
+from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
+
+
+class PruefSeite(Seite):
+    titel = "Aufnahmen prüfen und sichern"
+    kurz = "Prüfen"
+    braucht = "stil"
+    hinweis = (
+        "Geprüft werden Länge, Lautstärke, Rauschen und Text. Die Spracherkennung findet "
+        "zusätzlich Vorlesefehler. Klick: anhören. Doppelklick: öffnen und die Stelle sehen."
+    )
+
+    def baue(self) -> None:
+        self.meldung = text()
+        self.layout_.addWidget(self.meldung)
+        self.liste = QListWidget(wordWrap=True)
+        self.liste.itemClicked.connect(self._hoere)
+        self.liste.itemDoubleClicked.connect(self._bearbeite)
+        self.layout_.addWidget(self.liste, 1)
+        self.balken = QProgressBar()
+        self.balken.hide()
+        self.layout_.addWidget(self.balken)
+        self.abhoeren = knopf("Vorlesefehler suchen", self._hoere_ab)
+        self.sichern = knopf("Aufnahmen sichern …", self._sichere)
+        self.layout_.addLayout(reihe(self.abhoeren, self.sichern, None))
+        self.stand = text()
+        self.layout_.addWidget(self.stand)
+        self.befehl = Befehl()
+        self.befehl.hide()
+        self.befehl.zeile.connect(self._fortschritt)
+        self.befehl.beendet.connect(self._abgehoert)
+        self.layout_.addWidget(self.befehl)
+        self.layout_.addStretch()
+        self.spieler = ton.Spieler(self)
+        self.arbeit: Arbeit | None = None
+        self.sicherung: Arbeit | None = None
+        self.genug = False
+
+    def zeige(self) -> None:
+        if self.arbeit and self.arbeit.isRunning():
+            return
+        self.liste.clear()
+        self.genug = False
+        melde(self.meldung, "Prüfe …")
+        stil = self.zustand.stil
+        self.arbeit = Arbeit(
+            lambda: (stil, training.pruefe_daten(stil), erkennung.funde(stil)), self
+        )
+        self.arbeit.ergebnis.connect(self._ergebnis)
+        self.arbeit.fehler.connect(lambda f: melde(self.meldung, str(f), False))
+        self.arbeit.start()
+
+    def _ergebnis(self, teile: tuple) -> None:
+        stil, p, (verlesen, offen) = teile
+        if stil != self.zustand.stil:
+            QTimer.singleShot(0, self.zeige)
+            return
+        self.liste.clear()
+        for clip, funde in p.probleme + p.warnungen:
+            self._eintrag(clip, " ".join(funde))
+        for fund in verlesen:
+            self._eintrag(fund.clip, f"Vielleicht verlesen. Text: „{fund.clip.text}“ "
+                                     f"Verstanden: „{fund.gehoert}“")
+        self.liste.setVisible(self.liste.count() > 0)
+        gesamt = len(p.gut) + len(p.probleme)
+        self.genug = gesamt >= training.MIN_CLIPS
+        auffaellig = len({clip for clip, _ in p.probleme + p.warnungen} | {f.clip for f in verlesen})
+        inhalt = f"{gesamt - auffaellig} von {gesamt} Aufnahmen sind ohne Auffälligkeit"
+        if auffaellig:
+            inhalt += f", {auffaellig} bitte anhören"
+        inhalt += f". Zusammen {komma(p.minuten)} Minuten."
+        if not self.genug:
+            inhalt += f" Zum Starten braucht es mindestens {training.MIN_CLIPS}, für eine gute Stimme etwa 60 Minuten."
+        elif p.minuten < 30:
+            inhalt += " Für einen Probelauf reicht das. Eine gute Stimme braucht etwa 60 Minuten."
+        melde(self.meldung, inhalt, p.startklar and not auffaellig)
+        if not self.befehl.laeuft:
+            self.abhoeren.setEnabled(offen > 0)
+            modell = erkennung.aktiv()
+            mb = erkennung.finde(erkennung.STANDARD).bytes // 1_000_000
+            laden = f" mit {modell.name}" if modell else f" ({mb} MB werden einmalig geladen)"
+            self.abhoeren.setText(f"Vorlesefehler suchen: {offen} neu{laden}" if offen
+                                  else "Alle Aufnahmen abgehört")
+        self.stand_geaendert.emit()
+
+    def _eintrag(self, clip, inhalt: str) -> None:
+        eintrag = QListWidgetItem(f"{clip.nummer}  {inhalt}")
+        eintrag.setData(Qt.ItemDataRole.UserRole, clip)
+        self.liste.addItem(eintrag)
+
+    def _hoere(self, eintrag: QListWidgetItem) -> None:
+        clip = eintrag.data(Qt.ItemDataRole.UserRole)
+        if clip.audio.exists():
+            self.spieler.spiele(clip.audio)
+
+    def _bearbeite(self, eintrag: QListWidgetItem) -> None:
+        self.zustand.clip = eintrag.data(Qt.ItemDataRole.UserRole)
+        self.gehe_zu.emit("Aufnahme")
+
+    def _hoere_ab(self) -> None:
+        stil = self.zustand.stil
+        self.abhoeren.setEnabled(False)
+        self.befehl.hide()
+        self.balken.setValue(0)
+        self.balken.show()
+        melde(self.stand, "Spracherkennung startet …")
+        self.befehl.cli("pruefe-texte", stil.ordner.parent.name, stil.ordner.name)
+
+    def _fortschritt(self, zeile: str) -> None:
+        if zeile.endswith(" %"):
+            art, prozent, _ = zeile.split()
+            self.balken.setValue(int(prozent))
+            melde(self.stand, "Spracherkennung wird geladen …" if art == "Laden"
+                  else "Aufnahmen werden abgehört …")
+
+    def _abgehoert(self, gut: bool) -> None:
+        self.balken.hide()
+        self.befehl.setVisible(not gut)
+        self.abhoeren.setEnabled(True)
+        melde(self.stand, "Alle Aufnahmen sind abgehört." if gut
+              else "Fehlgeschlagen. Die Ausgabe unten zeigt den Grund.", gut)
+        if self.zustand.stil:
+            self.zeige()
+
+    def _sichere(self) -> None:
+        ordner = QFileDialog.getExistingDirectory(self, "Wohin sichern?", str(Path.home()))
+        if not ordner:
+            return
+        self.sichern.setEnabled(False)
+        melde(self.stand, "Sicherung läuft …")
+        self.sicherung = Arbeit(lambda: sicherung.sichere(Path(ordner)), self)
+        self.sicherung.ergebnis.connect(lambda z: melde(self.stand, f"Gesichert: {z}", True))
+        self.sicherung.fehler.connect(lambda f: melde(self.stand, str(f), False))
+        self.sicherung.finished.connect(lambda: self.sichern.setEnabled(True))
+        self.sicherung.start()
+
+    def verlasse(self) -> None:
+        self.spieler.stoppe()
+
+    def beschaeftigt(self) -> bool:
+        return self.befehl.laeuft or bool(self.sicherung and self.sicherung.isRunning())
+
+    def brich_ab(self) -> None:
+        self.befehl.beende()
+        if self.sicherung:  # Eine halbe Sicherung wäre wertlos, deshalb zu Ende schreiben.
+            self.sicherung.wait()
+
+    def erledigt(self) -> bool:
+        return self.genug
+
+
+class TrainingSeite(Seite):
+    titel = "Trainieren"
+    kurz = "Training"
+    braucht = "stil"
+    hinweis = (
+        "Das Training kann viele Stunden dauern und läuft weiter, wenn du dieses Fenster "
+        "schließt. Der PC bleibt so lange wach. Zwischenstände hörst du im nächsten Schritt."
+    )
+
+    def baue(self) -> None:
+        self.modell = QComboBox()
+        self.epochen = QSpinBox(minimum=10, maximum=10000, singleStep=10, value=2000)
+        self.epochen.setPrefix("Epochen: ")
+        self.batch = QSpinBox(minimum=2, maximum=64, singleStep=2, value=16)
+        self.batch.setPrefix("Batch: ")
+        self.batch.setToolTip("Kleiner wählen, wenn der Grafikspeicher nicht reicht")
+        self.layout_.addLayout(reihe(self.modell, self.epochen, self.batch, None))
+        self.neu = knopf("Training starten", lambda: self._starte(False), "haupt")
+        self.fortsetzen = knopf("Fortsetzen", lambda: self._starte(True))
+        self.stopp = knopf("Anhalten", self._stoppe)
+        self.layout_.addLayout(reihe(self.neu, self.fortsetzen, self.stopp, None))
+        self.balken = QProgressBar()
+        self.layout_.addWidget(self.balken)
+        self.meldung = text()
+        self.layout_.addWidget(self.meldung)
+        self.layout_.addStretch()
+        self.takt = QTimer(self)
+        self.takt.setInterval(3000)
+        self.takt.timeout.connect(self._stand)
+
+    def zeige(self) -> None:
+        gewaehlt = self.modell.currentData()
+        self.modell.clear()
+        for m in grundmodelle.katalog():
+            if m.vorhanden and m.sprache == self.zustand.stil.sprache:
+                self.modell.addItem(f"Start mit {m.name}", m.id)
+        self.modell.setCurrentIndex(max(0, self.modell.findData(gewaehlt)))
+        self._stand()
+        self.takt.start()
+
+    def verlasse(self) -> None:
+        self.takt.stop()
+
+    def _stand(self) -> None:
+        stil = self.zustand.stil
+        s = training.status(stil)
+        hat_modell = self.modell.count() > 0
+        for teil in (self.modell, self.epochen, self.batch):
+            teil.setEnabled(not s.laeuft)
+        self.neu.setEnabled(not s.laeuft and hat_modell)
+        self.stopp.setEnabled(s.laeuft)
+        self.fortsetzen.setEnabled(
+            not s.laeuft and not s.fertig and training.letzter_checkpoint(stil) is not None
+        )
+        self.balken.setMaximum(max(1, s.epochen))
+        self.balken.setValue(s.epoche)
+        if s.laeuft and not s.epoche:
+            melde(self.meldung, "Daten werden vorbereitet, die erste Epoche läuft …")
+        elif s.laeuft:
+            rest = ""
+            if s.rest_sekunden is not None:
+                stunden = s.rest_sekunden / 3600
+                rest = f", noch ungefähr {komma(stunden)} Stunden" if stunden >= 1 else \
+                    f", noch ungefähr {max(1, round(s.rest_sekunden / 60))} Minuten"
+            melde(self.meldung, f"Epoche {s.epoche} von {s.epochen}{rest}.")
+        elif s.fertig:
+            melde(self.meldung, "Das Training ist fertig.", True)
+        elif s.fehler:
+            melde(self.meldung, f"{s.fehler} Details: {stil.training / 'training.log'}", False)
+        elif s.epochen:
+            melde(self.meldung, f"Angehalten bei Epoche {s.epoche} von {s.epochen}. "
+                  "Fortgesetzt wird ab dem letzten Speicherstand (alle 10 Epochen).")
+        elif not hat_modell:
+            melde(self.meldung, "Lade zuerst ein Grundmodell in Schritt 2.", False)
+        else:
+            melde(self.meldung, "Bereit.")
+        self.stand_geaendert.emit()
+
+    def _starte(self, fortsetzen: bool) -> None:
+        stil = self.zustand.stil
+        if not fortsetzen and training.checkpoints(stil):
+            antwort = QMessageBox.question(
+                self, "Stimmstudio",
+                "Es gibt schon ein Training. Neu beginnen? Die alten Speicherstände bleiben erhalten.",
+            )
+            if antwort != QMessageBox.StandardButton.Yes:
+                return
+        try:
+            training.starte(stil, self.modell.currentData(), self.epochen.value() // 10 * 10,
+                            self.batch.value(), fortsetzen)
+        except (ValueError, RuntimeError, OSError) as fehler:
+            melde(self.meldung, str(fehler), False)
+            return
+        self._stand()
+
+    def _stoppe(self) -> None:
+        training.stoppe(self.zustand.stil)
+        QTimer.singleShot(1500, self._stand)
+
+    def erledigt(self) -> bool:
+        return self.zustand.stil is not None and bool(training.checkpoints(self.zustand.stil))

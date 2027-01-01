@@ -1,0 +1,206 @@
+"""Vorlesefehler finden: Whisper hört zu und der Text wird verglichen."""
+
+import json
+import os
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from .. import pfade
+from . import audio, einstellungen, grundmodelle
+from .projekt import UMLAUTE, Clip, Stil, lies_json, schreibe_json
+
+AEHNLICH_AB = 0.85
+STANDARD = "small"
+
+
+class Teil(grundmodelle.Grundmodell):
+    @property
+    def datei(self) -> Path:
+        return pfade.GRUNDMODELLE / "erkennung" / self.id
+
+    @property
+    def teil(self) -> Path:
+        return pfade.GRUNDMODELLE / "erkennung" / f"{self.id}.teil"
+
+
+@dataclass(frozen=True)
+class Erkennungsmodell:
+    """Whisper versteht rund 100 Sprachen. Welche gilt, bestimmt der Sprechstil."""
+
+    id: str
+    name: str
+    beschreibung: str
+    teile: tuple[Teil, ...]  # encoder, decoder, tokens
+
+    @property
+    def bytes(self) -> int:
+        return sum(t.bytes for t in self.teile)
+
+    @property
+    def vorhanden(self) -> bool:
+        return all(t.vorhanden for t in self.teile)
+
+    @property
+    def geladen(self) -> int:
+        return sum(t.bytes if t.vorhanden else t.geladen for t in self.teile)
+
+    def lade(self, fortschritt: Callable[[int, int], None] = lambda fertig, gesamt: None,
+             abbruch: Callable[[], bool] = lambda: False) -> None:
+        (pfade.GRUNDMODELLE / "erkennung").mkdir(parents=True, exist_ok=True)
+        vorher = 0
+        for teil in self.teile:
+            grundmodelle.lade(
+                teil, lambda n, _, v=vorher: fortschritt(v + n, self.bytes), abbruch)
+            vorher += teil.bytes
+
+
+def katalog() -> list[Erkennungsmodell]:
+    return [
+        Erkennungsmodell(e["id"], e["name"], e["beschreibung"], tuple(
+            Teil(d["name"], e["name"], "", "", e["quelle"] + d["name"], d["bytes"], d["sha256"])
+            for d in e["dateien"]))
+        for e in json.loads(pfade.ERKENNUNG.read_text(encoding="utf-8"))
+    ]
+
+
+def finde(modell_id: str) -> Erkennungsmodell:
+    for modell in katalog():
+        if modell.id == modell_id:
+            return modell
+    raise ValueError(f"Unbekanntes Erkennungsmodell: {modell_id}")
+
+
+def aktiv() -> Erkennungsmodell | None:
+    """Das gewählte Modell. Fehlt es, das empfohlene, sonst irgendein geladenes."""
+    da = [m for m in katalog() if m.vorhanden]
+    wunsch = (einstellungen.lies("erkennung"), STANDARD)
+    return next((m for w in wunsch for m in da if m.id == w), da[-1] if da else None)
+
+
+def waehle(modell_id: str) -> None:
+    if not finde(modell_id).vorhanden:
+        raise ValueError("Dieses Erkennungsmodell ist noch nicht geladen.")
+    einstellungen.setze("erkennung", modell_id)
+
+
+@dataclass(frozen=True)
+class Fund:
+    clip: Clip
+    gehoert: str
+    aehnlich: float
+
+
+_EINER = ("null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn "
+          "fünfzehn sechzehn siebzehn achtzehn neunzehn").split()
+_ZEHNER = "- - zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig".split()
+
+
+def zahlwort(zahl: int) -> str:
+    if zahl >= 1_000_000:
+        return " ".join(_EINER[int(z)] for z in str(zahl))
+    if zahl >= 1000:
+        return zahlwort(zahl // 1000) + "tausend" + (zahlwort(zahl % 1000) if zahl % 1000 else "")
+    if zahl >= 100:
+        return _EINER[zahl // 100] + "hundert" + (zahlwort(zahl % 100) if zahl % 100 else "")
+    if zahl >= 20:
+        einer = _EINER[zahl % 10] + "und" if zahl % 10 else ""
+        return einer + _ZEHNER[zahl // 10]
+    return _EINER[zahl]
+
+
+def vereinfache(text: str) -> str:
+    """Nur Buchstaben, Zahlen als Wort: Whisper schreibt „300“ statt „dreihundert“."""
+    text = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", text.lower())
+    text = re.sub(r"\bkm\b", "kilometer", re.sub(r"(?<=\d) ?m\b", " meter", text))
+    text = re.sub(r"\d+", lambda t: zahlwort(int(t.group())), text)
+    return re.sub(r"[^a-z]", "", text.translate(UMLAUTE))
+
+
+def aehnlichkeit(soll: str, ist: str) -> float:
+    return SequenceMatcher(None, vereinfache(soll), vereinfache(ist), autojunk=False).ratio()
+
+
+def _stand(clip: Clip, modell: Erkennungsmodell | None) -> str:
+    """Ändert sich mit der Aufnahme und mit dem Modell. Dann wird neu abgehört."""
+    s = clip.audio.stat()
+    return f"{s.st_mtime_ns}-{s.st_size}-{modell.id if modell else ''}"
+
+
+def _datei(stil: Stil) -> Path:
+    return stil.training / "erkennung.json"
+
+
+def gehoert(clip: Clip) -> str | None:
+    """Was die Erkennung verstanden hat. None: noch nicht oder in einer älteren Fassung gehört."""
+    eintrag = lies_json(_datei(clip.stil)).get(clip.nummer)
+    return eintrag["gehoert"] if eintrag and eintrag["stand"] == _stand(clip, aktiv()) else None
+
+
+def falsche_woerter(soll: str, ist: str) -> list[int]:
+    """Wörter aus dem Text, von denen höchstens die Hälfte wiederzufinden ist."""
+    teile = [vereinfache(w) for w in soll.split()]
+    ganz = "".join(teile)
+    gefunden = [False] * len(ganz)
+    for block in SequenceMatcher(None, ganz, vereinfache(ist), autojunk=False).get_matching_blocks():
+        if block.size >= 2:  # einzelne Buchstaben passen oft nur zufällig
+            gefunden[block.a : block.a + block.size] = [True] * block.size
+    falsch, ab = [], 0
+    for nummer, teil in enumerate(teile):
+        if teil and sum(gefunden[ab : ab + len(teil)]) <= len(teil) / 2:
+            falsch.append(nummer)
+        ab += len(teil)
+    return falsch
+
+
+class Erkenner:
+    def __init__(self, sprache: str) -> None:
+        import sherpa_onnx
+
+        self._modell = aktiv()
+        if self._modell is None:
+            raise RuntimeError("Lade zuerst ein Modell zur Spracherkennung.")
+        encoder, decoder, tokens = (str(t.datei) for t in self._modell.teile)
+        self._whisper = sherpa_onnx.OfflineRecognizer.from_whisper(
+            encoder=encoder, decoder=decoder, tokens=tokens, language=sprache[:2],
+            num_threads=max(1, min(8, (os.cpu_count() or 2) // 2)),
+        )
+
+    def hoere(self, clip: Clip) -> None:
+        stand = _stand(clip, self._modell)
+        strom = self._whisper.create_stream()
+        samples, rate = audio.lies(clip.audio)
+        strom.accept_waveform(rate, samples)
+        self._whisper.decode_stream(strom)
+        datei = _datei(clip.stil)
+        eintrag = {"stand": stand, "gehoert": strom.result.text.strip()}
+        schreibe_json(datei, lies_json(datei) | {clip.nummer: eintrag})
+
+
+def pruefe(stil: Stil, fortschritt: Callable[[int], None] = lambda prozent: None) -> None:
+    """Hört alle neuen oder geänderten Aufnahmen ab und merkt sich das Ergebnis."""
+    offen = [c for c in stil.clips() if c.audio.exists() and gehoert(c) is None]
+    if offen:
+        erkenner = Erkenner(stil.sprache)
+    for nummer, clip in enumerate(offen, 1):
+        erkenner.hoere(clip)
+        fortschritt(nummer * 100 // len(offen))
+
+
+def funde(stil: Stil) -> tuple[list[Fund], int]:
+    """Verdächtige Aufnahmen und wie viele noch nicht abgehört sind."""
+    bekannt, modell = lies_json(_datei(stil)), aktiv()
+    verdacht, offen = [], 0
+    for clip in stil.clips():
+        if not clip.audio.exists():
+            continue
+        eintrag = bekannt.get(clip.nummer)
+        if not eintrag or eintrag["stand"] != _stand(clip, modell):
+            offen += 1
+            continue
+        wert = aehnlichkeit(clip.text, eintrag["gehoert"])
+        if wert < AEHNLICH_AB or falsche_woerter(clip.text, eintrag["gehoert"]):
+            verdacht.append(Fund(clip, eintrag["gehoert"], wert))
+    return sorted(verdacht, key=lambda f: f.aehnlich), offen

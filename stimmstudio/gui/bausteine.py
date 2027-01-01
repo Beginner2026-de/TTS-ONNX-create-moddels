@@ -1,0 +1,164 @@
+"""Wiederverwendbare Teile der Oberfläche."""
+
+from collections.abc import Callable
+
+from PySide6.QtCore import QObject, QProcess, QThread, Signal
+from PySide6.QtWidgets import (
+    QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
+)
+
+from .. import pfade
+from ..core.projekt import Clip, Person, Stil
+
+
+class Zustand(QObject):
+    """Gewählte Person und gewählter Sprechstil, gemeinsam für alle Seiten."""
+
+    geaendert = Signal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.person: Person | None = None
+        self.stil: Stil | None = None
+        self.clip: Clip | None = None  # soll als Nächstes zum Bearbeiten geöffnet werden
+
+    def waehle(self, person: Person | None, stil: Stil | None = None) -> None:
+        if (person, stil) != (self.person, self.stil):
+            self.person, self.stil = person, stil
+            self.geaendert.emit()
+
+
+class Seite(QWidget):
+    """Ein Schritt. `erledigt` entscheidet, ob „Weiter“ frei ist."""
+
+    titel = ""
+    kurz = ""
+    hinweis = ""
+    braucht = ""  # "", "person" oder "stil"
+    stand_geaendert = Signal()
+    gehe_weiter = Signal()
+    gehe_zu = Signal(str)  # Kurzname der Seite
+
+    def __init__(self, zustand: Zustand) -> None:
+        super().__init__()
+        self.zustand = zustand
+        self.layout_ = QVBoxLayout(self)
+        self.layout_.setContentsMargins(40, 32, 40, 16)
+        self.layout_.setSpacing(16)
+        self.layout_.addWidget(text(self.titel, "titel"))
+        if self.hinweis:
+            self.layout_.addWidget(text(self.hinweis, "hinweis"))
+        self.baue()
+
+    def baue(self) -> None: ...
+
+    def zeige(self) -> None:
+        """Wird bei jedem Öffnen der Seite aufgerufen."""
+
+    def verlasse(self) -> None:
+        """Wird beim Verlassen der Seite aufgerufen."""
+
+    def erledigt(self) -> bool:
+        return True
+
+
+def text(inhalt: str = "", name: str = "") -> QLabel:
+    label = QLabel(inhalt)
+    label.setWordWrap(True)
+    label.setObjectName(name)
+    return label
+
+
+def knopf(beschriftung: str, aktion: Callable, art: str = "") -> QPushButton:
+    k = QPushButton(beschriftung)
+    k.setProperty("art", art)
+    k.clicked.connect(lambda _=False: aktion())
+    return k
+
+
+def komma(zahl: float) -> str:
+    """Deutsche Schreibweise mit einer Nachkommastelle."""
+    return f"{zahl:.1f}".replace(".", ",")
+
+
+def reihe(*teile: QWidget | None) -> QHBoxLayout:
+    """Nebeneinander; None steht für einen dehnbaren Abstand."""
+    zeile = QHBoxLayout()
+    zeile.setSpacing(10)
+    for teil in teile:
+        if teil is None:
+            zeile.addStretch()
+        else:
+            zeile.addWidget(teil)
+    return zeile
+
+
+def melde(label: QLabel, inhalt: str, gut: bool | None = None) -> None:
+    label.setText(inhalt)
+    label.setProperty("stand", {True: "gut", False: "schlecht", None: ""}[gut])
+    label.style().unpolish(label)
+    label.style().polish(label)
+
+
+class Arbeit(QThread):
+    """Führt eine Funktion im Hintergrund aus."""
+
+    ergebnis = Signal(object)
+    fehler = Signal(object)
+
+    def __init__(self, funktion: Callable, eltern: QObject) -> None:
+        super().__init__(eltern)
+        self._funktion = funktion
+
+    def run(self) -> None:
+        try:
+            self.ergebnis.emit(self._funktion())
+        except Exception as fehler:  # noqa: BLE001 - wird auf der Seite angezeigt
+            self.fehler.emit(fehler)
+
+
+class Befehl(QPlainTextEdit):
+    """Startet ein Programm und zeigt seine Ausgabe."""
+
+    beendet = Signal(bool)
+    zeile = Signal(str)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setObjectName("log")
+        self.setReadOnly(True)
+        self.setMaximumBlockCount(1000)
+        self._prozess = QProcess(self)
+        self._prozess.setWorkingDirectory(str(pfade.WURZEL))
+        self._prozess.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self._prozess.readyReadStandardOutput.connect(self._lies)
+        self._prozess.finished.connect(lambda code, _status: self.beendet.emit(code == 0))
+        self._prozess.errorOccurred.connect(self._startfehler)
+
+    @property
+    def laeuft(self) -> bool:
+        return self._prozess.state() != QProcess.ProcessState.NotRunning
+
+    def starte(self, programm: str, argumente: list[str]) -> None:
+        if not self.laeuft:
+            self.clear()
+            self._prozess.start(programm, argumente)
+
+    def cli(self, *argumente: str) -> None:
+        self.starte(str(pfade.PYTHON), ["-m", "stimmstudio.core.cli", *argumente])
+
+    def beende(self) -> None:
+        if self.laeuft:
+            self._prozess.terminate()
+            self._prozess.waitForFinished(5000)
+
+    def _lies(self) -> None:
+        roh = bytes(self._prozess.readAllStandardOutput().data()).decode(errors="replace")
+        zeilen = roh.replace("\r", "\n").rstrip()
+        self.appendPlainText(zeilen)
+        self.zeile.emit(zeilen.rsplit("\n", 1)[-1])
+
+    def _startfehler(self, fehler: QProcess.ProcessError) -> None:
+        if fehler == QProcess.ProcessError.FailedToStart:
+            self.appendPlainText(self._prozess.errorString())
+            self.beendet.emit(False)

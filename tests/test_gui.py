@@ -1,0 +1,234 @@
+import time
+from types import SimpleNamespace
+
+import pytest
+from PySide6.QtCore import QByteArray
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from stimmstudio.core import audio, training
+from stimmstudio.gui import ton
+from stimmstudio.gui.fenster import Fenster
+
+
+@pytest.fixture(scope="session")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def fenster(app):
+    f = Fenster()
+    yield f
+    f.close()
+
+
+def seite(fenster, name):
+    return next(s for s in fenster.seiten if s.kurz == name)
+
+
+def test_gesperrt_ohne_person(fenster):
+    fenster.oeffne(6)
+    assert fenster.stapel.currentIndex() == 0
+
+
+def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkeypatch):
+    samples, _ = sprache
+    aktiv = []
+    monkeypatch.setattr(ton.Rekorder, "laeuft", property(lambda self: bool(aktiv)))
+    monkeypatch.setattr(ton.Rekorder, "starte", lambda self: aktiv.append(1) or True)
+    monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or samples)
+
+    fenster.oeffne(3)
+    person = seite(fenster, "Person")
+    person.name.setText("Anna")
+    person._anlegen()
+    assert not fenster.weiter.isEnabled()  # ohne Zustimmung nicht
+    person.zustimmung.setChecked(True)
+    person._anlegen()
+    fenster.weiter.click()
+    stil = seite(fenster, "Sprechstil")
+    stil.name.setText("Fröhlich")
+    stil._anlegen()
+    fenster.weiter.click()
+    fenster.weiter.click()
+    texte = seite(fenster, "Texte")
+    texte.feld.setPlainText("Erster Satz.\nZweiter Satz.")
+    fenster.weiter.click()
+
+    aufnahme = seite(fenster, "Aufnahme")
+    assert aufnahme.anzeige.text() == "Erster Satz."
+    aufnahme._umschalten()
+    aufnahme._umschalten()
+    ordner = daten / "anna/froehlich/trainingsdaten/0001"
+    assert (ordner / "text.txt").read_text() == "Erster Satz.\n"
+    assert audio.bewerte_datei(ordner / "audio.wav").dauer < audio.bewerte_datei(ordner / "original.wav").dauer
+
+    aufnahme.welle._auswahl = (0.2, 0.7)
+    aufnahme._auswahl()
+    aufnahme._schneide()
+    assert audio.bewerte_datei(ordner / "audio.wav").dauer == pytest.approx(1.15, abs=0.05)
+    aufnahme._zuruecksetzen()
+    assert audio.bewerte_datei(ordner / "audio.wav").dauer == pytest.approx(3)
+
+    aufnahme._naechster()
+    assert aufnahme.anzeige.text() == "Zweiter Satz."
+    aufnahme._gewaehlt(1)
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: QMessageBox.StandardButton.Yes)
+    aufnahme._loesche()
+    assert not ordner.exists() and aufnahme.anzeige.text() == "Erster Satz."
+
+
+def test_alle_seiten_oeffnen(fenster, stil):
+    from stimmstudio.core import projekt
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    for i in range(len(fenster.seiten)):
+        fenster.oeffne(i)
+        assert fenster.stapel.currentIndex() == i
+    fenster.oeffne(0)
+
+
+def test_geraete_werden_gemerkt(fenster, monkeypatch):
+    class Geraet:
+        def __init__(self, name):
+            self.name = name
+
+        def id(self):
+            return QByteArray(self.name.encode())
+
+        def description(self):
+            return self.name
+
+    angeschlossen = [Geraet("Boxen"), Geraet("Headset")]
+    monkeypatch.setattr(ton, "geraete", lambda art: angeschlossen)
+    monkeypatch.setattr(ton, "standard", lambda art: angeschlossen[0])
+    wahl = seite(fenster, "Mikrofon").lautsprecher
+    wahl.lade()
+    assert wahl.count() == 3 and ton.geraet(ton.LAUTSPRECHER).name == "Boxen"
+    wahl.setCurrentIndex(2)
+    wahl.activated.emit(2)
+    assert ton.geraet(ton.LAUTSPRECHER).name == "Headset"
+    assert ton.geraet(ton.MIKROFON).name == "Boxen"
+    angeschlossen.pop()  # Headset ausgesteckt
+    assert ton.geraet(ton.LAUTSPRECHER).name == "Boxen"
+
+
+def test_nicht_installieren_waehrend_training(fenster, stil, monkeypatch):
+    monkeypatch.setattr(training, "status", lambda s: SimpleNamespace(laeuft=True))
+    einrichten = seite(fenster, "Einrichten")
+    monkeypatch.setattr(einrichten.befehl, "starte", lambda *a: pytest.fail("gestartet"))
+    einrichten._installiere()
+    assert "Training" in einrichten.meldung.text()
+
+
+def warte_auf(app, bedingung):
+    ende = time.monotonic() + 10
+    while not bedingung():
+        assert time.monotonic() < ende, "Zeit abgelaufen"
+        app.processEvents()
+        time.sleep(0.005)
+
+
+def test_vergleich_spielt_der_reihe_nach(app, fenster, stil, monkeypatch):
+    from stimmstudio.core import modelle, projekt
+    ordner = stil.export / "staende/2027-01-02_18-30-00"
+    for epoche in (10, 20, 30):
+        datei = ordner / f"epoche-{epoche:05d}.onnx"
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        datei.write_bytes(b"")
+        datei.with_name(datei.name + ".json").write_text("{}")
+    gesprochen, gespielt = [], []
+    monkeypatch.setattr(modelle.Sprecher, "sprich",
+                        lambda self, datei, satz, ziel: gesprochen.append((datei.stem, satz)))
+    monkeypatch.setattr(ton.Spieler, "spiele", lambda self, pfad: gespielt.append(pfad))
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    v = seite(fenster, "Vergleichen")
+    fenster.oeffne(fenster.seiten.index(v))
+    v.feld.setPlainText("Mein\neigener Text.")
+    v.alle.click()  # vorgewählt sind die zwei neuesten
+    warte_auf(app, lambda: len(gespielt) == 1)
+    v.spieler.zu_ende.emit()
+    warte_auf(app, lambda: len(gespielt) == 2)
+    v.spieler.zu_ende.emit()
+    assert gesprochen == [("epoche-00030", "Mein eigener Text."), ("epoche-00020", "Mein eigener Text.")]
+
+    # Während des Erzeugens umentscheiden: Nur das zuletzt gewählte wird abgespielt.
+    v._spiele([v.eintraege[0]])
+    v._spiele([v.eintraege[2]])
+    warte_auf(app, lambda: len(gespielt) == 3)
+    assert "Epoche 10 " in v.meldung.text()
+
+    # Stopp während des Erzeugens spielt nichts mehr.
+    v._spiele([v.eintraege[0]])
+    v._halte_an()
+    warte_auf(app, lambda: v.arbeit is None)
+    assert len(gespielt) == 3
+
+
+def test_automatisch_weiter(fenster, stil, sprache, monkeypatch):
+    from stimmstudio.core import projekt
+    aktiv = []
+    monkeypatch.setattr(ton.Rekorder, "laeuft", property(lambda self: bool(aktiv)))
+    monkeypatch.setattr(ton.Rekorder, "starte", lambda self: aktiv.append(1) or True)
+    monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or sprache[0])
+    stil.setze_textplan(["Eins.", "Zwei."])
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    a = seite(fenster, "Aufnahme")
+    fenster.oeffne(fenster.seiten.index(a))
+    a.automatisch.setChecked(True)
+    a._umschalten()
+    a._umschalten()
+    assert a.anzeige.text() == "Zwei." and "0001 ist gut" in a.meldung.text()
+
+
+def test_warnung_bleibt_beim_oeffnen_sichtbar(fenster, stil, sprache):
+    from stimmstudio.core import projekt
+    samples, rate = sprache
+    hart = samples.copy()
+    hart[: rate // 2] = 0
+    clip = stil.neuer_clip("Eins.")
+    audio.schreibe(clip.original, hart, rate)
+    audio.schreibe(clip.audio, samples, rate)  # bearbeitet: Sprung nicht mehr erkennbar
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    a = seite(fenster, "Aufnahme")
+    fenster.oeffne(fenster.seiten.index(a))
+    a._gewaehlt(1)
+    assert "Anfang von „Eins“" in a.meldung.text()
+
+
+def test_doppelklick_geht_weiter(fenster, stil):
+    fenster.oeffne(3)
+    person = seite(fenster, "Person")
+    person.liste.itemDoubleClicked.emit(person.liste.item(0))
+    assert fenster.stapel.currentWidget() is seite(fenster, "Sprechstil")
+    stile = seite(fenster, "Sprechstil")
+    stile.liste.itemDoubleClicked.emit(stile.liste.item(0))
+    assert fenster.stapel.currentWidget() is seite(fenster, "Mikrofon")
+    assert fenster.zustand.stil == stil
+
+
+def test_doppelklick_beim_pruefen_oeffnet_die_aufnahme(fenster, stil, sprache):
+    from stimmstudio.core import projekt
+    clips = [stil.neuer_clip(t) for t in ("Eins.", "Zwei <b>.")]
+    for clip in clips:
+        audio.schreibe(clip.audio, *sprache)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    p = seite(fenster, "Prüfen")
+    p._eintrag(clips[1], "Test")
+    p.liste.itemDoubleClicked.emit(p.liste.item(0))
+    a = seite(fenster, "Aufnahme")
+    assert fenster.stapel.currentWidget() is a and a.clip == clips[1]
+    assert "&lt;b&gt;" in a.anzeige.text()
+
+
+def test_pruefen_zaehlt_verdachtsfaelle_nicht_als_gut(app, fenster, stil, sprache):
+    from stimmstudio.core import projekt
+    samples, rate = sprache
+    hart = samples.copy()
+    hart[: rate // 2] = 0
+    for ton_ in (samples, hart):
+        audio.schreibe(stil.neuer_clip("Eins.").audio, ton_, rate)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    p = seite(fenster, "Prüfen")
+    fenster.oeffne(fenster.seiten.index(p))
+    warte_auf(app, lambda: p.liste.count() == 1)
+    assert p.meldung.text().startswith("1 von 2 Aufnahmen sind ohne Auffälligkeit, 1 bitte anhören.")

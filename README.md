@@ -1,1 +1,164 @@
-# TTS-ONNX-create-moddels
+# Stimmstudio
+
+Eigene deutsche Stimmen aufnehmen, mit Piper trainieren und auf dem Android-Handy
+als Systemstimme nutzen, zuerst für die Navigation mit HERE WeGo.
+
+**Der Weg:** Aufnahmen → Piper-Training → ONNX → Sherpa-Format → TTS-App auf Android → HERE WeGo
+
+HERE WeGo lädt selbst kein ONNX-Modell. Die App nutzt die Sprachausgabe von
+Android. Deshalb braucht das Handy eine TTS-App, die das eigene Modell lädt.
+
+## Starten
+
+```sh
+./start.sh
+```
+
+Beim ersten Start entsteht die `.venv`. Voraussetzungen: Linux, NVIDIA-Grafikkarte,
+`uv`, `git`, `gcc` und `ffmpeg`. Alles Weitere lädt die Oberfläche in Schritt 1 bis 3.
+
+## Checkliste
+
+Die Schritte entsprechen den Seiten im Programm.
+
+### Vorab: Handy testen
+
+Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
+
+- [ ] [VoxSherpa TTS](https://github.com/CodeBySonu95/VoxSherpa-TTS) auf dem Handy installieren
+  (Android 11 oder neuer; Alternative: [SherpaTTS](https://github.com/woheller69/ttsengine))
+- [ ] Dort die fertige deutsche Piper-Stimme Thorsten laden
+- [ ] VoxSherpa in den Android-Einstellungen als bevorzugte Sprachausgabe wählen
+- [ ] In HERE WeGo eine kurze Route starten: Kommt die Ansage rechtzeitig?
+
+### 1. Einrichten
+
+- [ ] Alle fünf Prüfungen sind grün
+- [ ] Trainingspaket ist installiert
+
+### 2. Grundmodelle
+
+- [ ] Thorsten (tiefere Stimme) oder Kerstin (höhere Stimme) ist geladen
+
+### 3. Spracherkennung (freiwillig)
+
+- [ ] Ein Modell geladen, empfohlen ist Whisper small (375 MB)
+- [ ] Das gewünschte Modell ist ausgewählt
+
+### 4. und 5. Person und Sprechstil
+
+- [ ] Person angelegt, Einverständnis liegt vor
+- [ ] Sprechstil angelegt, zum Beispiel `Navigation`
+
+### 6. Mikrofon
+
+- [ ] Ruhiger Raum, Mikrofon und Lautsprecher gewählt
+- [ ] Testaufnahme wird als gut bewertet und klingt beim Anhören sauber
+
+### 7. Texte
+
+- [ ] Etwa 60 Minuten geplant, Navigation und allgemeine Sätze gemischt
+- [ ] Eigene Straßen- und Ortsnamen ergänzt
+- [ ] Zahlen und Abkürzungen ausgeschrieben
+
+### 8. Aufnahme
+
+- [ ] Ein Satz pro Aufnahme, gleichmäßig gesprochen
+- [ ] Mehrere kurze Sitzungen statt einer langen
+
+### 9. Prüfen
+
+- [ ] Alle Aufnahmen sind gut, Problemfälle neu aufgenommen oder gelöscht
+- [ ] Orange markierte Stellen angehört (Doppelklick öffnet die Aufnahme)
+- [ ] „Vorlesefehler suchen“ ausgeführt (läuft nur auf dem PC)
+- [ ] „Aufnahmen sichern“ auf ein anderes Laufwerk (`stimmen/` liegt nicht auf GitHub)
+
+### 10. Training
+
+- [ ] Kurzer Probelauf mit 10 Epochen läuft durch
+- [ ] Volles Training mit 2.000 Epochen abgeschlossen
+
+### 11. Vergleichen
+
+- [ ] Zwischenstände mit eigenem Text verglichen, auch schon während des Trainings
+- [ ] Besten Stand mit „Fürs Handy nehmen“ übernommen
+
+### 12. Export
+
+- [ ] Nur wenn beim Vergleichen nichts übernommen wurde: „Modell erzeugen“
+- [ ] „Wie am Handy“ klingt gut, auch bei „weiter“, „Ausfahrt“ und „Kreuzung“
+
+### 13. Handy
+
+- [ ] Modell in VoxSherpa importiert (Anleitung unten)
+- [ ] Echte Route mit HERE WeGo getestet, als Beifahrer oder zu Fuß
+
+## Modell in VoxSherpa TTS laden
+
+VoxSherpa kann eigene Piper-Modelle laden und sie ganz Android als Stimme anbieten, also auch
+HERE WeGo. Nimm dafür die beiden Dateien aus `export/android/`. Die Dateien aus
+`export/piper/` funktionieren dort nicht, weil `tokens.txt` fehlt.
+
+1. `model.onnx` eindeutig umbenennen, zum Beispiel `anna-ruhig-1.onnx`. VoxSherpa lehnt ein
+   zweites Modell mit gleichem Namen ab. `tokens.txt` behält ihren Namen.
+2. Beide Dateien aufs Handy kopieren.
+3. In VoxSherpa: **Models** → **+** → **Import Local Model**, beide Dateien wählen.
+4. Als Sprache **German** wählen, sonst findet Android die Stimme nicht als deutsche Stimme.
+   Dann das Geschlecht wählen und **Import to Library** antippen.
+5. Das Modell in der Liste aktivieren und einen Satz testen.
+6. In den Android-Einstellungen unter „Sprachausgabe“ VoxSherpa als bevorzugte Engine wählen.
+7. In HERE WeGo eine kurze Route testen.
+
+Geprüft am Quellcode von Version 4.1, noch nicht auf einem Handy getestet.
+
+## Ordner
+
+```text
+stimmen/                     nur lokal, nie auf GitHub
+└── <person>/
+    └── <sprechstil>/        zum Beispiel ruhig, froehlich, navigation
+        ├── textplan.txt
+        ├── trainingsdaten/
+        │   ├── 0001/        original.wav, audio.wav, text.txt
+        │   └── 0002/
+        ├── training/        Checkpoints und Protokoll
+        └── export/
+            ├── staende/     Zwischenstände aus dem Training als ONNX
+            ├── piper/       .onnx und .onnx.json für den PC
+            └── android/     model.onnx und tokens.txt für das Handy
+
+grundmodelle/                Kataloge, geladene Checkpoints und Spracherkennung
+prompts/                     Vorlesetexte
+stimmstudio/core/            Logik und Kommandozeile
+stimmstudio/gui/             Oberfläche
+tools/                       Piper-Quellcode
+.claude/skills/              Anleitungen je Arbeitsschritt für Claude Code
+```
+
+Aus jedem Sprechstil entsteht ein eigenes Modell.
+
+## Gut zu wissen
+
+- **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
+  Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB.
+- **Ruhezustand:** Während des Trainings sperrt das Programm ihn selbst.
+- **Dauer:** Mit einer Stunde Aufnahmen und der RTX 2080 Ti grob 20 Stunden (aus einem
+  kurzen Probelauf hochgerechnet).
+- **Markierte Wörter:** Abgeschnittene und übersteuerte Stellen werden gemessen. Wo ein
+  verlesenes Wort in der Welle liegt, ist nur geschätzt.
+- **Doppellaute:** Die Piper-Option `vowel_clusters` ist absichtlich aus. Sherpa auf
+  Android kennt nur Einzelzeichen, „ei“, „au“ und „eu“ wären dort sonst falsch.
+- **SherpaTTS:** Laut Entwickler läuft die App ab 2026/2027 nicht mehr auf zertifizierten
+  Android-Geräten. Als Ersatz kommt [HayaiTTS](https://github.com/HayaiApp/HayaiTTS)
+  infrage. Dort wird das Modell als `.tar.bz2`-Paket importiert.
+- **Ohne Oberfläche:** `.venv/bin/python -m stimmstudio.core.cli --help`
+- **Tests:** `.venv/bin/python -m pytest`
+
+## Quellen
+
+- [Piper-Trainingsanleitung](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/TRAINING.md)
+- [Deutsche Piper-Checkpoints](https://huggingface.co/datasets/rhasspy/piper-checkpoints/tree/main/de/de_DE)
+- [Piper-Modelle für Sherpa umwandeln](https://k2-fsa.github.io/sherpa/onnx/tts/piper.html)
+- [VoxSherpa TTS: eigene Modelle importieren](https://github.com/CodeBySonu95/VoxSherpa-TTS#model-import-technical-users)
+- [Sprachausgabe in HERE WeGo](https://here.freshdesk.com/en/support/solutions/articles/24000067171-what-are-my-options-for-voice-guidance-and-what-are-the-supported-languages-)
+- Allgemeine Vorlesetexte: [Piper Recording Studio](https://github.com/rhasspy/piper-recording-studio), MIT-Lizenz

@@ -1,0 +1,33 @@
+import os
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import numpy as np
+import pytest
+
+from stimmstudio import pfade
+from stimmstudio.core import erkennung, projekt
+
+
+@pytest.fixture(autouse=True)
+def daten(tmp_path, monkeypatch):
+    """Tests arbeiten nie im echten Stimmenordner."""
+    monkeypatch.setattr(pfade, "STIMMEN", tmp_path / "stimmen")
+    monkeypatch.setattr(pfade, "EINSTELLUNGEN", tmp_path / "einstellungen.json")
+    monkeypatch.setattr(erkennung, "aktiv", lambda: None)
+    return tmp_path / "stimmen"
+
+
+@pytest.fixture
+def stil():
+    return projekt.neue_person("Jörg Weiß", True).neuer_stil("Ruhig")
+
+
+@pytest.fixture
+def sprache():
+    """Zwei Sekunden Ton mit je 0,5 s fast stillem Rand."""
+    rate = 48000
+    rauschen = np.random.default_rng(0).normal(0, 0.0005, rate * 3).astype(np.float32)
+    t = np.arange(rate * 2) / rate
+    rauschen[rate // 2 : rate // 2 + rate * 2] += (0.3 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)
+    return rauschen, rate

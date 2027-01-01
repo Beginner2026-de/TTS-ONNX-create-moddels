@@ -1,0 +1,279 @@
+import hashlib
+import http.server
+import threading
+import zipfile
+
+import numpy as np
+import pytest
+
+from stimmstudio import pfade
+from stimmstudio.core import (
+    audio, erkennung, export, grundmodelle, markierung, modelle, projekt, sicherung, texte, training,
+)
+
+
+def test_ordnerbaum(daten, stil):
+    clip = stil.neuer_clip("  Hallo   Welt. ")
+    assert clip.ordner == daten / "joerg-weiss/ruhig/trainingsdaten/0001"
+    assert clip.text == "Hallo Welt."
+    assert stil.neuer_clip("Zwei").nummer == "0002"
+    assert stil.modellname == "de_DE-joerg_weiss_ruhig-medium"
+    assert projekt.personen()[0].stile() == [stil]
+
+
+def test_person_nur_mit_zustimmung_und_einmal():
+    with pytest.raises(ValueError, match="Einverständnis"):
+        projekt.neue_person("Anna", False)
+    projekt.neue_person("Anna", True)
+    with pytest.raises(ValueError, match="schon"):
+        projekt.neue_person("anna", True)
+
+
+@pytest.mark.parametrize("name", ["", "../..", "   "])
+def test_ungueltige_namen(name):
+    with pytest.raises(ValueError):
+        projekt.neue_person(name, True)
+
+
+def test_textplan_zeigt_nur_offene(stil, sprache):
+    stil.setze_textplan(["Eins.", "Zwei.", "Eins."])
+    clip = stil.neuer_clip("Eins.")
+    assert stil.offene_texte() == ["Eins.", "Zwei."]
+    audio.schreibe(clip.audio, *sprache)
+    assert stil.offene_texte() == ["Zwei."]
+
+
+def test_bewertung(sprache):
+    samples, rate = sprache
+    assert audio.bewerte(samples, rate).gut
+    assert "Übersteuert" in audio.bewerte(np.clip(samples * 9, -1, 1), rate).probleme[0]
+    assert "leise" in audio.bewerte(samples * 0.03, rate).probleme[0]
+    assert "nichts zu hören" in audio.bewerte(np.zeros(rate * 2, np.float32), rate).probleme[0]
+    laut = samples + np.random.default_rng(1).normal(0, 0.05, len(samples)).astype(np.float32)
+    assert "Hintergrund" in audio.bewerte(laut, rate).probleme[0]
+
+
+def test_bearbeiten(sprache):
+    samples, rate = sprache
+    assert len(audio.kuerze_stille(samples, rate)) / rate == pytest.approx(2.3, abs=0.06)
+    assert np.abs(audio.normalisiere(samples)).max() == pytest.approx(10 ** (-3 / 20), abs=1e-3)
+    assert len(audio.schneide(samples, rate, 1, 2)) == rate
+    laut = samples + np.random.default_rng(1).normal(0, 0.01, len(samples)).astype(np.float32)
+    sauber = audio.entrausche(laut, rate)
+    assert len(sauber) == len(laut)
+    assert audio.bewerte(sauber, rate).rauschen_db < audio.bewerte(laut, rate).rauschen_db - 3
+
+
+def test_vorschlaege_sind_sprechbar():
+    for thema in texte.THEMEN:
+        zeilen = texte.vorschlaege(thema)
+        assert len(zeilen) == len(set(zeilen)) > 200
+        assert not [z for z in zeilen if any(c.isdigit() for c in z) or "|" in z]
+
+
+def test_cache_wechselt_wenn_sich_der_ton_aendert(stil, sprache):
+    samples, rate = sprache
+    clip = stil.neuer_clip('Er sagte: "Hallo".')
+    audio.schreibe(clip.audio, samples, rate)
+    liste, erster = training.schreibe_metadaten(stil)
+    assert training.schreibe_metadaten(stil)[1] == erster
+    audio.schreibe(clip.audio, samples * 0.5, rate)
+    _, zweiter = training.schreibe_metadaten(stil)
+    assert zweiter != erster and not erster.exists()
+    import csv
+    assert list(csv.reader(liste.open(encoding="utf-8"), delimiter="|")) == [
+        ["0001/audio.wav", 'Er sagte: "Hallo".']]
+
+
+def test_status_liest_fortschritt(stil):
+    projekt.schreibe_json(stil.training / "lauf.json", {"pid": 0, "gestartet": 0, "epochen": 20})
+    log = stil.training / "training.log"
+    log.write_text("Epoch 3:  50%\rEpoch 4:   0%")
+    s = training.status(stil)
+    assert (s.laeuft, s.fertig, s.epoche) == (False, False, 4)
+    log.write_text("Epoch 19: 100%\n`Trainer.fit` stopped: `max_epochs=20` reached.")
+    assert training.status(stil).fertig
+    log.write_text("Traceback\ntorch.OutOfMemoryError: CUDA out of memory.")
+    assert "Grafikspeicher" in training.status(stil).fehler
+    lauf = projekt.lies_json(stil.training / "lauf.json")
+    projekt.schreibe_json(stil.training / "lauf.json", lauf | {"angehalten": True})
+    assert training.status(stil).fehler == ""
+
+
+def test_tokens_nur_einzelzeichen():
+    config = {"phoneme_id_map": {"a": [14], "aɪ": [200], "\n": [5], " ": [3]}}
+    assert export.tokens(config) == ["a 14", "  3"]
+    with pytest.raises(ValueError):
+        export.tokens(config | {"vowel_clusters": [["a", "ɪ"]]})
+
+
+def test_katalog_ist_deutsch():
+    modelle = grundmodelle.katalog()
+    assert len({m.id for m in modelle}) == len(modelle) >= 2
+    assert all(m.sprache == "de_DE" and len(m.sha256) == 64 for m in modelle)
+
+
+@pytest.fixture
+def modell(tmp_path, monkeypatch):
+    inhalt = bytes(range(256)) * 12000
+
+    class Server(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            bereich = self.headers.get("Range")
+            ab = int(bereich[6:-1]) if bereich else 0
+            self.send_response(206 if bereich else 200)
+            self.end_headers()
+            self.wfile.write(inhalt[ab:])
+
+        def log_message(self, *_):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(pfade, "GRUNDMODELLE", tmp_path)
+    yield grundmodelle.Grundmodell(
+        "test", "Test", "", "de_DE", f"http://127.0.0.1:{server.server_port}/", len(inhalt),
+        hashlib.sha256(inhalt).hexdigest())
+    server.shutdown()
+    server.server_close()
+
+
+def test_download_anhalten_und_fortsetzen(modell):
+    with pytest.raises(grundmodelle.Abgebrochen):
+        grundmodelle.lade(modell, abbruch=lambda: True)
+    assert 0 < modell.teil.stat().st_size < modell.bytes
+    grundmodelle.lade(modell)
+    assert modell.vorhanden and not modell.teil.exists()
+
+
+def test_download_verwirft_falsche_pruefsumme(modell):
+    import dataclasses
+    falsch = dataclasses.replace(modell, sha256="0" * 64)
+    with pytest.raises(RuntimeError, match="Prüfsumme"):
+        grundmodelle.lade(falsch)
+    assert not falsch.vorhanden and not falsch.teil.exists()
+
+
+def test_abgeschnittene_woerter(sprache):
+    samples, rate = sprache
+    assert audio.bewerte(samples, rate).warnungen == []
+    hart = samples.copy()
+    hart[: rate // 2] = 0  # das Headset öffnet erst mitten im Wort
+    assert [("anfang" in w, "ende" in w) for w in audio.bewerte(hart, rate).warnungen] == [(True, False)]
+    zu_frueh_gestoppt = samples[: rate * 2]
+    assert "Wortende" in audio.bewerte(zu_frueh_gestoppt, rate).warnungen[0]
+
+
+@pytest.mark.parametrize("soll, ist, gut", [
+    ("In dreihundert Metern rechts abbiegen.", "In 300 m rechts abbiegen", True),
+    ("Fahren Sie auf die Mozartstraße.", "Fahren Sie auf die Mozartstrasse.", True),
+    ("In dreihundert Metern rechts abbiegen.", "In 300 Metern links einordnen.", False),
+])
+def test_vorlesefehler(soll, ist, gut):
+    assert (erkennung.aehnlichkeit(soll, ist) >= erkennung.AEHNLICH_AB) == gut
+
+
+def test_zahlwoerter():
+    assert [erkennung.zahlwort(n) for n in (0, 17, 21, 101, 2300)] == [
+        "null", "siebzehn", "einundzwanzig", "einhundertein", "zweitausenddreihundert"]
+
+
+def test_funde_verfallen_bei_neuer_aufnahme(stil, sprache):
+    clip = stil.neuer_clip("Hallo Welt.")
+    audio.schreibe(clip.audio, *sprache)
+    assert erkennung.funde(stil) == ([], 1)
+    projekt.schreibe_json(stil.training / "erkennung.json", {
+        "0001": {"stand": erkennung._stand(clip, None), "gehoert": "Guten Morgen"}})
+    verdacht, offen = erkennung.funde(stil)
+    assert verdacht[0].clip == clip and offen == 0
+    audio.schreibe(clip.audio, sprache[0][:-100], sprache[1])
+    assert erkennung.funde(stil) == ([], 1)
+
+
+def test_sicherung(stil, sprache, tmp_path):
+    clip = stil.neuer_clip("Hallo Welt.")
+    audio.schreibe(clip.audio, *sprache)
+    (stil.training / "last.ckpt").write_bytes(b"gross")
+    ziel = sicherung.sichere(tmp_path)
+    with zipfile.ZipFile(ziel) as archiv:
+        namen = archiv.namelist()
+    assert "stimmen/joerg-weiss/ruhig/trainingsdaten/0001/audio.wav" in namen
+    assert "stimmen/joerg-weiss/person.json" in namen and not [n for n in namen if "ckpt" in n]
+    with pytest.raises(ValueError, match="außerhalb"):
+        sicherung.sichere(pfade.WURZEL)
+
+
+def lege_modell(datei):
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    datei.write_bytes(b"onnx")
+    datei.with_name(datei.name + ".json").write_text("{}")
+    return datei
+
+
+def test_modelle_finden(stil, tmp_path):
+    ordner = stil.export / "staende/2027-01-02_18-30-00"
+    for epoche in (100, 1000, 200):
+        lege_modell(ordner / f"epoche-{epoche:05d}.onnx")
+    (ordner / "epoche-00300.onnx").write_bytes(b"ohne json")
+    lege_modell(export.piper_datei(stil))
+    fremd = lege_modell(tmp_path / "andere.onnx")
+    modelle.lade_datei(fremd)
+    modelle.lade_datei(fremd)
+    namen = [m.name for m in modelle.alle(stil)]
+    assert namen == ["Fertiges Modell", "Epoche 1000  (Training vom 02.01.2027 18:30)",
+                     "Epoche 200  (Training vom 02.01.2027 18:30)",
+                     "Epoche 100  (Training vom 02.01.2027 18:30)", "andere"]
+    with pytest.raises(ValueError, match="json"):
+        modelle.lade_datei(ordner / "epoche-00300.onnx")
+
+
+def test_abstand_der_zwischenstaende():
+    assert [training.stand_alle(n) for n in (10, 200, 500, 2000)] == [10, 10, 30, 100]
+
+
+def test_falsche_woerter():
+    soll = "In dreihundert Metern rechts abbiegen auf die A eins."
+    assert erkennung.falsche_woerter(soll, "In 300 Metern rechts abbiegen auf die A1.") == []
+    assert erkennung.falsche_woerter(soll, "In 300 Metern links abbiegen auf die A1.") == [3]
+    assert erkennung.falsche_woerter(soll, "In 300 Metern rechts auf die A1.") == [4]
+
+
+def test_markierung_folgt_dem_zuschnitt(stil, sprache):
+    samples, rate = sprache
+    hart = samples.copy()
+    hart[: rate // 2] = 0
+    clip = stil.neuer_clip("Eins zwei.")
+    audio.schreibe(clip.original, hart, rate)
+    audio.schreibe(clip.audio, samples[rate * 2 // 5 :], rate)
+    stelle, = markierung.finde(clip)
+    assert (stelle.art, stelle.wort) == ("anfang", 0) and stelle.von == pytest.approx(0.1, abs=0.01)
+    # Wird der Anfang weggeschnitten, bleibt nur die neue harte Kante.
+    audio.schreibe(clip.audio, samples[int(rate * 2.6) :], rate)
+    assert markierung.finde(clip) == []
+
+
+def test_markierung_zeigt_das_falsche_wort(stil, sprache):
+    clip = stil.neuer_clip("Jetzt rechts abbiegen.")
+    audio.schreibe(clip.audio, *sprache)
+    erster, zweiter, dritter = markierung.wortzeiten(clip.text, *sprache)
+    assert erster[0] == pytest.approx(0.5, abs=0.05) and dritter[1] == pytest.approx(2.5, abs=0.05)
+    projekt.schreibe_json(stil.training / "erkennung.json", {
+        "0001": {"stand": erkennung._stand(clip, None), "gehoert": "Jetzt links abbiegen."}})
+    stelle, = markierung.finde(clip)
+    assert (stelle.art, stelle.wort, (stelle.von, stelle.bis)) == ("wort", 1, zweiter)
+
+
+def test_erkennungsmodelle_waehlen(tmp_path, monkeypatch):
+    monkeypatch.undo()  # das echte aktiv() prüfen
+    monkeypatch.setattr(pfade, "GRUNDMODELLE", tmp_path)
+    monkeypatch.setattr(pfade, "EINSTELLUNGEN", tmp_path / "einstellungen.json")
+    assert erkennung.aktiv() is None
+    (tmp_path / "erkennung").mkdir()
+    for name in ("tiny", "small"):
+        for teil in erkennung.finde(name).teile:
+            teil.datei.write_bytes(b"")
+    assert erkennung.aktiv().id == "small"
+    erkennung.waehle("tiny")
+    assert erkennung.aktiv().id == "tiny"
+    with pytest.raises(ValueError, match="noch nicht geladen"):
+        erkennung.waehle("turbo")

@@ -1,0 +1,28 @@
+# Personen, Aufnahmen, Trainingsläufe, fertige Modelle: niemals hochladen
+stimmen/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.ckpt
+*.onnx
+*.onnx.json
+*.pt
+lightning_logs/
+
+# Geladene Grundmodelle (nur die Kataloge gehören ins Repository)
+grundmodelle/*
+!grundmodelle/katalog.json
+!grundmodelle/erkennung.json
+
+# Gewähltes Mikrofon und Lautsprecher
+einstellungen.json
+
+# Werkzeuge und Python
+tools/*
+!tools/.gitkeep
+.venv/
+__pycache__/
+.pytest_cache/

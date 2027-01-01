@@ -1,0 +1,116 @@
+"""Schritt 4 und 5: Person und Sprechstil wählen oder anlegen."""
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QCheckBox, QLineEdit, QListWidget, QListWidgetItem
+
+from ...core import projekt
+from ..bausteine import Seite, knopf, melde, reihe, text
+
+
+class PersonSeite(Seite):
+    titel = "Wer spricht?"
+    kurz = "Person"
+    hinweis = "Doppelklick auf eine Person öffnet ihre Sprechstile. Oder lege eine neue an."
+
+    def baue(self) -> None:
+        self.liste = QListWidget()
+        self.liste.currentItemChanged.connect(self._gewaehlt)
+        self.liste.itemDoubleClicked.connect(self._nimm)
+        self.layout_.addWidget(self.liste, 1)
+        self.name = QLineEdit(placeholderText="Name der neuen Person")
+        self.name.returnPressed.connect(self._anlegen)
+        self.layout_.addLayout(reihe(self.name, knopf("Anlegen", self._anlegen)))
+        self.zustimmung = QCheckBox("Ich bin es selbst, oder die Person hat ausdrücklich zugestimmt.")
+        self.layout_.addWidget(self.zustimmung)
+        self.meldung = text()
+        self.layout_.addWidget(self.meldung)
+
+    def zeige(self) -> None:
+        self.liste.blockSignals(True)
+        self.liste.clear()
+        for person in projekt.personen():
+            eintrag = QListWidgetItem(f"{person.name}   ({len(person.stile())} Sprechstile)")
+            eintrag.setData(Qt.ItemDataRole.UserRole, person)
+            self.liste.addItem(eintrag)
+            if person == self.zustand.person:
+                self.liste.setCurrentItem(eintrag)
+        self.liste.blockSignals(False)
+
+    def _gewaehlt(self, eintrag: QListWidgetItem | None, _alt=None) -> None:
+        if eintrag:
+            person = eintrag.data(Qt.ItemDataRole.UserRole)
+            if person != self.zustand.person:
+                self.zustand.waehle(person)
+
+    def _nimm(self, eintrag: QListWidgetItem) -> None:
+        self._gewaehlt(eintrag)
+        self.gehe_weiter.emit()
+
+    def _anlegen(self) -> None:
+        try:
+            person = projekt.neue_person(self.name.text(), self.zustimmung.isChecked())
+        except (ValueError, OSError) as fehler:
+            melde(self.meldung, str(fehler), False)
+            return
+        self.name.clear()
+        self.zustimmung.setChecked(False)
+        self.zustand.waehle(person)
+        melde(self.meldung, f"{person.name} ist angelegt.", True)
+        self.zeige()
+
+    def erledigt(self) -> bool:
+        return self.zustand.person is not None
+
+
+class StilSeite(Seite):
+    titel = "Welcher Sprechstil?"
+    kurz = "Sprechstil"
+    braucht = "person"
+    hinweis = (
+        "Zum Beispiel ruhig, fröhlich oder Navigation. Aus jedem Stil wird ein eigenes Modell. "
+        "Sprich innerhalb eines Stils immer gleich. Doppelklick auf einen Stil führt weiter."
+    )
+
+    def baue(self) -> None:
+        self.liste = QListWidget()
+        self.liste.currentItemChanged.connect(self._gewaehlt)
+        self.liste.itemDoubleClicked.connect(self._nimm)
+        self.layout_.addWidget(self.liste, 1)
+        self.name = QLineEdit(placeholderText="Name des neuen Sprechstils")
+        self.name.returnPressed.connect(self._anlegen)
+        self.layout_.addLayout(reihe(self.name, knopf("Anlegen", self._anlegen)))
+        self.meldung = text()
+        self.layout_.addWidget(self.meldung)
+
+    def zeige(self) -> None:
+        self.liste.blockSignals(True)
+        self.liste.clear()
+        for stil in self.zustand.person.stile():
+            eintrag = QListWidgetItem(f"{stil.name}   ({len(stil.clips())} Aufnahmen)")
+            eintrag.setData(Qt.ItemDataRole.UserRole, stil)
+            self.liste.addItem(eintrag)
+            if stil == self.zustand.stil:
+                self.liste.setCurrentItem(eintrag)
+        self.liste.blockSignals(False)
+
+    def _gewaehlt(self, eintrag: QListWidgetItem | None, _alt=None) -> None:
+        if eintrag:
+            self.zustand.waehle(self.zustand.person, eintrag.data(Qt.ItemDataRole.UserRole))
+
+    def _nimm(self, eintrag: QListWidgetItem) -> None:
+        self._gewaehlt(eintrag)
+        self.gehe_weiter.emit()
+
+    def _anlegen(self) -> None:
+        try:
+            stil = self.zustand.person.neuer_stil(self.name.text())
+        except (ValueError, OSError) as fehler:
+            melde(self.meldung, str(fehler), False)
+            return
+        self.name.clear()
+        self.zustand.waehle(self.zustand.person, stil)
+        melde(self.meldung, f"Ordner: {stil.ordner}", True)
+        self.zeige()
+
+    def erledigt(self) -> bool:
+        return self.zustand.stil is not None
