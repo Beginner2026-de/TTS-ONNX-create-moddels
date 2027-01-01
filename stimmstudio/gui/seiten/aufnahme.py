@@ -60,6 +60,12 @@ class Zuhoerer(QObject):
             self._prozess.waitForFinished(2000)
 
 
+def _markiert(woerter: list[str], betroffen: set[int]) -> str:
+    return " ".join(
+        f'<span style="background-color:#8a4a16; color:#ffffff;">&nbsp;{escape(w)}&nbsp;</span>'
+        if i in betroffen else escape(w) for i, w in enumerate(woerter))
+
+
 class AufnahmeSeite(Seite):
     titel = "Aufnehmen"
     kurz = "Aufnahme"
@@ -76,6 +82,9 @@ class AufnahmeSeite(Seite):
         self.anzeige = text("", "gross")
         self.anzeige.setMinimumHeight(110)
         self.layout_.addWidget(self.anzeige)
+        self.verstanden = text()
+        self.verstanden.hide()
+        self.layout_.addWidget(self.verstanden)
         self.pegel = QProgressBar(textVisible=False)
         self.layout_.addWidget(self.pegel)
         self.aufnehmen = knopf(t("Aufnehmen"), self._umschalten, "aufnahme")
@@ -167,6 +176,7 @@ class AufnahmeSeite(Seite):
     def _zeige_ton(self) -> None:
         da = self.clip is not None and self.clip.audio.exists()
         self.werkzeuge.setVisible(da)
+        self.verstanden.setVisible(False)
         self.anhoeren.setEnabled(da)
         self.naechster.setEnabled(da)
         self.aufnehmen.setEnabled(bool(self.satz))
@@ -185,11 +195,23 @@ class AufnahmeSeite(Seite):
         self.stellen = markierung.finde(self.clip)
         self.welle.markiere(self.stellen)
         betroffen = {s.wort for s in self.stellen}
-        self.anzeige.setText(" ".join(
-            f'<span style="background-color:#8a4a16; color:#ffffff;">&nbsp;{escape(w)}&nbsp;</span>'
-            if i in betroffen else escape(w) for i, w in enumerate(self.satz.split())))
+        self.anzeige.setText(_markiert(self.satz.split(), betroffen))
+        self._zeige_verstanden()
         funde = list(dict.fromkeys(b.probleme + [s.hinweis for s in self.stellen]))
         melde(self.meldung, " ".join(funde) or t("Gut, {dauer} Sekunden. Zum Zuschneiden einen Bereich in der Wellenform markieren.", dauer=komma(b.dauer)), not funde)
+
+    def _zeige_verstanden(self) -> None:
+        """Was die Erkennung gehört hat. Markiert ist, was so nicht im Text steht."""
+        gehoert = erkennung.gehoert(self.clip)
+        if gehoert is None:
+            inhalt = escape(t("wird geprüft …"))
+        elif not gehoert:
+            inhalt = escape(t("nichts"))
+        else:
+            inhalt = _markiert(gehoert.split(), set(
+                erkennung.falsche_woerter(gehoert, self.satz, self.clip.stil.sprache)))
+        self.verstanden.setText(f"<b>{escape(t('Verstanden:'))}</b> {inhalt}")
+        self.verstanden.setVisible(gehoert is not None or erkennung.aktiv() is not None)
 
     def _gehoert(self, clip: Clip) -> None:
         if self.rekorder.laeuft:
@@ -209,6 +231,8 @@ class AufnahmeSeite(Seite):
             melde(self.meldung, t("Aufnahme {nummer} ist vielleicht verlesen. Oben auswählen und anhören.", nummer=clip.nummer), False)
 
     def _nicht_gehoert(self) -> None:
+        if self.clip and self.clip.audio.exists() and erkennung.gehoert(self.clip) is None:
+            self.verstanden.hide()
         if self._wartet:
             self._wartet = False
             melde(self.meldung, t("Der Text konnte nicht geprüft werden. Bitte selbst anhören."), False)
@@ -229,6 +253,7 @@ class AufnahmeSeite(Seite):
                 self.aufnehmen.setText(t("Stopp"))
                 for teil in (self.auswahl, self.anhoeren, self.naechster, self.werkzeuge, self.taste):
                     teil.setEnabled(False)
+                self.verstanden.hide()
                 melde(self.meldung, t("Aufnahme läuft …"))
             return
         samples = self.rekorder.stoppe()

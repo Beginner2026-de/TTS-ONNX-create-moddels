@@ -247,5 +247,8 @@
  "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "A gravação {nummer} está boa. Continue com: {taste}",
  "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter.": "Grave a frase de novo. Se estiver certa, continue com “Próxima frase”.",
  "Der Text konnte nicht geprüft werden. Bitte selbst anhören.": "Não foi possível verificar o texto. Ouça você mesmo a gravação.",
- "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "O áudio está bom. Agora verificando se o texto confere …"
+ "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "O áudio está bom. Agora verificando se o texto confere …",
+ "Verstanden:": "Entendido:",
+ "wird geprüft …": "verificando …",
+ "nichts": "nada"
 }

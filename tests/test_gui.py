@@ -353,18 +353,22 @@ def test_weiter_erst_wenn_der_text_bestaetigt_ist(app, fenster, stil, sprache, m
     nimm_auf()
     clip = a.clip
     assert clip is not None and gefragt == [clip] and "geprüft" in a.meldung.text()
+    assert not a.verstanden.isHidden() and "wird geprüft" in a.verstanden.text()
     a.zuhoerer.fertig.emit(clip)  # Antwort zu einer älteren Fassung
     assert a.clip == clip and a._wartet
     antworte(clip, "Jetzt rechts abbiegen.")
     assert a.clip == clip and "„links“" in a.meldung.text() and "Nächster Satz" in a.meldung.text()
+    assert "&nbsp;rechts&nbsp;" in a.verstanden.text() and "&nbsp;Jetzt" not in a.verstanden.text()
     nimm_auf()  # dieselbe Aufnahme, neu gesprochen
     assert a.clip == clip and len(stil.clips()) == 1
     antworte(clip, "Jetzt links abbiegen.")
     assert a.clip is None and a.anzeige.text() == "Zwei." and "0001 ist gut" in a.meldung.text()
+    assert a.verstanden.isHidden()
 
     nimm_auf()
     a.zuhoerer.gescheitert.emit()
     assert a.clip is not None and "selbst anhören" in a.meldung.text()
+    assert a.verstanden.isHidden()
 
 
 def test_pruefen_zeigt_vorlesefehler(app, fenster, stil, sprache):
