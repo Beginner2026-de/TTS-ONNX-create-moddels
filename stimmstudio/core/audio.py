@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from ..sprache import t
+
 AUFNAHMERATE = 48000
 MIN_DAUER, MAX_DAUER = 1.0, 15.0
 RAND = 0.15  # Sekunden Stille, die beim Zuschneiden stehen bleiben
@@ -59,7 +61,7 @@ def _pegel(samples: np.ndarray, rate: int) -> np.ndarray:
 def bewerte(samples: np.ndarray, rate: int) -> Bewertung:
     dauer = len(samples) / rate
     if len(samples) == 0:
-        return Bewertung(0, -120, -120, -120, ["Die Aufnahme ist leer."])
+        return Bewertung(0, -120, -120, -120, [t("Die Aufnahme ist leer.")])
     pegel = _pegel(samples, rate)
     b = Bewertung(
         dauer=dauer,
@@ -68,25 +70,25 @@ def bewerte(samples: np.ndarray, rate: int) -> Bewertung:
         rauschen_db=float(np.percentile(pegel, 5)),
     )
     if b.sprache_db < -60:
-        b.probleme.append("Es ist nichts zu hören. Ist das richtige Mikrofon gewählt?")
+        b.probleme.append(t("Es ist nichts zu hören. Ist das richtige Mikrofon gewählt?"))
         return b
     if dauer < MIN_DAUER:
-        b.probleme.append("Zu kurz: mindestens 1 Sekunde.")
+        b.probleme.append(t("Zu kurz: mindestens 1 Sekunde."))
     if dauer > MAX_DAUER:
-        b.probleme.append("Zu lang: höchstens 15 Sekunden. Teile den Satz auf.")
+        b.probleme.append(t("Zu lang: höchstens 15 Sekunden. Teile den Satz auf."))
     if int((np.abs(samples) >= 0.99).sum()) >= 3:
-        b.probleme.append("Übersteuert: Mikrofon leiser stellen oder mehr Abstand halten.")
+        b.probleme.append(t("Übersteuert: Mikrofon leiser stellen oder mehr Abstand halten."))
     elif b.sprache_db < -36:
-        b.probleme.append("Zu leise: Mikrofon lauter stellen oder näher herangehen.")
+        b.probleme.append(t("Zu leise: Mikrofon lauter stellen oder näher herangehen."))
     if b.abstand_db < 25:
         b.probleme.append(
-            "Zu viel Hintergrundgeräusch, oder vor und nach dem Satz fehlt eine kurze Pause."
+            t("Zu viel Hintergrundgeräusch, oder vor und nach dem Satz fehlt eine kurze Pause.")
         )
     arten = {art for _, art in abgehackt(samples, rate)}
     if "anfang" in arten:
-        b.warnungen.append("Ein Wortanfang könnte abgeschnitten sein. Bitte genau anhören.")
+        b.warnungen.append(t("Ein Wortanfang könnte abgeschnitten sein. Bitte genau anhören."))
     if "ende" in arten:
-        b.warnungen.append("Ein Wortende könnte abgeschnitten sein. Bitte genau anhören.")
+        b.warnungen.append(t("Ein Wortende könnte abgeschnitten sein. Bitte genau anhören."))
     return b
 
 
@@ -133,7 +135,7 @@ def schneide(samples: np.ndarray, rate: int, von: float, bis: float) -> np.ndarr
     """Behält nur den Bereich von/bis (Sekunden)."""
     teil = samples[max(0, int(von * rate)) : int(bis * rate)]
     if len(teil) < rate * 0.2:
-        raise ValueError("Der gewählte Bereich ist zu kurz.")
+        raise ValueError(t("Der gewählte Bereich ist zu kurz."))
     return teil
 
 
@@ -171,5 +173,5 @@ def entrausche(samples: np.ndarray, rate: int, staerke: int = 12) -> np.ndarray:
         input=samples.astype("<f4").tobytes(), capture_output=True, check=False,
     )
     if ergebnis.returncode != 0:
-        raise RuntimeError(ergebnis.stderr.decode(errors="replace") or "ffmpeg ist fehlgeschlagen")
+        raise RuntimeError(ergebnis.stderr.decode(errors="replace") or t("ffmpeg ist fehlgeschlagen"))
     return np.frombuffer(ergebnis.stdout, dtype="<f4").copy()

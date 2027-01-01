@@ -5,10 +5,12 @@ import shutil
 import subprocess
 import wave
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
-from .. import pfade
-from . import einstellungen, export, projekt
+from .. import pfade, sprache
+from ..sprache import t
+from . import einstellungen, export, grundmodelle, projekt
 from .projekt import Stil
 
 
@@ -32,15 +34,21 @@ def von_stil(stil: Stil) -> list[Modell]:
     gefunden = []
     fertig = export.piper_datei(stil)
     if _vollstaendig(fertig):
-        gefunden.append(Modell(fertig, "Fertiges Modell", stil))
+        gefunden.append(Modell(fertig, t("Fertiges Modell"), stil))
     for datei in sorted((stil.export / "staende").glob("*/epoche-*.onnx"), reverse=True):
         if _vollstaendig(datei):
-            tag, _, zeit = datei.parent.name.partition("_")
-            jahr, monat, tag = tag.split("-")
-            start = f"{tag}.{monat}.{jahr} {':'.join(zeit.split('-')[:2])}"
+            start = datetime.strptime(datei.parent.name, "%Y-%m-%d_%H-%M-%S").strftime(
+                "%d.%m.%Y %H:%M" if sprache.aktuell() == "de" else "%Y-%m-%d %H:%M")
             epoche = int(datei.stem.split("-")[1])
-            gefunden.append(Modell(datei, f"Epoche {epoche}  (Training vom {start})", stil))
+            gefunden.append(Modell(datei, t("Epoche {epoche}  (Training vom {start})", epoche=epoche, start=start), stil))
     return gefunden
+
+
+def fertige_stimmen() -> list[Modell]:
+    return [
+        Modell(grundmodelle.stimme(m), f"{m.name} ({projekt.SPRACHEN[m.sprache][0]})")
+        for m in grundmodelle.katalog() if grundmodelle.stimme_vorhanden(m)
+    ]
 
 
 def geladene() -> list[Modell]:
@@ -51,14 +59,14 @@ def geladene() -> list[Modell]:
 def alle(zuerst: Stil | None = None) -> list[Modell]:
     stile = [s for p in projekt.personen() for s in p.stile()]
     stile.sort(key=lambda s: s != zuerst)
-    return [m for s in stile for m in von_stil(s)] + geladene()
+    return [m for s in stile for m in von_stil(s)] + fertige_stimmen() + geladene()
 
 
 def lade_datei(datei: Path) -> None:
     """Merkt sich ein ONNX-Modell von außerhalb."""
     datei = Path(datei).resolve()
     if not _vollstaendig(datei):
-        raise ValueError(f"Neben dem Modell fehlt die Datei {datei.name}.json.")
+        raise ValueError(t("Neben dem Modell fehlt die Datei {name}.json.", name=datei.name))
     bisher = einstellungen.lies("fremde_modelle", [])
     einstellungen.setze("fremde_modelle", list(dict.fromkeys([*bisher, str(datei)])))
 
@@ -82,7 +90,7 @@ def wandle_stand(checkpoint: Path, ziel: Path, config: Path) -> None:
 def uebernimm(modell: Modell) -> Path:
     """Macht einen Zwischenstand zum fertigen Modell für PC und Handy."""
     if not modell.ist_stand:
-        raise ValueError("Das geht nur mit einem Zwischenstand.")
+        raise ValueError(t("Das geht nur mit einem Zwischenstand."))
     ziel = export.piper_datei(modell.stil)
     ziel.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(modell.datei, ziel)
@@ -103,7 +111,7 @@ class Sprecher:
         try:
             from piper_tts import PiperVoice
         except ImportError as fehler:
-            raise RuntimeError("Das Trainingspaket ist noch nicht installiert (Schritt 1).") from fehler
+            raise RuntimeError(t("Das Trainingspaket ist noch nicht installiert (Schritt 1).")) from fehler
         schluessel = (datei, datei.stat().st_mtime_ns)
         stimme = self._stimmen.pop(schluessel, None) or PiperVoice.load(str(datei))
         self._stimmen[schluessel] = stimme

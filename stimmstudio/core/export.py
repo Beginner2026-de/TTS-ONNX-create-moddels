@@ -7,9 +7,8 @@ import wave
 from pathlib import Path
 
 from .. import pfade
+from ..sprache import t
 from .projekt import SPRACHEN, Stil
-
-TESTSATZ = "In dreihundert Metern rechts abbiegen und dann die zweite Ausfahrt nehmen."
 
 
 def piper_datei(stil: Stil) -> Path:
@@ -23,7 +22,7 @@ def android_ordner(stil: Stil) -> Path:
 def exportiere(stil: Stil, checkpoint: Path) -> Path:
     config = stil.training / "config.json"
     if not config.exists():
-        raise FileNotFoundError("Die config.json aus dem Training fehlt.")
+        raise FileNotFoundError(t("Die config.json aus dem Training fehlt."))
     ziel = piper_datei(stil)
     ziel.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -39,7 +38,7 @@ def exportiere(stil: Stil, checkpoint: Path) -> Path:
 def tokens(config: dict) -> list[str]:
     """Zeilen für tokens.txt. Sherpa erlaubt nur ein Zeichen je Eintrag."""
     if config.get("vowel_clusters"):
-        raise ValueError("Modell mit vowel_clusters: Doppellaute wären auf Android falsch.")
+        raise ValueError(t("Modell mit vowel_clusters: Doppellaute wären auf Android falsch."))
     return [
         f"{zeichen} {ids[0]}"
         for zeichen, ids in config["phoneme_id_map"].items()
@@ -56,8 +55,7 @@ def wandle_fuer_android(modell: Path, ziel: Path, sprache: str) -> None:
     del netz.metadata_props[:]
     angaben = {
         "model_type": "vits", "comment": "piper", "version": 1,
-        "language": SPRACHEN[sprache][0].split()[0].replace("Deutsch", "German")
-        .replace("Englisch", "English"),
+        "language": SPRACHEN[sprache][2],
         "voice": config["espeak"]["voice"], "has_espeak": 1, "has_g2pw": 0,
         "n_speakers": config["num_speakers"], "sample_rate": config["audio"]["sample_rate"],
     }
@@ -86,7 +84,7 @@ def sprich(stil: Stil, text: str, android: bool = False) -> Path:
         ))
         ton = sherpa_onnx.OfflineTts(config).generate(text)
         if not len(ton.samples):
-            raise RuntimeError("Sherpa hat keinen Ton erzeugt.")
+            raise RuntimeError(t("Sherpa hat keinen Ton erzeugt."))
         sf.write(ziel, ton.samples, ton.sample_rate, subtype="PCM_16")
     else:
         from piper_tts import PiperVoice

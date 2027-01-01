@@ -3,14 +3,18 @@
 import json
 import os
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from num2words import num2words
+
 from .. import pfade
+from ..sprache import t
 from . import audio, einstellungen, grundmodelle
-from .projekt import UMLAUTE, Clip, Stil, lies_json, schreibe_json
+from .projekt import Clip, Stil, lies_json, schreibe_json
 
 AEHNLICH_AB = 0.85
 STANDARD = "small"
@@ -60,7 +64,7 @@ class Erkennungsmodell:
 def katalog() -> list[Erkennungsmodell]:
     return [
         Erkennungsmodell(e["id"], e["name"], e["beschreibung"], tuple(
-            Teil(d["name"], e["name"], "", "", e["quelle"] + d["name"], d["bytes"], d["sha256"])
+            Teil(d["name"], e["name"], "", "", "", e["quelle"] + d["name"], d["bytes"], d["sha256"])
             for d in e["dateien"]))
         for e in json.loads(pfade.ERKENNUNG.read_text(encoding="utf-8"))
     ]
@@ -70,7 +74,7 @@ def finde(modell_id: str) -> Erkennungsmodell:
     for modell in katalog():
         if modell.id == modell_id:
             return modell
-    raise ValueError(f"Unbekanntes Erkennungsmodell: {modell_id}")
+    raise ValueError(t("Unbekanntes Erkennungsmodell: {modell_id}", modell_id=modell_id))
 
 
 def aktiv() -> Erkennungsmodell | None:
@@ -82,7 +86,7 @@ def aktiv() -> Erkennungsmodell | None:
 
 def waehle(modell_id: str) -> None:
     if not finde(modell_id).vorhanden:
-        raise ValueError("Dieses Erkennungsmodell ist noch nicht geladen.")
+        raise ValueError(t("Dieses Erkennungsmodell ist noch nicht geladen."))
     einstellungen.setze("erkennung", modell_id)
 
 
@@ -93,34 +97,33 @@ class Fund:
     aehnlich: float
 
 
-_EINER = ("null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn "
-          "fünfzehn sechzehn siebzehn achtzehn neunzehn").split()
-_ZEHNER = "- - zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig".split()
+EINHEITEN = {  # Whisper kürzt Entfernungen gern ab
+    "de": ("Kilometer", "Meter"), "en": ("kilometers", "meters"), "es": ("kilómetros", "metros"),
+    "fr": ("kilomètres", "mètres"), "it": ("chilometri", "metri"), "pt": ("quilômetros", "metros"),
+}
 
 
-def zahlwort(zahl: int) -> str:
-    if zahl >= 1_000_000:
-        return " ".join(_EINER[int(z)] for z in str(zahl))
-    if zahl >= 1000:
-        return zahlwort(zahl // 1000) + "tausend" + (zahlwort(zahl % 1000) if zahl % 1000 else "")
-    if zahl >= 100:
-        return _EINER[zahl // 100] + "hundert" + (zahlwort(zahl % 100) if zahl % 100 else "")
-    if zahl >= 20:
-        einer = _EINER[zahl % 10] + "und" if zahl % 10 else ""
-        return einer + _ZEHNER[zahl // 10]
-    return _EINER[zahl]
+def zahlwort(zahl: int, sprache: str) -> str:
+    try:
+        return num2words(zahl, lang=sprache if sprache == "pt_BR" else sprache[:2])
+    except (NotImplementedError, OverflowError):
+        return str(zahl)
 
 
-def vereinfache(text: str) -> str:
-    """Nur Buchstaben, Zahlen als Wort: Whisper schreibt „300“ statt „dreihundert“."""
-    text = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", text.lower())
-    text = re.sub(r"\bkm\b", "kilometer", re.sub(r"(?<=\d) ?m\b", " meter", text))
-    text = re.sub(r"\d+", lambda t: zahlwort(int(t.group())), text)
-    return re.sub(r"[^a-z]", "", text.translate(UMLAUTE))
+def vereinfache(text: str, sprache: str = "de_DE") -> str:
+    """Nur Buchstaben ohne Akzente, Zahlen als Wort: Whisper schreibt „300“ statt „dreihundert“."""
+    kilometer, meter = EINHEITEN[sprache[:2]]
+    text = re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", text.lower())
+    text = re.sub(r"(?<=\d) ?km\b", f" {kilometer}", text)
+    text = re.sub(r"(?<=\d) ?m\b", f" {meter}", text)
+    text = re.sub(r"\d+", lambda fund: zahlwort(int(fund.group()), sprache), text)
+    text = unicodedata.normalize("NFKD", text.lower().replace("ß", "ss"))
+    return re.sub(r"[^a-z]", "", text)
 
 
-def aehnlichkeit(soll: str, ist: str) -> float:
-    return SequenceMatcher(None, vereinfache(soll), vereinfache(ist), autojunk=False).ratio()
+def aehnlichkeit(soll: str, ist: str, sprache: str = "de_DE") -> float:
+    return SequenceMatcher(
+        None, vereinfache(soll, sprache), vereinfache(ist, sprache), autojunk=False).ratio()
 
 
 def _stand(clip: Clip, modell: Erkennungsmodell | None) -> str:
@@ -139,12 +142,13 @@ def gehoert(clip: Clip) -> str | None:
     return eintrag["gehoert"] if eintrag and eintrag["stand"] == _stand(clip, aktiv()) else None
 
 
-def falsche_woerter(soll: str, ist: str) -> list[int]:
+def falsche_woerter(soll: str, ist: str, sprache: str = "de_DE") -> list[int]:
     """Wörter aus dem Text, von denen höchstens die Hälfte wiederzufinden ist."""
-    teile = [vereinfache(w) for w in soll.split()]
+    teile = [vereinfache(w, sprache) for w in soll.split()]
     ganz = "".join(teile)
     gefunden = [False] * len(ganz)
-    for block in SequenceMatcher(None, ganz, vereinfache(ist), autojunk=False).get_matching_blocks():
+    for block in SequenceMatcher(None, ganz, vereinfache(ist, sprache),
+                                 autojunk=False).get_matching_blocks():
         if block.size >= 2:  # einzelne Buchstaben passen oft nur zufällig
             gefunden[block.a : block.a + block.size] = [True] * block.size
     falsch, ab = [], 0
@@ -161,7 +165,7 @@ class Erkenner:
 
         self._modell = aktiv()
         if self._modell is None:
-            raise RuntimeError("Lade zuerst ein Modell zur Spracherkennung.")
+            raise RuntimeError(t("Lade zuerst ein Modell zur Spracherkennung."))
         encoder, decoder, tokens = (str(t.datei) for t in self._modell.teile)
         self._whisper = sherpa_onnx.OfflineRecognizer.from_whisper(
             encoder=encoder, decoder=decoder, tokens=tokens, language=sprache[:2],
@@ -200,7 +204,8 @@ def funde(stil: Stil) -> tuple[list[Fund], int]:
         if not eintrag or eintrag["stand"] != _stand(clip, modell):
             offen += 1
             continue
-        wert = aehnlichkeit(clip.text, eintrag["gehoert"])
-        if wert < AEHNLICH_AB or falsche_woerter(clip.text, eintrag["gehoert"]):
+        wert = aehnlichkeit(clip.text, eintrag["gehoert"], stil.sprache)
+        if wert < AEHNLICH_AB or falsche_woerter(
+                clip.text, eintrag["gehoert"], stil.sprache):
             verdacht.append(Fund(clip, eintrag["gehoert"], wert))
     return sorted(verdacht, key=lambda f: f.aehnlich), offen

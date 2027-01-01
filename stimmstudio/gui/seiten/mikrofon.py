@@ -6,7 +6,8 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFormLayout, QProgressBar
 
-from ...core import audio
+from ...core import audio, projekt, texte
+from ...sprache import t
 from .. import ton
 from ..bausteine import Seite, knopf, melde, reihe, text
 
@@ -28,14 +29,15 @@ class MikrofonSeite(Seite):
         felder.setSpacing(10)
         felder.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         felder.setLabelAlignment(Qt.AlignmentFlag.AlignVCenter)
-        felder.addRow("Aufnehmen mit", self.mikrofon)
-        felder.addRow("Abspielen über", self.lautsprecher)
+        felder.addRow(t("Aufnehmen mit"), self.mikrofon)
+        felder.addRow(t("Abspielen über"), self.lautsprecher)
         self.layout_.addLayout(felder)
-        self.layout_.addWidget(text("In dreihundert Metern rechts abbiegen auf die Hauptstraße.", "gross"))
+        self.satz = text("", "gross")
+        self.layout_.addWidget(self.satz)
         self.pegel = QProgressBar(textVisible=False)
         self.layout_.addWidget(self.pegel)
-        self.aufnehmen = knopf("Testaufnahme starten", self._umschalten, "aufnahme")
-        self.anhoeren = knopf("Anhören", self._anhoeren)
+        self.aufnehmen = knopf(t("Testaufnahme starten"), self._umschalten, "aufnahme")
+        self.anhoeren = knopf(t("Anhören"), self._anhoeren)
         self.anhoeren.setEnabled(False)
         self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None))
         self.meldung = text()
@@ -49,28 +51,30 @@ class MikrofonSeite(Seite):
         self.datei = Path(self._ordner.name) / "test.wav"
 
     def zeige(self) -> None:
+        stil = self.zustand.stil
+        self.satz.setText(texte.testsatz(stil.sprache if stil else projekt.standardsprache()))
         self.mikrofon.lade()
         self.lautsprecher.lade()
         if not ton.geraete(ton.MIKROFON):
-            melde(self.meldung, "Kein Mikrofon gefunden. Ist das Headset eingeschaltet?", False)
+            melde(self.meldung, t("Kein Mikrofon gefunden. Ist das Headset eingeschaltet?"), False)
 
     def _umschalten(self) -> None:
         if not self.rekorder.laeuft:
             self.spieler.stoppe()
             if self.rekorder.starte():
-                self.aufnehmen.setText("Stopp")
+                self.aufnehmen.setText(t("Stopp"))
                 self.mikrofon.setEnabled(False)
-                melde(self.meldung, "Aufnahme läuft …")
+                melde(self.meldung, t("Aufnahme läuft …"))
             return
         samples = self.rekorder.stoppe()
-        self.aufnehmen.setText("Testaufnahme starten")
+        self.aufnehmen.setText(t("Testaufnahme starten"))
         self.mikrofon.setEnabled(True)
         b = audio.bewerte(samples, audio.AUFNAHMERATE)
         if len(samples):
             audio.schreibe(self.datei, samples, audio.AUFNAHMERATE)
         self.anhoeren.setEnabled(len(samples) > 0)
-        werte = f"Sprache {b.sprache_db:.0f} dB, Hintergrund {b.rauschen_db:.0f} dB."
-        melde(self.meldung, "Gute Aufnahme. " + werte if b.gut
+        werte = t("Sprache {sprache_db:.0f} dB, Hintergrund {rauschen_db:.0f} dB.", sprache_db=b.sprache_db, rauschen_db=b.rauschen_db)
+        melde(self.meldung, t("Gute Aufnahme.") + " " + werte if b.gut
               else " ".join(b.probleme) + " " + werte, b.gut)
 
     def _anhoeren(self) -> None:

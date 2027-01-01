@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import pfade
+from .. import sprache
 from ..core.projekt import Clip, Person, Stil
 
 
@@ -45,9 +46,9 @@ class Seite(QWidget):
         self.layout_ = QVBoxLayout(self)
         self.layout_.setContentsMargins(40, 32, 40, 16)
         self.layout_.setSpacing(16)
-        self.layout_.addWidget(text(self.titel, "titel"))
+        self.layout_.addWidget(text(sprache.t(self.titel), "titel"))
         if self.hinweis:
-            self.layout_.addWidget(text(self.hinweis, "hinweis"))
+            self.layout_.addWidget(text(sprache.t(self.hinweis), "hinweis"))
         self.baue()
 
     def baue(self) -> None: ...
@@ -77,8 +78,9 @@ def knopf(beschriftung: str, aktion: Callable, art: str = "") -> QPushButton:
 
 
 def komma(zahl: float) -> str:
-    """Deutsche Schreibweise mit einer Nachkommastelle."""
-    return f"{zahl:.1f}".replace(".", ",")
+    """Eine Nachkommastelle, geschrieben wie in der Sprache der Oberfläche."""
+    wert = f"{zahl:.1f}"
+    return wert if sprache.aktuell() == "en" else wert.replace(".", ",")
 
 
 def reihe(*teile: QWidget | None) -> QHBoxLayout:

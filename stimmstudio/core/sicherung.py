@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import pfade
+from ..sprache import t
 
 
 def dateien() -> list[Path]:
@@ -16,10 +17,10 @@ def dateien() -> list[Path]:
 def sichere(ordner: Path, fortschritt: Callable[[int], None] = lambda prozent: None) -> Path:
     ordner = Path(ordner).resolve()
     if ordner.is_relative_to(pfade.WURZEL):
-        raise ValueError("Wähle einen Ordner außerhalb des Projekts, am besten ein anderes Laufwerk.")
+        raise ValueError(t("Wähle einen Ordner außerhalb des Projekts, am besten ein anderes Laufwerk."))
     quellen = dateien()
     if not quellen:
-        raise ValueError("Es gibt noch nichts zu sichern.")
+        raise ValueError(t("Es gibt noch nichts zu sichern."))
     ziel = ordner / f"stimmen-{datetime.now():%Y-%m-%d_%H-%M-%S}.zip"
     teil = ziel.with_suffix(".teil")
     try:
@@ -29,7 +30,7 @@ def sichere(ordner: Path, fortschritt: Callable[[int], None] = lambda prozent: N
                 fortschritt(nummer * 100 // len(quellen))
         with zipfile.ZipFile(teil) as archiv:
             if archiv.testzip():
-                raise RuntimeError("Die Sicherung ist beschädigt. Bitte erneut versuchen.")
+                raise RuntimeError(t("Die Sicherung ist beschädigt. Bitte erneut versuchen."))
         teil.replace(ziel)
     finally:
         teil.unlink(missing_ok=True)

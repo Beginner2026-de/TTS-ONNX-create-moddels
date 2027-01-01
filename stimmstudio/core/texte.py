@@ -1,9 +1,11 @@
-"""Vorlesetexte: Navigationssätze werden erzeugt, allgemeine Sätze liegen in prompts/."""
+"""Vorlesetexte je Sprache: Navigationssätze werden erzeugt, der Rest liegt in prompts/."""
 
+import json
 import random
 import re
 
 from .. import pfade
+from ..sprache import t
 
 WOERTER_PRO_MINUTE = 130
 
@@ -49,7 +51,7 @@ FESTE = [
 ]
 
 
-def navigationssaetze() -> list[str]:
+def _navigation_deutsch() -> list[str]:
     """Immer dieselbe gemischte Liste, damit der Textplan nachvollziehbar bleibt."""
     zufall = random.Random(1)
     saetze = list(FESTE)
@@ -73,14 +75,42 @@ def navigationssaetze() -> list[str]:
     return saetze
 
 
-def vorschlaege(thema: str) -> list[str]:
+def _bausteine(sprache: str) -> dict:
+    return json.loads((pfade.TEXTE / sprache / "navigation.json").read_text(encoding="utf-8"))
+
+
+def testsatz(sprache: str) -> str:
+    if sprache == "de_DE":  # Für Deutsch ist die Grammatik der Sätze zu eigen für Vorlagen.
+        return "In dreihundert Metern rechts abbiegen und dann die zweite Ausfahrt nehmen."
+    return _bausteine(sprache)["testsatz"]
+
+
+def navigationssaetze(sprache: str) -> list[str]:
+    if sprache == "de_DE":
+        return _navigation_deutsch()
+    b, zufall = _bausteine(sprache), random.Random(1)
+    listen = {"entfernung": b["entfernungen"], "strasse": b["strassen"], "ort": b["orte"],
+              "zahl": b["zahlen"], "ausfahrt": b["ausfahrten"]}
+    saetze = list(b["feste"])
+    for vorlage in b["vorlagen"]:
+        # Der erste Platzhalter läuft durch alle Werte, die übrigen werden gelost.
+        erster = re.search(r"{(\w+)}", vorlage).group(1)
+        for wert in listen[erster]:
+            lose = {k: zufall.choice(v) for k, v in listen.items()}
+            saetze.append(vorlage.format(**(lose | {erster: wert})))
+    saetze = list(dict.fromkeys(saetze))
+    zufall.shuffle(saetze)
+    return saetze
+
+
+def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
     if thema == "navigation":
-        return navigationssaetze()
+        return navigationssaetze(sprache)
     if thema not in THEMEN:
-        raise ValueError(f"Unbekanntes Thema: {thema}")
-    zeilen = (pfade.TEXTE / f"{thema}.txt").read_text(encoding="utf-8").splitlines()
+        raise ValueError(t("Unbekanntes Thema: {thema}", thema=thema))
+    zeilen = (pfade.TEXTE / sprache / f"{thema}.txt").read_text(encoding="utf-8").splitlines()
     # Ziffern werden je nach Sprecher verschieden gelesen, deshalb weglassen.
-    return [z for z in zeilen if z and not any(c.isdigit() for c in z)]
+    return [z for z in zeilen if z and not any(c.isdigit() or c == "|" for c in z)]
 
 
 def minuten(zeilen: list[str]) -> float:
@@ -91,9 +121,9 @@ def hinweise(text: str) -> list[str]:
     """Warnt vor Texten, die leicht anders gesprochen als geschrieben werden."""
     funde = []
     if re.search(r"\d", text):
-        funde.append("Zahlen bitte ausschreiben.")
+        funde.append(t("Zahlen bitte ausschreiben."))
     if re.search(r"\b(z\. ?B|d\. ?h|usw|bzw|Str|km|ca)\b", text):
-        funde.append("Abkürzungen bitte ausschreiben.")
+        funde.append(t("Abkürzungen bitte ausschreiben."))
     if "|" in text:
-        funde.append("Das Zeichen | ist nicht erlaubt.")
+        funde.append(t("Das Zeichen | ist nicht erlaubt."))
     return funde

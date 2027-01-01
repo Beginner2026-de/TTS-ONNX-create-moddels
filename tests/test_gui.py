@@ -231,4 +231,36 @@ def test_pruefen_zaehlt_verdachtsfaelle_nicht_als_gut(app, fenster, stil, sprach
     p = seite(fenster, "Prüfen")
     fenster.oeffne(fenster.seiten.index(p))
     warte_auf(app, lambda: p.liste.count() == 1)
-    assert p.meldung.text().startswith("1 von 2 Aufnahmen sind ohne Auffälligkeit, 1 bitte anhören.")
+    assert p.meldung.text().startswith("1 von 2 Aufnahmen sind ohne Auffälligkeit. 1 bitte anhören.")
+
+
+@pytest.mark.parametrize("kuerzel", ["en", "es", "fr", "it", "pt"])
+def test_sprachwechsel_behaelt_stil_und_schritt(app, fenster, stil, kuerzel):
+    from stimmstudio import sprache as oberflaeche
+    from stimmstudio.core import einstellungen, projekt
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    nummer = fenster.seiten.index(seite(fenster, "Prüfen"))
+    fenster.oeffne(nummer)
+    fenster._wechsle(kuerzel)
+    neu = Fenster.offen
+    try:
+        assert neu is not fenster and neu.zustand.stil == stil
+        assert neu.stapel.currentIndex() == nummer
+        assert neu.weiter.text() == oberflaeche.t("Weiter") != "Weiter"
+        assert einstellungen.lies("oberflaeche") == kuerzel
+        for i in range(len(neu.seiten)):
+            neu.oeffne(i)
+            assert neu.stapel.currentIndex() == i
+    finally:
+        neu.close()
+        Fenster.offen = None
+
+
+def test_grundmodelle_passen_zum_sprechstil(fenster):
+    from stimmstudio.core import projekt
+    person = projekt.neue_person("Ana", True)
+    fenster.zustand.waehle(person, person.neuer_stil("Calma", "es_ES"))
+    s = seite(fenster, "Grundmodelle")
+    fenster.oeffne(fenster.seiten.index(s))
+    sichtbar = [z.modell.sprache for z in s.zeilen if not z.isHidden()]
+    assert sichtbar and set(sichtbar) == {"es_ES"}

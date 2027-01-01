@@ -1,6 +1,7 @@
 * { font-size: 15px; }
 QMainWindow, QStackedWidget, #inhalt { background: #1b1e24; }
 QWidget { color: #e8eaed; }
+#links { background: #14161b; }
 #leiste { background: #14161b; border: none; padding: 12px 8px; }
 #leiste::item { padding: 9px 12px; border-radius: 6px; color: #aeb4be; }
 #leiste::item:selected { background: #2b303a; color: #ffffff; }

@@ -13,7 +13,10 @@ description: Die Oberfläche Stimmstudio ändern oder erweitern (PySide6): neue 
 ## Regeln
 
 - Eine Seite, ein Schritt. Höchstens ein blauer Hauptknopf je Aufgabe.
-- Kurze deutsche Texte. Fehler sagen, was zu tun ist.
+- Kurze Texte. Fehler sagen, was zu tun ist.
+- Jeder sichtbare Text steht auf Deutsch im Code und läuft durch `t("… {name}", name=…)` aus `stimmstudio/sprache.py`, nie als f-String. `titel`, `kurz` und `hinweis` bleiben deutsch und werden beim Anzeigen übersetzt.
+- Neuer oder geänderter Text: in allen `stimmstudio/sprachen/*.json` ergänzen, dann `.venv/bin/python scripts/uebersetzung_pruefen.py`.
+- Neue Seite auch in den langen Sprachen (Französisch, Spanisch) ansehen.
 - Neue Kernfunktion: auch in `core/cli.py` und im passenden Skill ergänzen.
 - Symbole liegen in `gui/bilder/` und werden in `stil.qss` als `url(BILDER/name.svg)` genannt.
 - Mikrofon und Lautsprecher wählt `ton.GeraeteWahl`, gespeichert in `einstellungen.json`.

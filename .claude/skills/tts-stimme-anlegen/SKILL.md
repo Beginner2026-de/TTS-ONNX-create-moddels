@@ -14,13 +14,14 @@ stimmen/<person>/<stil>/export/     piper/, android/
 ```
 
 - `.venv/bin/python -m stimmstudio.core.cli` `neue-person "Anna" --einverstanden`
-- `.venv/bin/python -m stimmstudio.core.cli` `neuer-stil anna "Ruhig"`
+- `.venv/bin/python -m stimmstudio.core.cli` `neuer-stil anna "Ruhig" --sprache de_DE`
 - `.venv/bin/python -m stimmstudio.core.cli` `plane anna ruhig navigation --anzahl 100` (Themen: navigation, allgemein, dialog, service)
 
 ## Regeln
 
 - `--einverstanden` nur setzen, wenn der Nutzer die Zustimmung der Person bestätigt hat.
 - `stimmen/` niemals committen. Die Aufnahmen sind persönliche Daten.
-- Ein Stil ergibt ein Modell. Stile nicht mischen.
+- Ein Stil ergibt ein Modell in einer Sprache. Stile und Sprachen nicht mischen.
+- Der Text muss genau dem Gesprochenen entsprechen, daraus lernt Piper die Laute.
 - Zahlen und Abkürzungen in Texten ausschreiben.
 - Richtwert für ein Modell: 60 Minuten, davon grob ein Viertel Navigation.

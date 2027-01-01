@@ -5,33 +5,53 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QApplication, QHBoxLayout, QListWidget, QMainWindow, QMessageBox, QStackedWidget,
+    QApplication, QComboBox, QHBoxLayout, QListWidget, QMainWindow, QMessageBox, QStackedWidget,
     QVBoxLayout, QWidget,
 )
 
+from .. import sprache
+from ..core import einstellungen
+from ..sprache import t
 from .bausteine import Seite, Zustand, knopf, reihe, text
 from .seiten import SEITEN
 
 
 class Fenster(QMainWindow):
+    offen: "Fenster | None" = None
+
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Stimmstudio")
         self.resize(1120, 780)
         self.zustand = Zustand()
         self.leiste = QListWidget(objectName="leiste")
-        self.leiste.setFixedWidth(235)
         self.stapel = QStackedWidget()
         self.seiten: list[Seite] = [klasse(self.zustand) for klasse in SEITEN]
         for nummer, seite in enumerate(self.seiten, 1):
-            self.leiste.addItem(f"{nummer}.  {seite.kurz}")
+            self.leiste.addItem(f"{nummer}.  {t(seite.kurz)}")
             self.stapel.addWidget(seite)
             seite.stand_geaendert.connect(self._aktualisiere)
             seite.gehe_weiter.connect(lambda: self.oeffne(self.stapel.currentIndex() + 1))
             seite.gehe_zu.connect(self._gehe_zu)
+        self.sprachwahl = QComboBox(objectName="sprachwahl")
+        for kuerzel, name in sprache.OBERFLAECHEN.items():
+            self.sprachwahl.addItem(name, kuerzel)
+        self.sprachwahl.setCurrentIndex(self.sprachwahl.findData(sprache.aktuell()))
+        self.sprachwahl.activated.connect(lambda _: self._wechsle(self.sprachwahl.currentData()))
+        links = QWidget(objectName="links")
+        links.setFixedWidth(235)
+        spalte = QVBoxLayout(links)
+        spalte.setContentsMargins(0, 0, 0, 0)
+        spalte.addWidget(self.leiste, 1)
+        unten = QVBoxLayout()
+        unten.setContentsMargins(16, 0, 16, 24)
+        # Zweisprachig, damit man die Auswahl auch in einer fremden Sprache wiederfindet.
+        unten.addWidget(text("Sprache / Language", "kontext"))
+        unten.addWidget(self.sprachwahl)
+        spalte.addLayout(unten)
         self.kontext = text("", "kontext")
-        self.zurueck = knopf("Zurück", lambda: self.oeffne(self.stapel.currentIndex() - 1))
-        self.weiter = knopf("Weiter", lambda: self.oeffne(self.stapel.currentIndex() + 1), "haupt")
+        self.zurueck = knopf(t("Zurück"), lambda: self.oeffne(self.stapel.currentIndex() - 1))
+        self.weiter = knopf(t("Weiter"), lambda: self.oeffne(self.stapel.currentIndex() + 1), "haupt")
 
         rechts = QVBoxLayout()
         rechts.setContentsMargins(0, 0, 0, 0)
@@ -45,7 +65,7 @@ class Fenster(QMainWindow):
         ganz = QHBoxLayout(mitte)
         ganz.setContentsMargins(0, 0, 0, 0)
         ganz.setSpacing(0)
-        ganz.addWidget(self.leiste)
+        ganz.addWidget(links)
         ganz.addLayout(rechts, 1)
         self.setCentralWidget(mitte)
 
@@ -88,12 +108,34 @@ class Fenster(QMainWindow):
         teile = [t.name for t in (self.zustand.person, self.zustand.stil) if t]
         self.kontext.setText("  ›  ".join(teile))
 
+    def _wechsle(self, kuerzel: str) -> None:
+        """Baut das Fenster in der neuen Sprache neu auf, an derselben Stelle im Ablauf."""
+        if kuerzel == sprache.aktuell():
+            return
+        if any(getattr(s, "beschaeftigt", lambda: False)() for s in self.seiten):
+            self.sprachwahl.setCurrentIndex(self.sprachwahl.findData(sprache.aktuell()))
+            QMessageBox.information(
+                self, "Stimmstudio", t("Warte, bis der laufende Vorgang fertig ist."))
+            return
+        nummer = self.stapel.currentIndex()
+        self.seiten[nummer].verlasse()
+        einstellungen.setze("oberflaeche", kuerzel)
+        sprache.setze(kuerzel)
+        neu = Fenster()
+        neu.resize(self.size())
+        neu.zustand.waehle(self.zustand.person, self.zustand.stil)
+        neu.oeffne(nummer)
+        neu.show()
+        Fenster.offen = neu  # Python räumt das Fenster sonst sofort weg
+        self.hide()
+        self.deleteLater()
+
     def closeEvent(self, ereignis) -> None:
         for seite in self.seiten:
             beschaeftigt = getattr(seite, "beschaeftigt", None)
             if beschaeftigt and beschaeftigt():
                 antwort = QMessageBox.question(
-                    self, "Stimmstudio", f"„{seite.kurz}“ läuft noch. Abbrechen und schließen?"
+                    self, "Stimmstudio", t("„{kurz}“ läuft noch. Abbrechen und schließen?", kurz=t(seite.kurz))
                 )
                 if antwort != QMessageBox.StandardButton.Yes:
                     ereignis.ignore()
@@ -118,6 +160,6 @@ def starte() -> int:
     app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
     app.setStyle("Fusion")
     app.setStyleSheet(stil())
-    fenster = Fenster()
-    fenster.show()
+    Fenster.offen = Fenster()
+    Fenster.offen.show()
     return app.exec()

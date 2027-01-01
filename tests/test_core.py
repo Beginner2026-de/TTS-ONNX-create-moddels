@@ -1,5 +1,6 @@
 import hashlib
 import http.server
+import sys
 import threading
 import zipfile
 
@@ -7,8 +8,9 @@ import numpy as np
 import pytest
 
 from stimmstudio import pfade
+from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, erkennung, export, grundmodelle, markierung, modelle, projekt, sicherung, texte, training,
+    audio, einstellungen, erkennung, export, grundmodelle, markierung, modelle, projekt, sicherung, texte, training,
 )
 
 
@@ -107,10 +109,12 @@ def test_tokens_nur_einzelzeichen():
         export.tokens(config | {"vowel_clusters": [["a", "ɪ"]]})
 
 
-def test_katalog_ist_deutsch():
+def test_katalog_hat_modelle_fuer_jede_sprache():
     modelle = grundmodelle.katalog()
     assert len({m.id for m in modelle}) == len(modelle) >= 2
-    assert all(m.sprache == "de_DE" and len(m.sha256) == 64 for m in modelle)
+    assert {m.sprache for m in modelle} == set(projekt.SPRACHEN)
+    assert all(len(m.sha256) == 64 and m.lizenz for m in modelle)
+    assert all(len(m.probe["sha256"]) == 64 for m in modelle if m.probe)
 
 
 @pytest.fixture
@@ -132,7 +136,7 @@ def modell(tmp_path, monkeypatch):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(pfade, "GRUNDMODELLE", tmp_path)
     yield grundmodelle.Grundmodell(
-        "test", "Test", "", "de_DE", f"http://127.0.0.1:{server.server_port}/", len(inhalt),
+        "test", "Test", "", "de_DE", "", f"http://127.0.0.1:{server.server_port}/", len(inhalt),
         hashlib.sha256(inhalt).hexdigest())
     server.shutdown()
     server.server_close()
@@ -174,8 +178,8 @@ def test_vorlesefehler(soll, ist, gut):
 
 
 def test_zahlwoerter():
-    assert [erkennung.zahlwort(n) for n in (0, 17, 21, 101, 2300)] == [
-        "null", "siebzehn", "einundzwanzig", "einhundertein", "zweitausenddreihundert"]
+    assert [erkennung.zahlwort(n, "de_DE") for n in (0, 17, 21, 101, 2300)] == [
+        "null", "siebzehn", "einundzwanzig", "einhunderteins", "zweitausenddreihundert"]
 
 
 def test_funde_verfallen_bei_neuer_aufnahme(stil, sprache):
@@ -277,3 +281,44 @@ def test_erkennungsmodelle_waehlen(tmp_path, monkeypatch):
     assert erkennung.aktiv().id == "tiny"
     with pytest.raises(ValueError, match="noch nicht geladen"):
         erkennung.waehle("turbo")
+
+
+def test_uebersetzungen_sind_vollstaendig():
+    sys.path.insert(0, str(pfade.WURZEL / "scripts"))
+    import uebersetzung_pruefen
+    for kuerzel in set(oberflaeche.OBERFLAECHEN) - {"de"}:
+        assert uebersetzung_pruefen.fehler(oberflaeche.ORDNER / f"{kuerzel}.json") == []
+
+
+def test_oberflaeche_folgt_einstellung_dann_system(monkeypatch):
+    monkeypatch.setenv("LC_ALL", "fr_FR.UTF-8")
+    oberflaeche.setze(None)
+    assert oberflaeche.t("Anhören") == "Écouter"
+    monkeypatch.setenv("LC_ALL", "ja_JP.UTF-8")
+    oberflaeche.setze(None)
+    assert oberflaeche.aktuell() == "en"
+    einstellungen.setze("oberflaeche", "es")
+    oberflaeche.setze(None)
+    assert oberflaeche.aktuell() == "es"
+
+
+@pytest.mark.parametrize("sprache", projekt.SPRACHEN)
+def test_vorschlaege_in_jeder_sprache(sprache):
+    for thema in texte.THEMEN:
+        zeilen = texte.vorschlaege(thema, sprache)
+        assert len(zeilen) == len(set(zeilen)) or thema != "navigation"
+        assert len(set(zeilen)) > 100, thema
+        assert not any("{" in z or texte.hinweise(z) for z in zeilen if thema == "navigation")
+    assert texte.testsatz(sprache)
+
+
+@pytest.mark.parametrize("sprache, soll, ist", [
+    ("en_US", "In three hundred feet, turn right.", "In 300 feet turn right."),
+    ("en_GB", "In two miles, keep left.", "In 2 miles, keep left."),
+    ("es_ES", "En trescientos metros, gire a la derecha.", "En 300 metros gire a la derecha."),
+    ("fr_FR", "Dans trois cents mètres, tournez à droite.", "Dans 300 mètres, tournez à droite."),
+    ("it_IT", "Tra trecento metri, gira a destra.", "Tra 300 metri gira a destra."),
+    ("pt_BR", "Em trezentos metros, vire à direita.", "Em 300 metros, vire à direita."),
+])
+def test_vorlesefehler_in_anderen_sprachen(sprache, soll, ist):
+    assert erkennung.aehnlichkeit(soll, ist, sprache) >= 0.97

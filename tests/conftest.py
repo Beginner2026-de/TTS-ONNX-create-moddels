@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from stimmstudio import pfade
+from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import erkennung, projekt
 
 
@@ -15,12 +16,13 @@ def daten(tmp_path, monkeypatch):
     monkeypatch.setattr(pfade, "STIMMEN", tmp_path / "stimmen")
     monkeypatch.setattr(pfade, "EINSTELLUNGEN", tmp_path / "einstellungen.json")
     monkeypatch.setattr(erkennung, "aktiv", lambda: None)
+    oberflaeche.setze("de")
     return tmp_path / "stimmen"
 
 
 @pytest.fixture
 def stil():
-    return projekt.neue_person("Jörg Weiß", True).neuer_stil("Ruhig")
+    return projekt.neue_person("Jörg Weiß", True).neuer_stil("Ruhig", "de_DE")
 
 
 @pytest.fixture

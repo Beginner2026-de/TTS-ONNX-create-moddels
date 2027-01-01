@@ -9,8 +9,9 @@ from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QFrame, QMessageBox, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from ...core import export, modelle
+from ...core import export, modelle, texte
 from ...core.modelle import Modell
+from ...sprache import t
 from .. import ton
 from ..bausteine import Arbeit, Seite, knopf, melde, reihe, text
 
@@ -25,13 +26,13 @@ class VergleichSeite(Seite):
     )
 
     def baue(self) -> None:
-        self.feld = QPlainTextEdit(export.TESTSATZ)
+        self.feld = QPlainTextEdit()
         self.feld.setFixedHeight(84)
         self.layout_.addWidget(self.feld)
-        self.alle = knopf("Ausgewählte nacheinander anhören", self._spiele_auswahl, "haupt")
-        self.stopp = knopf("Stopp", self._halte_an)
+        self.alle = knopf(t("Ausgewählte nacheinander anhören"), self._spiele_auswahl, "haupt")
+        self.stopp = knopf(t("Stopp"), self._halte_an)
         self.layout_.addLayout(reihe(
-            self.alle, self.stopp, None, knopf("Anderes ONNX laden …", self._lade_datei)
+            self.alle, self.stopp, None, knopf(t("Anderes ONNX laden …"), self._lade_datei)
         ))
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
@@ -45,10 +46,14 @@ class VergleichSeite(Seite):
         self.spieler.zu_ende.connect(self._naechstes)
         self.arbeit: Arbeit | None = None
         self._folge: list[Modell] = []
+        self._stil = None
         self._danach: Callable | None = None
         self._ordner = tempfile.TemporaryDirectory(prefix="stimmstudio-")
 
     def zeige(self) -> None:
+        if self._stil != self.zustand.stil:
+            self._stil = self.zustand.stil
+            self.feld.setPlainText(texte.testsatz(self._stil.sprache))
         self.eintraege = modelle.alle(self.zustand.stil)
         gewaehlt = {d for d, h in self.haken.items() if h.isChecked()}
         if not gewaehlt & {m.datei for m in self.eintraege}:
@@ -65,20 +70,20 @@ class VergleichSeite(Seite):
             self.haken[m.datei] = haken
             teile = [haken, None]
             if m.ist_stand:
-                teile.append(knopf("Fürs Handy nehmen", lambda m=m: self._uebernimm(m)))
-            teile.append(knopf("▶  Anhören", lambda m=m: self._spiele([m])))
+                teile.append(knopf(t("Fürs Handy nehmen"), lambda m=m: self._uebernimm(m)))
+            teile.append(knopf(t("▶  Anhören"), lambda m=m: self._spiele([m])))
             spalte.addLayout(reihe(*teile))
         spalte.addStretch()
         self.rollen.setWidget(inhalt)
         if self.eintraege:
             melde(self.meldung, "")
         else:
-            melde(self.meldung, "Noch kein Modell da. Starte das Training oder lade eine ONNX-Datei.")
+            melde(self.meldung, t("Noch kein Modell da. Starte das Training oder lade eine ONNX-Datei."))
         self._schalte()
 
     def _name(self, m: Modell) -> str:
         if m.stil is None:
-            return f"Geladen: {m.name}"
+            return t("Geladen: {name}", name=m.name)
         if m.stil == self.zustand.stil:
             return m.name
         # Andere Personen und Stile lassen sich mitvergleichen.
@@ -92,7 +97,7 @@ class VergleichSeite(Seite):
 
     def _spiele(self, folge: list[Modell]) -> None:
         if not self.feld.toPlainText().strip():
-            melde(self.meldung, "Schreib zuerst einen Text.", False)
+            melde(self.meldung, t("Schreib zuerst einen Text."), False)
             return
         self.spieler.stoppe()
         self._folge = list(folge)
@@ -107,13 +112,13 @@ class VergleichSeite(Seite):
         m, folge = self._folge.pop(0), self._folge
         satz = " ".join(self.feld.toPlainText().split())
         ziel = Path(self._ordner.name) / "vergleich.wav"
-        melde(self.meldung, f"Erzeuge: {self._name(m)} …")
+        melde(self.meldung, t("Erzeuge: {name} …", name=self._name(m)))
 
         def spiele() -> None:
             if folge is not self._folge:  # inzwischen etwas anderes gewählt oder gestoppt
                 self._naechstes()
                 return
-            melde(self.meldung, f"Es spricht: {self._name(m)}", True)
+            melde(self.meldung, t("Es spricht: {name}", name=self._name(m)), True)
             self.spieler.spiele(ziel)
 
         self._arbeite(lambda: self.sprecher.sprich(m.datei, satz, ziel), spiele)
@@ -122,15 +127,15 @@ class VergleichSeite(Seite):
         if self._laeuft():
             return
         if export.piper_datei(m.stil).exists():
-            frage = f"Das bisherige fertige Modell durch „{m.name}“ ersetzen?"
+            frage = t("Das bisherige fertige Modell durch „{name}“ ersetzen?", name=m.name)
             if QMessageBox.question(self, "Stimmstudio", frage) != QMessageBox.StandardButton.Yes:
                 return
         self._halte_an()
-        melde(self.meldung, "Modell wird fürs Handy vorbereitet …")
+        melde(self.meldung, t("Modell wird fürs Handy vorbereitet …"))
 
         def fertig() -> None:
             self.zeige()
-            melde(self.meldung, f"Übernommen: {m.name}. Weiter geht es im Schritt „Handy“.", True)
+            melde(self.meldung, t("Übernommen: {name}. Weiter geht es im Schritt „Handy“.", name=m.name), True)
             self.stand_geaendert.emit()
 
         self._arbeite(lambda: modelle.uebernimm(m), fertig)
@@ -147,7 +152,7 @@ class VergleichSeite(Seite):
 
     def _fehler(self, fehler: Exception) -> None:
         self._danach, self._folge = None, []
-        melde(self.meldung, f"Das Modell lässt sich nicht nutzen: {fehler}", False)
+        melde(self.meldung, t("Das Modell lässt sich nicht nutzen: {fehler}", fehler=fehler), False)
 
     def _bereit(self) -> None:
         self.arbeit.deleteLater()
@@ -162,8 +167,8 @@ class VergleichSeite(Seite):
         melde(self.meldung, "")
 
     def _lade_datei(self) -> None:
-        datei, _ = QFileDialog.getOpenFileName(self, "ONNX-Modell wählen", str(Path.home()),
-                                               "Piper-Modelle (*.onnx)")
+        datei, _ = QFileDialog.getOpenFileName(self, t("ONNX-Modell wählen"), str(Path.home()),
+                                               t("Piper-Modelle (*.onnx)"))
         if not datei:
             return
         try:

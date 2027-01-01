@@ -8,10 +8,25 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from .. import pfade
+from .. import pfade, sprache
+from ..sprache import t
 
 UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
-SPRACHEN = {"de_DE": ("Deutsch", "de"), "en_US": ("Englisch (USA)", "en-us")}
+# Name in der eigenen Sprache, Stimme in eSpeak, englischer Name für die Android-Apps
+SPRACHEN = {
+    "de_DE": ("Deutsch", "de", "German"),
+    "en_US": ("English (US)", "en-us", "English"),
+    "en_GB": ("English (UK)", "en-gb-x-rp", "English"),
+    "es_ES": ("Español", "es", "Spanish"),
+    "fr_FR": ("Français", "fr", "French"),
+    "it_IT": ("Italiano", "it", "Italian"),
+    "pt_BR": ("Português (Brasil)", "pt-br", "Portuguese"),
+}
+
+
+def standardsprache() -> str:
+    """Stimmsprache, die zur Oberfläche passt."""
+    return next(s for s in SPRACHEN if s.startswith(sprache.aktuell()))
 
 
 def ordnername(name: str) -> str:
@@ -20,7 +35,7 @@ def ordnername(name: str) -> str:
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
     if not text:
-        raise ValueError("Der Name braucht mindestens einen Buchstaben oder eine Zahl.")
+        raise ValueError(t("Der Name braucht mindestens einen Buchstaben oder eine Zahl."))
     return text
 
 
@@ -148,10 +163,10 @@ class Person:
 
     def neuer_stil(self, name: str, sprache: str = "de_DE") -> Stil:
         if sprache not in SPRACHEN:
-            raise ValueError(f"Unbekannte Sprache: {sprache}")
+            raise ValueError(t("Unbekannte Sprache: {sprache}", sprache=sprache))
         stil = Stil(self.ordner / ordnername(name))
         if stil.ordner.exists():
-            raise ValueError(f"Den Sprechstil „{name}“ gibt es schon.")
+            raise ValueError(t("Den Sprechstil „{name}“ gibt es schon.", name=name))
         for unterordner in (stil.daten, stil.training, stil.export):
             unterordner.mkdir(parents=True)
         schreibe_json(
@@ -167,10 +182,10 @@ def personen() -> list[Person]:
 
 def neue_person(name: str, einverstanden: bool) -> Person:
     if not einverstanden:
-        raise ValueError("Ohne Einverständnis der Person darf keine Stimme angelegt werden.")
+        raise ValueError(t("Ohne Einverständnis der Person darf keine Stimme angelegt werden."))
     person = Person(pfade.STIMMEN / ordnername(name))
     if person.ordner.exists():
-        raise ValueError(f"Die Person „{name}“ gibt es schon.")
+        raise ValueError(t("Die Person „{name}“ gibt es schon.", name=name))
     person.ordner.mkdir(parents=True)
     schreibe_json(
         person.ordner / "person.json",
@@ -182,5 +197,5 @@ def neue_person(name: str, einverstanden: bool) -> Person:
 def finde_stil(person: str, stil: str) -> Stil:
     gefunden = Stil(pfade.STIMMEN / ordnername(person) / ordnername(stil))
     if not (gefunden.ordner / "stil.json").exists():
-        raise ValueError(f"Nicht gefunden: {person} / {stil}")
+        raise ValueError(t("Nicht gefunden: {person} / {stil}", person=person, stil=stil))
     return gefunden

@@ -4,9 +4,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..sprache import t
 from . import audio, erkennung
 from .projekt import Clip
 
+ZEICHEN = ".,!?;:¿¡"
 BREITE = 0.15  # Sekunden, die eine abgeschnittene Stelle in der Anzeige belegt
 
 
@@ -19,10 +21,10 @@ class Stelle:
     wort: int | None = None  # Stelle in text.split()
 
 
-def wortzeiten(text: str, samples: np.ndarray, rate: int) -> list[tuple[float, float]]:
+def wortzeiten(text: str, samples: np.ndarray, rate: int, sprache: str = "de_DE") -> list[tuple[float, float]]:
     """Schätzt je Wort Anfang und Ende: Buchstaben gleichmäßig auf die Sprechzeit verteilt."""
     laut, schritt = audio.sprechzeit(samples, rate)
-    gewichte = np.array([max(1, len(erkennung.vereinfache(w))) for w in text.split()], dtype=float)
+    gewichte = np.array([max(1, len(erkennung.vereinfache(w, sprache))) for w in text.split()], dtype=float)
     if not len(gewichte) or not len(laut):
         return []
     grenzen = np.concatenate(([0], np.cumsum(gewichte))) / gewichte.sum() * len(laut)
@@ -53,9 +55,9 @@ def _tonstellen(samples: np.ndarray, rate: int) -> list[tuple[float, float, str]
 
 
 HINWEISE = {
-    "anfang": "Der Anfang von {} könnte abgeschnitten sein.",
-    "ende": "Das Ende von {} könnte abgeschnitten sein.",
-    "laut": "Bei {} ist der Ton übersteuert.",
+    "anfang": "Der Anfang von „{wort}“ könnte abgeschnitten sein.",
+    "ende": "Das Ende von „{wort}“ könnte abgeschnitten sein.",
+    "laut": "Bei „{wort}“ ist der Ton übersteuert.",
 }
 
 
@@ -65,7 +67,7 @@ def finde(clip: Clip) -> list[Stelle]:
         return []
     samples, rate = audio.lies(clip.audio)
     dauer, woerter = len(samples) / rate, clip.text.split()
-    zeiten = wortzeiten(clip.text, samples, rate)
+    zeiten = wortzeiten(clip.text, samples, rate, clip.stil.sprache)
     roh = _tonstellen(samples, rate)
     if clip.original.exists():
         # Nach dem Entrauschen sind Sprünge nur noch im Original zu erkennen. Was beim
@@ -83,11 +85,11 @@ def finde(clip: Clip) -> list[Stelle]:
         mitte = (von + bis) / 2
         wort = min(range(len(zeiten)), default=None,
                    key=lambda i: max(zeiten[i][0] - mitte, mitte - zeiten[i][1], 0))
-        name = f"„{woerter[wort].strip('.,!?;:')}“" if wort is not None else "einem Wort"
-        stellen.append(Stelle(max(0, von), min(dauer, bis), art, HINWEISE[art].format(name), wort))
+        name = woerter[wort].strip(ZEICHEN) if wort is not None else "?"
+        stellen.append(Stelle(max(0, von), min(dauer, bis), art, t(HINWEISE[art], wort=name), wort))
     gehoert = erkennung.gehoert(clip)
     if gehoert is not None and zeiten:
-        for i in erkennung.falsche_woerter(clip.text, gehoert):
-            name = woerter[i].strip(".,!?;:")
-            stellen.append(Stelle(*zeiten[i], "wort", f"„{name}“ klingt anders als im Text.", i))
+        for i in erkennung.falsche_woerter(clip.text, gehoert, clip.stil.sprache):
+            name = woerter[i].strip(ZEICHEN)
+            stellen.append(Stelle(*zeiten[i], "wort", t("„{name}“ klingt anders als im Text.", name=name), i))
     return sorted(stellen, key=lambda s: s.von)

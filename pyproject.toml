@@ -12,6 +12,7 @@ dependencies = [
     "sherpa-onnx==1.13.8",
     # Enthält libonnxruntime.so. uv übersieht diese Abhängigkeit, deshalb steht sie hier.
     "sherpa-onnx-core==1.13.8",
+    "num2words>=0.5.14",
 ]
 
 [dependency-groups]

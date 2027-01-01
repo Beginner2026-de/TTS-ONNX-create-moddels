@@ -5,6 +5,10 @@ import subprocess
 from dataclasses import dataclass
 
 from .. import pfade
+from ..sprache import t
+
+
+BEFEHL = "sudo pacman -S --needed ffmpeg git uv base-devel"
 
 
 @dataclass(frozen=True)
@@ -46,23 +50,23 @@ def pruefe() -> list[Pruefung]:
     frei = shutil.disk_usage(pfade.WURZEL).free / 1e9
     werkzeuge = [w for w in ("ffmpeg", "git", "uv", "gcc", "g++") if not shutil.which(w)]
     bereit = training_bereit()
-    fehlt = "Es fehlt: " + ", ".join(werkzeuge)
+    fehlt = t("Es fehlt: {programme}.", programme=", ".join(werkzeuge))
     if shutil.which("pacman"):
-        fehlt += ". Im Terminal: sudo pacman -S --needed ffmpeg git uv base-devel"
+        fehlt += " " + t("Im Terminal: {befehl}", befehl=BEFEHL)
     venv = pfade.PYTHON.exists()
     return [
         Pruefung(
-            "Grafikkarte", bool(karte and karte[1] >= 7500),
-            f"{karte[0]}, {karte[1] / 1024:.0f} GB" if karte else "Keine NVIDIA-Karte gefunden",
+            t("Grafikkarte"), bool(karte and karte[1] >= 7500),
+            f"{karte[0]}, {karte[1] / 1024:.0f} GB" if karte else t("Keine NVIDIA-Karte gefunden"),
         ),
-        Pruefung("Speicherplatz", frei >= 40, f"{frei:.0f} GB frei"),
+        Pruefung(t("Speicherplatz"), frei >= 40, t("{frei:.0f} GB frei", frei=frei)),
         Pruefung(
-            "Programme", not werkzeuge,
-            "Alles vorhanden" if not werkzeuge else fehlt,
+            t("Programme"), not werkzeuge,
+            t("Alles vorhanden") if not werkzeuge else fehlt,
         ),
-        Pruefung("Python-Umgebung", venv, ".venv angelegt" if venv else ".venv fehlt"),
+        Pruefung(t("Python-Umgebung"), venv, t(".venv angelegt") if venv else t(".venv fehlt")),
         Pruefung(
-            "Trainingspaket", bereit,
-            "Piper und PyTorch installiert" if bereit else "Noch nicht installiert",
+            t("Trainingspaket"), bereit,
+            t("Piper und PyTorch installiert") if bereit else t("Noch nicht installiert"),
         ),
     ]

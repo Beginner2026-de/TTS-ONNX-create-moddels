@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QComboBox, QWidget
 from ..core import einstellungen
 from ..core.audio import AUFNAHMERATE
 from ..core.markierung import Stelle
+from ..sprache import t
 
 MIKROFON, LAUTSPRECHER = "mikrofon", "lautsprecher"
 
@@ -52,8 +53,8 @@ class GeraeteWahl(QComboBox):
 
     def lade(self) -> None:
         self.clear()
-        name = standard(self._art).description() or "kein Gerät"
-        self.addItem(f"Wie im System eingestellt ({name})", "")
+        name = standard(self._art).description() or t("kein Gerät")
+        self.addItem(t("Wie im System eingestellt ({name})", name=name), "")
         for g in geraete(self._art):
             self.addItem(g.description(), g.id().data().decode())
         self.setCurrentIndex(max(0, self.findData(gewaehlt(self._art))))
@@ -76,7 +77,7 @@ class Rekorder(QObject):
     def starte(self) -> bool:
         mikrofon = geraet(MIKROFON)
         if mikrofon.isNull():
-            self.fehler.emit("Kein Mikrofon gefunden.")
+            self.fehler.emit(t("Kein Mikrofon gefunden."))
             return False
         format_ = QAudioFormat()
         format_.setSampleRate(AUFNAHMERATE)
@@ -89,7 +90,7 @@ class Rekorder(QObject):
         if self._geraet is None or self._quelle.error().name != "NoError":
             self._quelle.deleteLater()
             self._quelle = None
-            self.fehler.emit("Das Mikrofon lässt sich nicht öffnen.")
+            self.fehler.emit(t("Das Mikrofon lässt sich nicht öffnen."))
             return False
         self._geraet.readyRead.connect(self._lies)
         return True

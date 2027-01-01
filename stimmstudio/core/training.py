@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .. import pfade
+from ..sprache import t
 from . import audio, grundmodelle, markierung, texte, umgebung
 from .projekt import Clip, Stil, lies_json, schreibe_json
 
@@ -36,7 +37,7 @@ def pruefe_daten(stil: Stil) -> Datenpruefung:
     gut, probleme, warnungen, sekunden = [], [], [], 0.0
     for clip in stil.clips():
         if not clip.audio.exists():
-            funde = ["Es fehlt die Aufnahme."]
+            funde = [t("Es fehlt die Aufnahme.")]
         else:
             bewertung = audio.bewerte_datei(clip.audio)
             funde = list(bewertung.probleme)
@@ -44,7 +45,7 @@ def pruefe_daten(stil: Stil) -> Datenpruefung:
             stellen = [s.hinweis for s in markierung.finde(clip) if s.art in ("anfang", "ende")]
             if stellen:
                 warnungen.append((clip, stellen))
-        funde += ["Es fehlt der Text."] if not clip.text else texte.hinweise(clip.text)
+        funde += [t("Es fehlt der Text.")] if not clip.text else texte.hinweise(clip.text)
         if funde:
             probleme.append((clip, funde))
         else:
@@ -123,26 +124,26 @@ def starte(stil: Stil, modell_id: str, epochen: int = 2000, batch: int = 16,
            fortsetzen: bool = False) -> int:
     """Startet das Training losgelöst: Es läuft weiter, wenn das Fenster zugeht."""
     if status(stil).laeuft:
-        raise RuntimeError("Für diesen Sprechstil läuft schon ein Training.")
+        raise RuntimeError(t("Für diesen Sprechstil läuft schon ein Training."))
     if not umgebung.training_bereit():
-        raise RuntimeError("Das Trainingspaket ist noch nicht installiert (Schritt 1).")
+        raise RuntimeError(t("Das Trainingspaket ist noch nicht installiert (Schritt 1)."))
     if epochen < SPEICHERN_ALLE or epochen % SPEICHERN_ALLE:
-        raise ValueError(f"Die Epochen müssen ein Vielfaches von {SPEICHERN_ALLE} sein.")
+        raise ValueError(t("Die Epochen müssen ein Vielfaches von {SPEICHERN_ALLE} sein.", SPEICHERN_ALLE=SPEICHERN_ALLE))
     pruefung = pruefe_daten(stil)
     if len(pruefung.gut) + len(pruefung.probleme) < MIN_CLIPS:
-        raise ValueError(f"Es braucht mindestens {MIN_CLIPS} Aufnahmen.")
+        raise ValueError(t("Es braucht mindestens {MIN_CLIPS} Aufnahmen.", MIN_CLIPS=MIN_CLIPS))
     staende = time.strftime("%Y-%m-%d_%H-%M-%S")
     if fortsetzen:
         start = letzter_checkpoint(stil)
         if start is None:
-            raise ValueError("Es gibt noch keinen Stand zum Fortsetzen.")
+            raise ValueError(t("Es gibt noch keinen Stand zum Fortsetzen."))
         # Piper leitet die Lernrate aus den Epochen ab, deshalb gilt der alte Zielwert.
         alt = lies_json(stil.training / "lauf.json")
         epochen, staende = alt.get("epochen", epochen), alt.get("staende", staende)
     else:
         modell = grundmodelle.finde(modell_id)
         if not modell.vorhanden:
-            raise ValueError(f"Das Grundmodell {modell.name} ist noch nicht geladen.")
+            raise ValueError(t("Das Grundmodell {name} ist noch nicht geladen.", name=modell.name))
         start = modell.datei
     liste, cache = schreibe_metadaten(stil)
     kommando = befehl(stil, liste, cache, epochen, batch, start, fortsetzen)
@@ -215,7 +216,7 @@ def status(stil: Stil) -> Status:
     elif lauf.get("angehalten"):
         pass  # Beim Anhalten melden Piper-Helfer Fehler, die keine sind.
     elif "out of memory" in ende.lower():
-        s.fehler = "Der Grafikspeicher reicht nicht. Wähle eine kleinere Batch-Größe."
+        s.fehler = t("Der Grafikspeicher reicht nicht. Wähle eine kleinere Batch-Größe.")
     elif "Traceback" in ende:
         s.fehler = ende.strip().splitlines()[-1][:300]
     return s

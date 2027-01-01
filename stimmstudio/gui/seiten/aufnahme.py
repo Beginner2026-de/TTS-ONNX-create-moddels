@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from ... import pfade
 from ...core import audio, einstellungen, erkennung, markierung
 from ...core.projekt import Clip
+from ...sprache import t
 from .. import ton
 from ..bausteine import Seite, knopf, komma, melde, reihe, text
 
@@ -67,12 +68,12 @@ class AufnahmeSeite(Seite):
         self.layout_.addWidget(self.anzeige)
         self.pegel = QProgressBar(textVisible=False)
         self.layout_.addWidget(self.pegel)
-        self.aufnehmen = knopf("Aufnehmen", self._umschalten, "aufnahme")
-        self.aufnehmen.setToolTip("Leertaste")
-        self.anhoeren = knopf("Anhören", lambda: self.spieler.spiele(self.clip.audio))
-        self.naechster = knopf("Nächster Satz", self._naechster, "haupt")
+        self.aufnehmen = knopf(t("Aufnehmen"), self._umschalten, "aufnahme")
+        self.aufnehmen.setToolTip(t("Leertaste"))
+        self.anhoeren = knopf(t("Anhören"), lambda: self.spieler.spiele(self.clip.audio))
+        self.naechster = knopf(t("Nächster Satz"), self._naechster, "haupt")
         self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None, self.naechster))
-        self.automatisch = QCheckBox("Nach einer guten Aufnahme gleich zum nächsten Satz")
+        self.automatisch = QCheckBox(t("Nach einer guten Aufnahme gleich zum nächsten Satz"))
         self.automatisch.setChecked(einstellungen.lies("automatisch_weiter", False))
         self.automatisch.toggled.connect(lambda an: einstellungen.setze("automatisch_weiter", an))
         self.layout_.addWidget(self.automatisch)
@@ -86,15 +87,15 @@ class AufnahmeSeite(Seite):
         self.welle = ton.Wellenform()
         self.welle.auswahl_geaendert.connect(self._auswahl)
         unten.addWidget(self.welle)
-        self.schneiden = knopf("Auswahl behalten", self._schneide)
-        self.schneiden.setToolTip("Mit der Maus einen Bereich in der Wellenform markieren")
+        self.schneiden = knopf(t("Auswahl behalten"), self._schneide)
+        self.schneiden.setToolTip(t("Mit der Maus einen Bereich in der Wellenform markieren"))
         unten.addLayout(reihe(
             self.schneiden,
-            knopf("Rauschen senken", lambda: self._bearbeite(audio.entrausche)),
-            knopf("Lautstärke anpassen", lambda: self._bearbeite(lambda s, r: audio.normalisiere(s))),
-            knopf("Original zurückholen", self._zuruecksetzen),
+            knopf(t("Rauschen senken"), lambda: self._bearbeite(audio.entrausche)),
+            knopf(t("Lautstärke anpassen"), lambda: self._bearbeite(lambda s, r: audio.normalisiere(s))),
+            knopf(t("Original zurückholen"), self._zuruecksetzen),
             None,
-            knopf("Löschen", self._loesche),
+            knopf(t("Löschen"), self._loesche),
         ))
         self.layout_.addWidget(self.werkzeuge)
         self.layout_.addStretch()
@@ -124,7 +125,7 @@ class AufnahmeSeite(Seite):
         stil = self.zustand.stil
         offen, clips = stil.offene_texte(), stil.clips()
         self.auswahl.clear()
-        self.auswahl.addItem(f"Nächster offener Satz ({len(offen)} offen, {len(clips)} aufgenommen)")
+        self.auswahl.addItem(t("Nächster offener Satz ({offen} offen, {clips} aufgenommen)", offen=len(offen), clips=len(clips)))
         for clip in reversed(clips):
             self.auswahl.addItem(f"{clip.nummer}  {clip.text[:80]}", clip)
         stelle = clips[::-1].index(self.clip) + 1 if self.clip in clips else 0
@@ -138,13 +139,13 @@ class AufnahmeSeite(Seite):
         offen = self.zustand.stil.offene_texte()
         self._oeffne(None, offen[0] if offen else "")
         if not offen:
-            melde(self.meldung, "Alle geplanten Sätze sind aufgenommen.", True)
+            melde(self.meldung, t("Alle geplanten Sätze sind aufgenommen."), True)
 
     def _oeffne(self, clip: Clip | None, satz: str) -> None:
         self.spieler.stoppe()
         self.clip, self.satz = clip, satz
-        self.anzeige.setText(escape(satz) or "Kein offener Satz. Weitere Texte gibt es im Schritt davor.")
-        melde(self.meldung, "Taste zum Starten und Stoppen: Leertaste")
+        self.anzeige.setText(escape(satz) or t("Kein offener Satz. Weitere Texte gibt es im Schritt davor."))
+        melde(self.meldung, t("Taste zum Starten und Stoppen: Leertaste"))
         self._liste()
         self._zeige_ton()
 
@@ -154,7 +155,7 @@ class AufnahmeSeite(Seite):
         self.anhoeren.setEnabled(da)
         self.naechster.setEnabled(da)
         self.aufnehmen.setEnabled(bool(self.satz))
-        self.aufnehmen.setText("Neu aufnehmen" if da else "Aufnehmen")
+        self.aufnehmen.setText(t("Neu aufnehmen") if da else t("Aufnehmen"))
         if da:
             samples, rate = audio.lies(self.clip.audio)
             self.welle.setze(samples, rate)
@@ -173,8 +174,7 @@ class AufnahmeSeite(Seite):
             f'<span style="background-color:#8a4a16; color:#ffffff;">&nbsp;{escape(w)}&nbsp;</span>'
             if i in betroffen else escape(w) for i, w in enumerate(self.satz.split())))
         funde = list(dict.fromkeys(b.probleme + [s.hinweis for s in self.stellen]))
-        melde(self.meldung, " ".join(funde) or f"Gut, {komma(b.dauer)} Sekunden. Zum "
-              "Zuschneiden einen Bereich in der Wellenform markieren.", not funde)
+        melde(self.meldung, " ".join(funde) or t("Gut, {dauer} Sekunden. Zum Zuschneiden einen Bereich in der Wellenform markieren.", dauer=komma(b.dauer)), not funde)
 
     def _gehoert(self, clip: Clip) -> None:
         if self.rekorder.laeuft:
@@ -183,8 +183,7 @@ class AufnahmeSeite(Seite):
             if clip.audio.exists():
                 self._zeige_fehler()
         elif any(s.art == "wort" for s in markierung.finde(clip)):
-            melde(self.meldung, f"Aufnahme {clip.nummer} ist vielleicht verlesen. Oben auswählen "
-                  "und anhören.", False)
+            melde(self.meldung, t("Aufnahme {nummer} ist vielleicht verlesen. Oben auswählen und anhören.", nummer=clip.nummer), False)
 
     def _umschalten(self) -> None:
         if not self.satz:
@@ -192,10 +191,10 @@ class AufnahmeSeite(Seite):
         if not self.rekorder.laeuft:
             self.spieler.stoppe()
             if self.rekorder.starte():
-                self.aufnehmen.setText("Stopp")
+                self.aufnehmen.setText(t("Stopp"))
                 for teil in (self.auswahl, self.anhoeren, self.naechster, self.werkzeuge):
                     teil.setEnabled(False)
-                melde(self.meldung, "Aufnahme läuft …")
+                melde(self.meldung, t("Aufnahme läuft …"))
             return
         samples = self.rekorder.stoppe()
         self.auswahl.setEnabled(True)
@@ -203,7 +202,7 @@ class AufnahmeSeite(Seite):
         b = audio.bewerte(samples, audio.AUFNAHMERATE)
         if not len(samples) or b.sprache_db < -60:
             self._zeige_ton()
-            melde(self.meldung, b.probleme[0] + " Es wurde nichts gespeichert.", False)
+            melde(self.meldung, b.probleme[0] + " " + t("Es wurde nichts gespeichert."), False)
             return
         if self.clip is None:
             self.clip = self.zustand.stil.neuer_clip(self.satz)
@@ -219,7 +218,7 @@ class AufnahmeSeite(Seite):
         elif self.automatisch.isChecked() and self.zustand.stil.offene_texte():
             nummer = self.clip.nummer
             self._naechster()
-            melde(self.meldung, f"Aufnahme {nummer} ist gut. Weiter mit der Leertaste.", True)
+            melde(self.meldung, t("Aufnahme {nummer} ist gut. Weiter mit der Leertaste.", nummer=nummer), True)
 
     def _auswahl(self) -> None:
         self.schneiden.setEnabled(self.welle.auswahl is not None)
@@ -244,7 +243,7 @@ class AufnahmeSeite(Seite):
         self._zeige_ton()
 
     def _loesche(self) -> None:
-        frage = f"Aufnahme {self.clip.nummer} endgültig löschen?"
+        frage = t("Aufnahme {nummer} endgültig löschen?", nummer=self.clip.nummer)
         if QMessageBox.question(self, "Stimmstudio", frage) == QMessageBox.StandardButton.Yes:
             self.spieler.stoppe()
             shutil.rmtree(self.clip.ordner)

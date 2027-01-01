@@ -55,7 +55,7 @@ def main(argumente: list[str] | None = None) -> int:
     stilbefehl("pruefe-daten", "Aufnahmen und Texte prüfen")
     stilbefehl("pruefe-texte", "Vorlesefehler mit Spracherkennung suchen")
     b = stilbefehl("trainiere", "Training im Hintergrund starten")
-    b.add_argument("--grundmodell", default="de_DE-thorsten-medium")
+    b.add_argument("--grundmodell", help="Standard: erstes Modell in der Sprache des Stils")
     b.add_argument("--epochen", type=int, default=2000)
     b.add_argument("--batch", type=int, default=16)
     b.add_argument("--fortsetzen", action="store_true")
@@ -64,7 +64,7 @@ def main(argumente: list[str] | None = None) -> int:
     b = stilbefehl("exportiere", "ONNX für Piper und Android erzeugen")
     b.add_argument("--checkpoint", type=Path, help="Standard: letzter Stand")
     b = stilbefehl("sprich", "Hörprobe erzeugen")
-    b.add_argument("text", nargs="?", default=export.TESTSATZ)
+    b.add_argument("text", nargs="?")
     b.add_argument("--android", action="store_true")
     a = p.parse_args(argumente)
     try:
@@ -82,7 +82,7 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         return 0 if all(e.ok for e in ergebnis) else 1
     if a.befehl == "grundmodelle":
         for m in grundmodelle.katalog():
-            print(f"{'geladen' if m.vorhanden else 'fehlt  '}  {m.id}  {m.beschreibung}")
+            print(f"{'geladen' if m.vorhanden else 'fehlt  '}  {m.id}  {m.beschreibung}, {m.lizenz}")
         return 0
     if a.befehl == "lade":
         def zeige(fertig: int, gesamt: int) -> None:
@@ -156,7 +156,7 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
     stil = projekt.finde_stil(a.person, a.stil)
     if a.befehl == "plane":
         plan = stil.textplan()
-        neu = [t for t in texte.vorschlaege(a.thema) if t not in plan][: a.anzahl]
+        neu = [t for t in texte.vorschlaege(a.thema, stil.sprache) if t not in plan][: a.anzahl]
         stil.setze_textplan(plan + neu)
         print(f"{len(neu)} neu, {texte.minuten(stil.textplan()):.0f} Minuten geplant")
     elif a.befehl == "pruefe-daten":
@@ -178,7 +178,8 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         for fund in erkennung.funde(stil)[0]:
             print(f"{fund.clip.nummer}: „{fund.gehoert}“ statt „{fund.clip.text}“")
     elif a.befehl == "trainiere":
-        print("Prozess", training.starte(stil, a.grundmodell, a.epochen, a.batch, a.fortsetzen))
+        print("Prozess", training.starte(stil, a.grundmodell or next(
+            m.id for m in grundmodelle.katalog() if m.sprache == stil.sprache), a.epochen, a.batch, a.fortsetzen))
     elif a.befehl == "status":
         print(training.status(stil))
     elif a.befehl == "stoppe":
@@ -189,7 +190,7 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
             raise ValueError("Noch kein Checkpoint vorhanden.")
         print(export.exportiere(stil, checkpoint))
     elif a.befehl == "sprich":
-        print(export.sprich(stil, a.text, a.android))
+        print(export.sprich(stil, a.text or texte.testsatz(stil.sprache), a.android))
     return 0
 
 

@@ -1,6 +1,6 @@
 # Stimmstudio
 
-Eigene deutsche Stimmen aufnehmen, mit Piper trainieren und auf dem Android-Handy
+Eigene Stimmen aufnehmen, mit Piper trainieren und auf dem Android-Handy
 als Systemstimme nutzen, zuerst für die Navigation mit HERE WeGo.
 
 **Der Weg:** Aufnahmen → Piper-Training → ONNX → Sherpa-Format → TTS-App auf Android → HERE WeGo
@@ -17,6 +17,17 @@ Android. Deshalb braucht das Handy eine TTS-App, die das eigene Modell lädt.
 Beim ersten Start entsteht die `.venv`. Voraussetzungen: Linux, NVIDIA-Grafikkarte,
 `uv`, `git`, `gcc` und `ffmpeg`. Alles Weitere lädt die Oberfläche in Schritt 1 bis 3.
 
+## Sprachen
+
+| | Auswahl | Wo einstellen |
+|---|---|---|
+| **Oberfläche** | Deutsch, English, Español, Français, Italiano, Português (Brasil) | unten links im Fenster |
+| **Gesprochene Sprache** | Deutsch, Englisch (USA, Großbritannien), Spanisch, Französisch, Italienisch, Portugiesisch (Brasilien) | beim Anlegen des Sprechstils |
+
+Beide sind unabhängig voneinander. Beim ersten Start gilt die Sprache des Systems. Zu jeder
+gesprochenen Sprache gibt es passende Grundmodelle, Vorlesetexte und einen Testsatz. Die
+Spracherkennung stellt sich selbst darauf ein. Die Übersetzungen hat noch kein Muttersprachler geprüft.
+
 ## Checkliste
 
 Die Schritte entsprechen den Seiten im Programm.
@@ -27,7 +38,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 
 - [ ] [VoxSherpa TTS](https://github.com/CodeBySonu95/VoxSherpa-TTS) auf dem Handy installieren
   (Android 11 oder neuer; Alternative: [SherpaTTS](https://github.com/woheller69/ttsengine))
-- [ ] Dort die fertige deutsche Piper-Stimme Thorsten laden
+- [ ] Dort eine fertige Piper-Stimme in deiner Sprache laden, auf Deutsch zum Beispiel Thorsten
 - [ ] VoxSherpa in den Android-Einstellungen als bevorzugte Sprachausgabe wählen
 - [ ] In HERE WeGo eine kurze Route starten: Kommt die Ansage rechtzeitig?
 
@@ -38,7 +49,9 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 
 ### 2. Grundmodelle
 
-- [ ] Thorsten (tiefere Stimme) oder Kerstin (höhere Stimme) ist geladen
+- [ ] Deine Sprache gewählt und mit „Stimme anhören“ verglichen
+- [ ] Ein Modell mit ähnlicher Stimmlage ist geladen, auf Deutsch Thorsten (tiefer) oder Kerstin (höher)
+- [ ] Lizenz angesehen, falls du die Stimme weitergeben willst
 
 ### 3. Spracherkennung (freiwillig)
 
@@ -48,7 +61,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 ### 4. und 5. Person und Sprechstil
 
 - [ ] Person angelegt, Einverständnis liegt vor
-- [ ] Sprechstil angelegt, zum Beispiel `Navigation`
+- [ ] Sprechstil angelegt, zum Beispiel `Navigation`, mit der richtigen gesprochenen Sprache
 
 ### 6. Mikrofon
 
@@ -103,7 +116,7 @@ HERE WeGo. Nimm dafür die beiden Dateien aus `export/android/`. Die Dateien aus
    zweites Modell mit gleichem Namen ab. `tokens.txt` behält ihren Namen.
 2. Beide Dateien aufs Handy kopieren.
 3. In VoxSherpa: **Models** → **+** → **Import Local Model**, beide Dateien wählen.
-4. Als Sprache **German** wählen, sonst findet Android die Stimme nicht als deutsche Stimme.
+4. Die Sprache der Stimme wählen, für Deutsch **German**. Sonst ordnet Android sie falsch zu.
    Dann das Geschlecht wählen und **Import to Library** antippen.
 5. Das Modell in der Liste aktivieren und einen Satz testen.
 6. In den Android-Einstellungen unter „Sprachausgabe“ VoxSherpa als bevorzugte Engine wählen.
@@ -127,8 +140,9 @@ stimmen/                     nur lokal, nie auf GitHub
             ├── piper/       .onnx und .onnx.json für den PC
             └── android/     model.onnx und tokens.txt für das Handy
 
-grundmodelle/                Kataloge, geladene Checkpoints und Spracherkennung
-prompts/                     Vorlesetexte
+grundmodelle/                Kataloge, geladene Checkpoints, fertige Stimmen und Spracherkennung
+prompts/<sprache>/           Vorlesetexte und Bausteine für Navigationssätze
+stimmstudio/sprachen/        Übersetzungen der Oberfläche
 stimmstudio/core/            Logik und Kommandozeile
 stimmstudio/gui/             Oberfläche
 tools/                       Piper-Quellcode
@@ -141,6 +155,9 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 
 - **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
   Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB.
+- **Text und Aufnahme:** Beide müssen übereinstimmen. Das Training lernt daraus, wie du jeden Laut sprichst.
+- **Lizenzen:** Bei jedem Grundmodell steht die Lizenz im Programm. Bei CC BY muss der Name genannt
+  werden, bei CC BY-SA gilt dieselbe Lizenz auch für Abwandlungen. Wichtig nur beim Weitergeben.
 - **Ruhezustand:** Während des Trainings sperrt das Programm ihn selbst.
 - **Dauer:** Mit einer Stunde Aufnahmen und der RTX 2080 Ti grob 20 Stunden (aus einem
   kurzen Probelauf hochgerechnet).
@@ -157,7 +174,7 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 ## Quellen
 
 - [Piper-Trainingsanleitung](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/TRAINING.md)
-- [Deutsche Piper-Checkpoints](https://huggingface.co/datasets/rhasspy/piper-checkpoints/tree/main/de/de_DE)
+- [Piper-Checkpoints](https://huggingface.co/datasets/rhasspy/piper-checkpoints) und [fertige Piper-Stimmen](https://huggingface.co/rhasspy/piper-voices)
 - [Piper-Modelle für Sherpa umwandeln](https://k2-fsa.github.io/sherpa/onnx/tts/piper.html)
 - [VoxSherpa TTS: eigene Modelle importieren](https://github.com/CodeBySonu95/VoxSherpa-TTS#model-import-technical-users)
 - [Sprachausgabe in HERE WeGo](https://here.freshdesk.com/en/support/solutions/articles/24000067171-what-are-my-options-for-voice-guidance-and-what-are-the-supported-languages-)

@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QPlainTextEdit, QSpinBox
 
 from ...core import texte
+from ...sprache import t
 from ..bausteine import Seite, knopf, melde, reihe, text
 
 
@@ -19,13 +20,13 @@ class TexteSeite(Seite):
     def baue(self) -> None:
         self.thema = QComboBox()
         for schluessel, name in texte.THEMEN.items():
-            self.thema.addItem(name, schluessel)
-        self.anzahl = QSpinBox(minimum=5, maximum=500, value=50, singleStep=10, suffix=" Sätze")
+            self.thema.addItem(t(name), schluessel)
+        self.anzahl = QSpinBox(minimum=5, maximum=500, value=50, singleStep=10, suffix=" " + t("Sätze"))
         self.anzahl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.layout_.addLayout(reihe(
-            self.thema, self.anzahl, knopf("Vorschläge einfügen", self._vorschlagen), None
+            self.thema, self.anzahl, knopf(t("Vorschläge einfügen"), self._vorschlagen), None
         ))
-        self.feld = QPlainTextEdit(placeholderText="Eigene Sätze hier eingeben …")
+        self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
         self.layout_.addWidget(self.feld, 1)
         self.meldung = text()
@@ -39,14 +40,15 @@ class TexteSeite(Seite):
 
     def _vorschlagen(self) -> None:
         vorhanden = self._zeilen()
-        neu = [t for t in texte.vorschlaege(self.thema.currentData()) if t not in vorhanden]
+        alle = texte.vorschlaege(self.thema.currentData(), self.zustand.stil.sprache)
+        neu = [satz for satz in alle if satz not in vorhanden]
         self.feld.setPlainText("\n".join(vorhanden + neu[: self.anzahl.value()]))
         if not neu:
-            melde(self.meldung, "Zu diesem Thema sind schon alle Vorschläge eingefügt.", False)
+            melde(self.meldung, t("Zu diesem Thema sind schon alle Vorschläge eingefügt."), False)
 
     def _zaehle(self) -> None:
         zeilen = self._zeilen()
-        inhalt = f"{len(zeilen)} Sätze, ungefähr {texte.minuten(zeilen):.0f} Minuten Sprechzeit."
+        inhalt = t("{zeilen} Sätze, ungefähr {minuten:.0f} Minuten Sprechzeit.", zeilen=len(zeilen), minuten=texte.minuten(zeilen))
         funde = [(z, h) for z in zeilen for h in texte.hinweise(z)]
         if funde:
             melde(self.meldung, f"{inhalt} {funde[0][1]} („{funde[0][0][:60]}“)", False)

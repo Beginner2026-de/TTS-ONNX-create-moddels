@@ -1,9 +1,10 @@
 """Schritt 4 und 5: Person und Sprechstil wählen oder anlegen."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QCheckBox, QLineEdit, QListWidget, QListWidgetItem
+from PySide6.QtWidgets import QCheckBox, QComboBox, QLineEdit, QListWidget, QListWidgetItem
 
 from ...core import projekt
+from ...sprache import t
 from ..bausteine import Seite, knopf, melde, reihe, text
 
 
@@ -17,10 +18,10 @@ class PersonSeite(Seite):
         self.liste.currentItemChanged.connect(self._gewaehlt)
         self.liste.itemDoubleClicked.connect(self._nimm)
         self.layout_.addWidget(self.liste, 1)
-        self.name = QLineEdit(placeholderText="Name der neuen Person")
+        self.name = QLineEdit(placeholderText=t("Name der neuen Person"))
         self.name.returnPressed.connect(self._anlegen)
-        self.layout_.addLayout(reihe(self.name, knopf("Anlegen", self._anlegen)))
-        self.zustimmung = QCheckBox("Ich bin es selbst, oder die Person hat ausdrücklich zugestimmt.")
+        self.layout_.addLayout(reihe(self.name, knopf(t("Anlegen"), self._anlegen)))
+        self.zustimmung = QCheckBox(t("Ich bin es selbst, oder die Person hat ausdrücklich zugestimmt."))
         self.layout_.addWidget(self.zustimmung)
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
@@ -29,7 +30,7 @@ class PersonSeite(Seite):
         self.liste.blockSignals(True)
         self.liste.clear()
         for person in projekt.personen():
-            eintrag = QListWidgetItem(f"{person.name}   ({len(person.stile())} Sprechstile)")
+            eintrag = QListWidgetItem(t("{name}   (Sprechstile: {stile})", name=person.name, stile=len(person.stile())))
             eintrag.setData(Qt.ItemDataRole.UserRole, person)
             self.liste.addItem(eintrag)
             if person == self.zustand.person:
@@ -55,7 +56,7 @@ class PersonSeite(Seite):
         self.name.clear()
         self.zustimmung.setChecked(False)
         self.zustand.waehle(person)
-        melde(self.meldung, f"{person.name} ist angelegt.", True)
+        melde(self.meldung, t("{name} ist angelegt.", name=person.name), True)
         self.zeige()
 
     def erledigt(self) -> bool:
@@ -76,9 +77,15 @@ class StilSeite(Seite):
         self.liste.currentItemChanged.connect(self._gewaehlt)
         self.liste.itemDoubleClicked.connect(self._nimm)
         self.layout_.addWidget(self.liste, 1)
-        self.name = QLineEdit(placeholderText="Name des neuen Sprechstils")
+        self.name = QLineEdit(placeholderText=t("Name des neuen Sprechstils"))
         self.name.returnPressed.connect(self._anlegen)
-        self.layout_.addLayout(reihe(self.name, knopf("Anlegen", self._anlegen)))
+        self.sprache = QComboBox()
+        for kuerzel, angaben in projekt.SPRACHEN.items():
+            self.sprache.addItem(angaben[0], kuerzel)
+        self.sprache.setCurrentIndex(self.sprache.findData(projekt.standardsprache()))
+        self.layout_.addLayout(reihe(
+            self.name, text(t("Gesprochene Sprache")), self.sprache,
+            knopf(t("Anlegen"), self._anlegen)))
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
 
@@ -86,7 +93,9 @@ class StilSeite(Seite):
         self.liste.blockSignals(True)
         self.liste.clear()
         for stil in self.zustand.person.stile():
-            eintrag = QListWidgetItem(f"{stil.name}   ({len(stil.clips())} Aufnahmen)")
+            eintrag = QListWidgetItem(t(
+                "{name}   ({sprache}, Aufnahmen: {clips})", name=stil.name, clips=len(stil.clips()),
+                sprache=projekt.SPRACHEN[stil.sprache][0]))
             eintrag.setData(Qt.ItemDataRole.UserRole, stil)
             self.liste.addItem(eintrag)
             if stil == self.zustand.stil:
@@ -103,13 +112,13 @@ class StilSeite(Seite):
 
     def _anlegen(self) -> None:
         try:
-            stil = self.zustand.person.neuer_stil(self.name.text())
+            stil = self.zustand.person.neuer_stil(self.name.text(), self.sprache.currentData())
         except (ValueError, OSError) as fehler:
             melde(self.meldung, str(fehler), False)
             return
         self.name.clear()
         self.zustand.waehle(self.zustand.person, stil)
-        melde(self.meldung, f"Ordner: {stil.ordner}", True)
+        melde(self.meldung, t("Ordner: {ordner}", ordner=stil.ordner), True)
         self.zeige()
 
     def erledigt(self) -> bool:
