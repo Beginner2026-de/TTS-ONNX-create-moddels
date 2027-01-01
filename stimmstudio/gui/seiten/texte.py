@@ -167,7 +167,7 @@ class TexteSeite(Seite):
         if self._offen != ALLE:
             self.teile[self._offen] = zeilen
         alle = self._alle()
-        self.thema.setItemText(0, f"{t('Alle, bunt gemischt')} ({len(alle)})")
+        self.thema.setItemText(0, f"{t('Alle gemischt')} ({len(alle)})")
         for i in range(1, self.thema.count()):
             schluessel = self.thema.itemData(i)
             self.thema.setItemText(i, f"{t(texte.THEMEN[schluessel])} ({len(self.teile[schluessel])})")

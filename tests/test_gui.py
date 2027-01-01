@@ -612,7 +612,7 @@ def test_bunt_gemischt_verteilt_auf_die_kategorien(fenster, stil):
     assert s.thema.currentData() == "alle" and s.feld.isReadOnly()
     s.anzahl.setValue(30)
     s.einfuegen.click()
-    assert len(s._zeilen()) == 30 and s.thema.currentText() == "Alle, bunt gemischt (30)"
+    assert len(s._zeilen()) == 30 and s.thema.currentText() == "Alle gemischt (30)"
     assert sum(bool(zeilen) for zeilen in s.teile.values()) >= 4
     s.thema.setCurrentIndex(s.thema.findData("dialog"))
     assert not s.feld.isReadOnly() and 0 < len(s._zeilen()) < 30
