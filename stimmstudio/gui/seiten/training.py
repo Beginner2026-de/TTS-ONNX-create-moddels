@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QListWidget, QListWidgetItem, QMessageBox, QProgressBar, QSpinBox,
 )
@@ -11,6 +11,7 @@ from ...core import erkennung, grundmodelle, projekt, sicherung, training
 from ...sprache import t
 from .. import ton
 from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
+from ..leiste import AUFFAELLIG, BEKANNT, NEU, OFFEN, Pruefleiste
 
 
 def _stand(stil: projekt.Stil) -> dict[projekt.Clip, tuple]:
@@ -19,6 +20,7 @@ def _stand(stil: projekt.Stil) -> dict[projekt.Clip, tuple]:
 
 
 class PruefSeite(Seite):
+    schritt = Signal(int, bool)  # Stelle und ob gerade neu geprüft
     titel = "Aufnahmen prüfen und sichern"
     kurz = "Prüfen"
     braucht = "stil"
@@ -30,15 +32,17 @@ class PruefSeite(Seite):
     def baue(self) -> None:
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
+        self.leiste = Pruefleiste()
+        self.layout_.addWidget(self.leiste)
+        self.schritt.connect(lambda i, neu: self.leiste.melde(i, NEU if neu else BEKANNT))
+        self._abgehoerte: list[projekt.Clip] = []  # warten auf die Spracherkennung
+        self._neu: set[projekt.Clip] = set()  # seit dem letzten Knopfdruck geprüft
         self.liste = QListWidget(wordWrap=True)
         self.liste.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.liste.itemClicked.connect(self._hoere)
         self.liste.itemDoubleClicked.connect(self._bearbeite)
         self.layout_.addWidget(self.liste, 1)
-        self.balken = QProgressBar()
-        self.balken.hide()
-        self.layout_.addWidget(self.balken)
-        self.neu = knopf(t("Neu prüfen"), self._pruefe)
+        self.neu = knopf(t("Neu prüfen"), lambda: self._neu.clear() or self._pruefe())
         self.abhoeren = knopf(t("Vorlesefehler suchen"), self._hoere_ab)
         self.sichern = knopf(t("Aufnahmen sichern …"), self._sichere)
         self.layout_.addLayout(reihe(self.neu, self.abhoeren, self.sichern, None))
@@ -75,20 +79,32 @@ class PruefSeite(Seite):
         self.genug = False
         melde(self.meldung, t("Prüfe …"))
         stil = self.zustand.stil
-        self.arbeit = Arbeit(
-            lambda: (stil, _stand(stil), training.pruefe_daten(stil), erkennung.funde(stil)), self
-        )
+        self.leiste.setze([OFFEN] * len(stil.clips()))
+
+        def pruefe() -> tuple:
+            stand = _stand(stil)
+            neu = []
+
+            def fortschritt(stelle: int, ist_neu: bool) -> None:
+                neu.append(ist_neu)
+                self.schritt.emit(stelle, ist_neu)
+
+            daten = training.pruefe_daten(stil, fortschritt)
+            return stil, stand, daten, erkennung.funde(stil), neu
+
+        self.arbeit = Arbeit(pruefe, self)
         self.arbeit.ergebnis.connect(self._ergebnis)
         self.arbeit.fehler.connect(lambda f: melde(self.meldung, str(f), False))
         self.arbeit.finished.connect(lambda: self.neu.setEnabled(True))
         self.arbeit.start()
 
     def _ergebnis(self, teile: tuple) -> None:
-        stil, stand, p, (verlesen, offen) = teile
+        stil, stand, p, (verlesen, offen), neu = teile
         if stil != self.zustand.stil:
             QTimer.singleShot(0, self._pruefe)
             return
         self.geprueft, self.daten = (stil, stand), p
+        self._neu |= {clip for clip, ist_neu in zip(stil.clips(), neu) if ist_neu}
         self.hinweise = hinweise = {}
         for clip, funde in p.probleme + p.warnungen:
             hinweise.setdefault(clip, []).extend(funde)
@@ -113,10 +129,14 @@ class PruefSeite(Seite):
         """Nimmt eine verbesserte Aufnahme ohne neue Prüfung aus der Liste."""
         if self.geprueft and self.hinweise.pop(clip, None):
             self.geprueft[1][clip] = _stand(clip.stil)[clip]
+            self._neu.add(clip)
             self._fuelle()
 
     def _fuelle(self) -> None:
         p = self.daten
+        self.leiste.setze([
+            AUFFAELLIG if clip in self.hinweise else NEU if clip in self._neu else BEKANNT
+            for clip in self.geprueft[1]])
         self.liste.clear()
         for clip in sorted(self.hinweise, key=lambda c: c.nummer):
             self._eintrag(clip, " ".join(self.hinweise[clip]))
@@ -158,20 +178,25 @@ class PruefSeite(Seite):
         stil = self.zustand.stil
         self.abhoeren.setEnabled(False)
         self.befehl.hide()
-        self.balken.setValue(0)
-        self.balken.show()
+        self._neu.clear()
+        offen = set(erkennung.offene(stil)) if erkennung.aktiv() else set(stil.clips())
+        self._abgehoerte = stil.clips()
+        self.leiste.setze([OFFEN if clip in offen else BEKANNT for clip in self._abgehoerte])
         melde(self.stand, t("Spracherkennung startet …"))
         self.befehl.cli("pruefe-texte", stil.ordner.parent.name, stil.ordner.name)
 
     def _fortschritt(self, zeile: str) -> None:
         if zeile.endswith(" %"):
-            art, prozent, _ = zeile.split()
-            self.balken.setValue(int(prozent))
-            melde(self.stand, t("Spracherkennung wird geladen …") if art == "Laden"
-                  else t("Aufnahmen werden abgehört …"))
+            art, *nummer, prozent, _ = zeile.split()
+            if nummer:  # Mehrere Zeilen können zusammen ankommen, deshalb alle bis hierher.
+                for i, clip in enumerate(self._abgehoerte):
+                    if int(clip.nummer) <= int(nummer[0]) and self.leiste.stand[i] == OFFEN:
+                        self.leiste.melde(i, NEU)
+                        self._neu.add(clip)
+            melde(self.stand, (t("Spracherkennung wird geladen …") if art == "Laden"
+                               else t("Aufnahmen werden abgehört …")) + f" {prozent} %")
 
     def _abgehoert(self, gut: bool) -> None:
-        self.balken.hide()
         self.befehl.setVisible(not gut)
         self.abhoeren.setEnabled(True)
         if self.zustand.stil:

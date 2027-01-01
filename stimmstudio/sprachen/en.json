@@ -292,5 +292,9 @@
  "Doppelte Sätze: {anzahl}": "Duplicate sentences: {anzahl}",
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Very similar sentences, only one word different from three others: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Empty folders without a recording: {anzahl}",
- "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remove these? All your recordings are kept."
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remove these? All your recordings are kept.",
+ "noch offen": "still open",
+ "schon früher geprüft, übersprungen": "checked earlier, skipped",
+ "gerade geprüft": "just checked",
+ "auffällig": "to review"
 }

@@ -292,5 +292,9 @@
  "Doppelte Sätze: {anzahl}": "Frases duplicadas: {anzahl}",
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frases muito parecidas, só uma palavra diferente de outras três: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Pastas vazias sem gravação: {anzahl}",
- "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remover? Todas as suas gravações são mantidas."
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remover? Todas as suas gravações são mantidas.",
+ "noch offen": "pendentes",
+ "schon früher geprüft, übersprungen": "já verificadas, puladas",
+ "gerade geprüft": "verificadas agora",
+ "auffällig": "a revisar"
 }

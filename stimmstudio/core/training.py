@@ -8,6 +8,7 @@ import shutil
 import signal
 import subprocess
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,8 +35,8 @@ class Datenpruefung:
         return len(self.gut) >= MIN_CLIPS and not self.probleme
 
 
-def _pruefe_ton(clip: Clip) -> dict:
-    """Bewertung einer Aufnahme. Das Ergebnis liegt daneben und gilt, bis sich etwas ändert."""
+def _pruefe_ton(clip: Clip) -> tuple[dict, bool]:
+    """Bewertung und ob sie neu ist. Sie liegt neben der Aufnahme und gilt, bis sich etwas ändert."""
     original = clip.original.stat().st_size if clip.original.exists() else 0
     stand = f"{PRUEFREGELN}-{sprache.aktuell()}-{clip.stand}-{original}-{clip.text}"
     datei = clip.ordner / "pruefung.json"
@@ -44,22 +45,25 @@ def _pruefe_ton(clip: Clip) -> dict:
     except ValueError:
         bekannt = {}
     if bekannt.get("stand") == stand:
-        return bekannt
+        return bekannt, False
     bewertung = audio.bewerte_datei(clip.audio)
     ergebnis = {
         "stand": stand, "dauer": bewertung.dauer, "probleme": list(bewertung.probleme),
         "warnungen": [s.hinweis for s in markierung.finde(clip) if s.art in ("anfang", "ende")]}
     schreibe_json(datei, ergebnis)
-    return ergebnis
+    return ergebnis, True
 
 
-def pruefe_daten(stil: Stil) -> Datenpruefung:
+def pruefe_daten(
+    stil: Stil, fortschritt: Callable[[int, bool], None] = lambda stelle, neu: None
+) -> Datenpruefung:
     gut, probleme, warnungen, sekunden = [], [], [], 0.0
-    for clip in stil.clips():
+    for stelle, clip in enumerate(stil.clips()):
+        neu = False
         if not clip.audio.exists():
             funde = [t("Es fehlt die Aufnahme.")]
         else:
-            ton = _pruefe_ton(clip)
+            ton, neu = _pruefe_ton(clip)
             funde = list(ton["probleme"])
             sekunden += ton["dauer"]
             if ton["warnungen"]:
@@ -69,6 +73,7 @@ def pruefe_daten(stil: Stil) -> Datenpruefung:
             probleme.append((clip, funde))
         else:
             gut.append(clip)
+        fortschritt(stelle, neu)
     return Datenpruefung(gut, probleme, sekunden / 60, warnungen)
 
 

@@ -292,5 +292,9 @@
  "Doppelte Sätze: {anzahl}": "Frasi doppie: {anzahl}",
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frasi molto simili, solo una parola diversa da altre tre: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Cartelle vuote senza registrazione: {anzahl}",
- "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Rimuoverle? Tutte le tue registrazioni restano."
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Rimuoverle? Tutte le tue registrazioni restano.",
+ "noch offen": "da fare",
+ "schon früher geprüft, übersprungen": "già controllate, saltate",
+ "gerade geprüft": "appena controllate",
+ "auffällig": "da rivedere"
 }

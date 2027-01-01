@@ -214,14 +214,15 @@ class Erkenner:
         merke(clip, stand, strom.result.text.strip(), self._modell.id)
 
 
-def pruefe(stil: Stil, fortschritt: Callable[[int], None] = lambda prozent: None) -> None:
+def pruefe(stil: Stil,
+           fortschritt: Callable[[Clip, int], None] = lambda clip, prozent: None) -> None:
     """Hört alle neuen oder geänderten Aufnahmen ab und merkt sich das Ergebnis."""
     offen = offene(stil)
     if offen:
         erkenner = Erkenner(stil.sprache)
     for nummer, clip in enumerate(offen, 1):
         erkenner.hoere(clip)
-        fortschritt(nummer * 100 // len(offen))
+        fortschritt(clip, nummer * 100 // len(offen))
 
 
 def funde(stil: Stil) -> tuple[list[Fund], int]:

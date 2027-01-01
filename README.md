@@ -169,6 +169,8 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 - **Ruhezustand:** Während des Trainings sperrt das Programm ihn selbst.
 - **Dauer:** Mit einer Stunde Aufnahmen und der RTX 2080 Ti grob 20 Stunden (aus einem
   kurzen Probelauf hochgerechnet).
+- **Leiste beim Prüfen:** Blau ist schon früher geprüft und wird übersprungen, Grün gerade geprüft, Orange
+  auffällig, Grau noch offen.
 - **Verstanden:** Unter dem Satz steht, was die Spracherkennung gehört hat. Sie kann sich auch irren.
 - **Markierte Wörter:** Abgeschnittene und übersteuerte Stellen werden gemessen. Wo ein
   verlesenes Wort in der Welle liegt, ist nur geschätzt.

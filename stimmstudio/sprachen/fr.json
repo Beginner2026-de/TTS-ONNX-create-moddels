@@ -292,5 +292,9 @@
  "Doppelte Sätze: {anzahl}": "Phrases en double : {anzahl}",
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Phrases très proches, un seul mot différent de trois autres : {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Dossiers vides sans enregistrement : {anzahl}",
- "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Les supprimer ? Tous tes enregistrements sont conservés."
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Les supprimer ? Tous tes enregistrements sont conservés.",
+ "noch offen": "à faire",
+ "schon früher geprüft, übersprungen": "déjà vérifiés, ignorés",
+ "gerade geprüft": "vérifiés à l'instant",
+ "auffällig": "à revoir"
 }

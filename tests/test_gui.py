@@ -397,7 +397,7 @@ def test_pruefen_startet_nur_einmal_von_selbst(app, fenster, stil, sprache, monk
     from stimmstudio.core import projekt
     laeufe = []
     echt = training.pruefe_daten
-    monkeypatch.setattr(training, "pruefe_daten", lambda s: laeufe.append(s) or echt(s))
+    monkeypatch.setattr(training, "pruefe_daten", lambda s, *w: laeufe.append(s) or echt(s, *w))
     audio.schreibe(stil.neuer_clip("Eins.").audio, *sprache)
     person = projekt.Person(stil.ordner.parent)
     fenster.zustand.waehle(person, stil)
@@ -613,3 +613,40 @@ def test_aufraeumen_fragt_vorher(fenster, stil, monkeypatch):
     assert s._zeilen() == ["Eins zwei."] and stil.textplan() == ["Eins zwei."]
     s._raeume_auf()
     assert "Nichts aufzuräumen" in s.meldung.text()
+
+
+def test_leiste_zeigt_geprueft_und_uebersprungen(app, fenster, stil, sprache, monkeypatch):
+    from stimmstudio.core import erkennung, projekt
+    from stimmstudio.gui.leiste import AUFFAELLIG, BEKANNT, NEU, OFFEN
+    samples, rate = sprache
+    hart = samples.copy()
+    hart[: rate // 2] = 0
+    for satz, ton_ in (("Eins.", samples), ("Zwei.", hart), ("Drei.", samples)):
+        audio.schreibe(stil.neuer_clip(satz).audio, ton_, rate)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    p = seite(fenster, "Prüfen")
+
+    def fertig():
+        warte_auf(app, lambda: p.geprueft and p.neu.isEnabled())
+
+    fenster.oeffne(fenster.seiten.index(p))
+    assert p.leiste.stand == [OFFEN] * 3
+    fertig()
+    assert p.leiste.stand == [NEU, AUFFAELLIG, NEU]
+    p.neu.click()
+    warte_auf(app, lambda: p.leiste.stand == [BEKANNT, AUFFAELLIG, BEKANNT] and p.neu.isEnabled())
+    assert "2 schon früher geprüft" in p.leiste._legende.text()
+
+    clips = stil.clips()
+    erkennung.merke(clips[1], clips[1].stand, "Zwei.", "test")
+    monkeypatch.setattr(erkennung, "aktiv", lambda: SimpleNamespace(id="test"))
+    monkeypatch.setattr(p.befehl, "cli", lambda *_: None)
+    p._hoere_ab()
+    assert p.leiste.stand == [OFFEN, BEKANNT, OFFEN]
+    p._fortschritt("Abhören 0001 50 %")
+    assert p.leiste.stand == [NEU, BEKANNT, OFFEN] and p.stand.text().endswith("50 %")
+    p._fortschritt("Abhören 0003 100 %")
+    for clip in (clips[0], clips[2]):
+        erkennung.merke(clip, clip.stand, clip.text, "test")
+    p._abgehoert(True)
+    warte_auf(app, lambda: p.leiste.stand == [NEU, AUFFAELLIG, NEU] and p.neu.isEnabled())

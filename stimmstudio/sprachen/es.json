@@ -292,5 +292,9 @@
  "Doppelte Sätze: {anzahl}": "Frases duplicadas: {anzahl}",
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frases muy parecidas, solo una palabra distinta de otras tres: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Carpetas vacías sin grabación: {anzahl}",
- "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "¿Eliminarlas? Todas tus grabaciones se conservan."
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "¿Eliminarlas? Todas tus grabaciones se conservan.",
+ "noch offen": "pendientes",
+ "schon früher geprüft, übersprungen": "ya revisadas, omitidas",
+ "gerade geprüft": "recién revisadas",
+ "auffällig": "llamativas"
 }

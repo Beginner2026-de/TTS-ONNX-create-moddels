@@ -191,7 +191,8 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         if erkennung.aktiv() is None:
             erkennung.finde(erkennung.STANDARD).lade(
                 lambda n, gesamt: print(f"Laden {n * 100 // gesamt} %", flush=True))
-        erkennung.pruefe(stil, lambda n: print(f"Abhören {n} %", flush=True))
+        erkennung.pruefe(stil, lambda clip, n: print(
+            f"Abhören {clip.nummer} {n} %", flush=True))
         for fund in erkennung.funde(stil)[0]:
             print(f"{fund.clip.nummer}: „{fund.gehoert}“ statt „{fund.clip.text}“")
     elif a.befehl == "raeume-auf":
