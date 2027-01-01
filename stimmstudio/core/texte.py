@@ -257,7 +257,8 @@ def finde_ueberfluessige(stil: Stil) -> Ueberfluessig:
             gesehen.add(kern)
             muster.update(luecken(kern))
     leere = [c for c in clips if not c.audio.exists() and not c.original.exists()
-             and {d.name for d in c.ordner.iterdir()} <= {"text.txt", "pruefung.json"}]
+             and {d.name for d in c.ordner.iterdir()} <= {
+                 "text.txt", "pruefung.json", "verstanden.json"}]
     return Ueberfluessig(doppelt, aehnlich, leere, len(fertig) - len({_kern(s) for s in fertig}))
 
 

@@ -126,20 +126,53 @@ def aehnlichkeit(soll: str, ist: str, sprache: str = "de_DE") -> float:
         None, vereinfache(soll, sprache), vereinfache(ist, sprache), autojunk=False).ratio()
 
 
-def _stand(clip: Clip, modell: Erkennungsmodell | None) -> str:
-    """Ändert sich mit der Aufnahme und mit dem Modell. Dann wird neu abgehört."""
+def _datei(clip: Clip) -> Path:
+    return clip.ordner / "verstanden.json"
+
+
+def merke(clip: Clip, stand: str, gehoert: str, modell_id: str) -> None:
+    schreibe_json(_datei(clip), {"stand": stand, "modell": modell_id, "gehoert": gehoert})
+
+
+def _eintrag(clip: Clip) -> dict:
+    """Gespeichertes Ergebnis, leer, wenn die Aufnahme neuer ist."""
+    try:
+        eintrag = lies_json(_datei(clip))
+    except ValueError:
+        eintrag = {}
+    if eintrag.get("stand") == clip.stand:
+        return eintrag
+    # Bis Januar 2027 lagen alle Ergebnisse zusammen im Trainingsordner.
+    alt = lies_json(clip.stil.training / "erkennung.json").get(clip.nummer)
     s = clip.audio.stat()
-    return f"{s.st_mtime_ns}-{s.st_size}-{modell.id if modell else ''}"
-
-
-def _datei(stil: Stil) -> Path:
-    return stil.training / "erkennung.json"
+    if alt and alt["stand"].startswith(f"{s.st_mtime_ns}-{s.st_size}-"):
+        merke(clip, clip.stand, alt["gehoert"], alt["stand"].split("-", 2)[2])
+        return lies_json(_datei(clip))
+    return {}
 
 
 def gehoert(clip: Clip) -> str | None:
     """Was die Erkennung verstanden hat. None: noch nicht oder in einer älteren Fassung gehört."""
-    eintrag = lies_json(_datei(clip.stil)).get(clip.nummer)
-    return eintrag["gehoert"] if eintrag and eintrag["stand"] == _stand(clip, aktiv()) else None
+    return _eintrag(clip).get("gehoert")
+
+
+def _verdacht(clip: Clip, gehoert: str, sprache: str) -> Fund | None:
+    wert = aehnlichkeit(clip.text, gehoert, sprache)
+    falsch = wert < AEHNLICH_AB or falsche_woerter(clip.text, gehoert, sprache)
+    return Fund(clip, gehoert, wert) if falsch else None
+
+
+def offene(stil: Stil) -> list[Clip]:
+    """Was abzuhören ist: Neues, und Auffälliges nach einem Modellwechsel noch einmal."""
+    modell, sprache, offen = aktiv(), stil.sprache, []
+    for clip in stil.clips():
+        if not clip.audio.exists():
+            continue
+        e = _eintrag(clip)
+        anderes = modell is not None and e.get("modell") != modell.id
+        if not e or (anderes and _verdacht(clip, e["gehoert"], sprache)):
+            offen.append(clip)
+    return offen
 
 
 def falsche_woerter(soll: str, ist: str, sprache: str = "de_DE") -> list[int]:
@@ -173,19 +206,17 @@ class Erkenner:
         )
 
     def hoere(self, clip: Clip) -> None:
-        stand = _stand(clip, self._modell)
+        stand = clip.stand
         strom = self._whisper.create_stream()
         samples, rate = audio.lies(clip.audio)
         strom.accept_waveform(rate, samples)
         self._whisper.decode_stream(strom)
-        datei = _datei(clip.stil)
-        eintrag = {"stand": stand, "gehoert": strom.result.text.strip()}
-        schreibe_json(datei, lies_json(datei) | {clip.nummer: eintrag})
+        merke(clip, stand, strom.result.text.strip(), self._modell.id)
 
 
 def pruefe(stil: Stil, fortschritt: Callable[[int], None] = lambda prozent: None) -> None:
     """Hört alle neuen oder geänderten Aufnahmen ab und merkt sich das Ergebnis."""
-    offen = [c for c in stil.clips() if c.audio.exists() and gehoert(c) is None]
+    offen = offene(stil)
     if offen:
         erkenner = Erkenner(stil.sprache)
     for nummer, clip in enumerate(offen, 1):
@@ -195,17 +226,9 @@ def pruefe(stil: Stil, fortschritt: Callable[[int], None] = lambda prozent: None
 
 def funde(stil: Stil) -> tuple[list[Fund], int]:
     """Verdächtige Aufnahmen und wie viele noch nicht abgehört sind."""
-    bekannt, modell = lies_json(_datei(stil)), aktiv()
-    verdacht, offen = [], 0
+    verdacht = []
     for clip in stil.clips():
-        if not clip.audio.exists():
-            continue
-        eintrag = bekannt.get(clip.nummer)
-        if not eintrag or eintrag["stand"] != _stand(clip, modell):
-            offen += 1
-            continue
-        wert = aehnlichkeit(clip.text, eintrag["gehoert"], stil.sprache)
-        if wert < AEHNLICH_AB or falsche_woerter(
-                clip.text, eintrag["gehoert"], stil.sprache):
-            verdacht.append(Fund(clip, eintrag["gehoert"], wert))
-    return sorted(verdacht, key=lambda f: f.aehnlich), offen
+        gesagt = gehoert(clip) if clip.audio.exists() else None
+        if gesagt is not None and (fund := _verdacht(clip, gesagt, stil.sprache)):
+            verdacht.append(fund)
+    return sorted(verdacht, key=lambda f: f.aehnlich), len(offene(stil))

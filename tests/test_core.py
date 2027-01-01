@@ -186,8 +186,7 @@ def test_funde_verfallen_bei_neuer_aufnahme(stil, sprache):
     clip = stil.neuer_clip("Hallo Welt.")
     audio.schreibe(clip.audio, *sprache)
     assert erkennung.funde(stil) == ([], 1)
-    projekt.schreibe_json(stil.training / "erkennung.json", {
-        "0001": {"stand": erkennung._stand(clip, None), "gehoert": "Guten Morgen"}})
+    erkennung.merke(clip, clip.stand, "Guten Morgen", "")
     verdacht, offen = erkennung.funde(stil)
     assert verdacht[0].clip == clip and offen == 0
     audio.schreibe(clip.audio, sprache[0][:-100], sprache[1])
@@ -261,8 +260,7 @@ def test_markierung_zeigt_das_falsche_wort(stil, sprache):
     audio.schreibe(clip.audio, *sprache)
     erster, zweiter, dritter = markierung.wortzeiten(clip.text, *sprache)
     assert erster[0] == pytest.approx(0.5, abs=0.05) and dritter[1] == pytest.approx(2.5, abs=0.05)
-    projekt.schreibe_json(stil.training / "erkennung.json", {
-        "0001": {"stand": erkennung._stand(clip, None), "gehoert": "Jetzt links abbiegen."}})
+    erkennung.merke(clip, clip.stand, "Jetzt links abbiegen.", "")
     stelle, = markierung.finde(clip)
     assert (stelle.art, stelle.wort, (stelle.von, stelle.bis)) == ("wort", 1, zweiter)
 
@@ -501,3 +499,39 @@ def test_aufraeumen_schont_aufnahmen(stil, sprache):
     assert teile["eigene"] == ["Nur geplant."] and teile["umgebung"] == ["Fahren Sie nach Essen."]
     assert "Fahren Sie nach Köln." in teile["service"] and len(teile["service"]) == 3
     assert not texte.finde_ueberfluessige(stil)
+
+
+def test_ergebnisse_liegen_bei_der_aufnahme(stil, sprache, monkeypatch, tmp_path):
+    import os
+    clip = stil.neuer_clip("Hallo Welt.")
+    audio.schreibe(clip.audio, *sprache)
+    s = clip.audio.stat()
+    projekt.schreibe_json(stil.training / "erkennung.json", {  # so lag es früher
+        "0001": {"stand": f"{s.st_mtime_ns}-{s.st_size}-turbo", "gehoert": "Hallo Welt"}})
+    assert erkennung.gehoert(clip) == "Hallo Welt"
+    (stil.training / "erkennung.json").unlink()
+    assert projekt.lies_json(clip.ordner / "verstanden.json")["modell"] == "turbo"
+    os.utime(clip.audio, (1, 1))  # zurückgespielte Sicherung: gleicher Ton, andere Zeit
+    assert erkennung.gehoert(clip) == "Hallo Welt" and erkennung.offene(stil) == []
+
+    laeufe, echt = [], audio.bewerte_datei
+    monkeypatch.setattr(audio, "bewerte_datei", lambda d: laeufe.append(d) or echt(d))
+    erst = training.pruefe_daten(stil)
+    assert training.pruefe_daten(stil) == erst and len(laeufe) == 1
+    clip.setze_text("Anderer Text.")
+    training.pruefe_daten(stil)
+    audio.schreibe(clip.audio, sprache[0] * 0.5, sprache[1])
+    training.pruefe_daten(stil)
+    assert len(laeufe) == 3 and erkennung.gehoert(clip) is None
+
+
+def test_modellwechsel_hoert_nur_auffaellige_neu(stil, sprache, monkeypatch):
+    from types import SimpleNamespace
+    for satz in ("Hallo Welt.", "Guten Morgen."):
+        clip = stil.neuer_clip(satz)
+        audio.schreibe(clip.audio, *sprache)
+        erkennung.merke(clip, clip.stand, "Hallo Welt", "small")
+    monkeypatch.setattr(erkennung, "aktiv", lambda: SimpleNamespace(id="small"))
+    assert erkennung.offene(stil) == []
+    monkeypatch.setattr(erkennung, "aktiv", lambda: SimpleNamespace(id="turbo"))
+    assert [c.nummer for c in erkennung.offene(stil)] == ["0002"]

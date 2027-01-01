@@ -137,7 +137,8 @@ stimmen/                     nur lokal, nie auf GitHub
         ├── textplan.txt         alle geplanten Sätze, gemischt
         ├── kategorien.json      Kategorie jedes Satzes
         ├── trainingsdaten/
-        │   ├── 0001/        original.wav, audio.wav, text.txt
+        │   ├── 0001/        original.wav, audio.wav, text.txt,
+        │   │                pruefung.json (Tonprüfung), verstanden.json (Spracherkennung)
         │   └── 0002/
         ├── training/        Checkpoints und Protokoll
         └── export/

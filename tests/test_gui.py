@@ -327,18 +327,16 @@ def test_eigene_aufnahmetaste(app, fenster, stil, name):
 def test_weiter_erst_wenn_der_text_bestaetigt_ist(app, fenster, stil, sprache, monkeypatch):
     from stimmstudio.core import erkennung, projekt
     from stimmstudio.gui.seiten.aufnahme import Zuhoerer
-    aktiv, gefragt = [], []
+    aktiv, gefragt, lauter = [], [], [1.1, 1.05, 1.0]  # keine Aufnahme gleicht der anderen
     monkeypatch.setattr(ton.Rekorder, "laeuft", property(lambda self: bool(aktiv)))
     monkeypatch.setattr(ton.Rekorder, "starte", lambda self: aktiv.append(1) or True)
-    monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or sprache[0])
+    monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or sprache[0] * lauter.pop())
     monkeypatch.setattr(erkennung, "aktiv", lambda: SimpleNamespace(id="test"))
     monkeypatch.setattr(Zuhoerer, "starte", lambda self, sprache: None)
     monkeypatch.setattr(Zuhoerer, "frage", lambda self, clip: gefragt.append(clip))
 
     def antworte(clip, gehoert):
-        datei = stil.training / "erkennung.json"
-        stand = erkennung._stand(clip, erkennung.aktiv())
-        projekt.schreibe_json(datei, {clip.nummer: {"stand": stand, "gehoert": gehoert}})
+        erkennung.merke(clip, clip.stand, gehoert, "test")
         a.zuhoerer.fertig.emit(clip)
 
     stil.setze_textplan(["Jetzt links abbiegen.", "Zwei.", "Drei."])
@@ -377,7 +375,6 @@ def test_pruefen_zeigt_vorlesefehler(app, fenster, stil, sprache):
     samples, rate = sprache
     hart = samples.copy()
     hart[: rate // 2] = 0
-    stand = {}
     for satz, ton_, gehoert in (
         ("Jetzt links abbiegen.", hart, "Jetzt rechts abbiegen."),
         ("Rechts halten.", samples, "Rechts halten."),
@@ -385,8 +382,7 @@ def test_pruefen_zeigt_vorlesefehler(app, fenster, stil, sprache):
     ):
         clip = stil.neuer_clip(satz)
         audio.schreibe(clip.audio, ton_, rate)
-        stand[clip.nummer] = {"stand": erkennung._stand(clip, None), "gehoert": gehoert}
-    projekt.schreibe_json(stil.training / "erkennung.json", stand)
+        erkennung.merke(clip, clip.stand, gehoert, "")
     fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
     p = seite(fenster, "Prüfen")
     fenster.oeffne(fenster.seiten.index(p))

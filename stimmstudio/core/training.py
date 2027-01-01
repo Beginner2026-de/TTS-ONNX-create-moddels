@@ -11,12 +11,13 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from .. import pfade
+from .. import pfade, sprache
 from ..sprache import t
 from . import audio, grundmodelle, markierung, texte, umgebung
 from .projekt import Clip, Stil, lies_json, schreibe_json
 
 MIN_CLIPS = 20
+PRUEFREGELN = 1  # erhöhen, wenn sich an der Bewertung etwas ändert: Dann wird alles neu geprüft
 SPEICHERN_ALLE = 10  # wie in piper_start.py
 MODUL = "stimmstudio.core.piper_start"
 
@@ -33,18 +34,36 @@ class Datenpruefung:
         return len(self.gut) >= MIN_CLIPS and not self.probleme
 
 
+def _pruefe_ton(clip: Clip) -> dict:
+    """Bewertung einer Aufnahme. Das Ergebnis liegt daneben und gilt, bis sich etwas ändert."""
+    original = clip.original.stat().st_size if clip.original.exists() else 0
+    stand = f"{PRUEFREGELN}-{sprache.aktuell()}-{clip.stand}-{original}-{clip.text}"
+    datei = clip.ordner / "pruefung.json"
+    try:
+        bekannt = lies_json(datei)
+    except ValueError:
+        bekannt = {}
+    if bekannt.get("stand") == stand:
+        return bekannt
+    bewertung = audio.bewerte_datei(clip.audio)
+    ergebnis = {
+        "stand": stand, "dauer": bewertung.dauer, "probleme": list(bewertung.probleme),
+        "warnungen": [s.hinweis for s in markierung.finde(clip) if s.art in ("anfang", "ende")]}
+    schreibe_json(datei, ergebnis)
+    return ergebnis
+
+
 def pruefe_daten(stil: Stil) -> Datenpruefung:
     gut, probleme, warnungen, sekunden = [], [], [], 0.0
     for clip in stil.clips():
         if not clip.audio.exists():
             funde = [t("Es fehlt die Aufnahme.")]
         else:
-            bewertung = audio.bewerte_datei(clip.audio)
-            funde = list(bewertung.probleme)
-            sekunden += bewertung.dauer
-            stellen = [s.hinweis for s in markierung.finde(clip) if s.art in ("anfang", "ende")]
-            if stellen:
-                warnungen.append((clip, stellen))
+            ton = _pruefe_ton(clip)
+            funde = list(ton["probleme"])
+            sekunden += ton["dauer"]
+            if ton["warnungen"]:
+                warnungen.append((clip, ton["warnungen"]))
         funde += [t("Es fehlt der Text.")] if not clip.text else texte.hinweise(clip.text)
         if funde:
             probleme.append((clip, funde))

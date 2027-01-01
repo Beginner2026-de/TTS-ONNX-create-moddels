@@ -1,11 +1,13 @@
 """Ordnerbaum der Stimmen: stimmen/<person>/<stil>/trainingsdaten/0001/{audio.wav,text.txt}."""
 
+import hashlib
 import json
 import os
 import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from .. import pfade, sprache
@@ -50,6 +52,12 @@ def schreibe_json(pfad: Path, daten: dict) -> None:
     neu.replace(pfad)
 
 
+@lru_cache(maxsize=10000)
+def _pruefsumme(pfad: Path, _geaendert: int, _groesse: int) -> str:
+    with pfad.open("rb") as datei:
+        return hashlib.file_digest(datei, "sha1").hexdigest()
+
+
 @dataclass(frozen=True)
 class Clip:
     ordner: Path
@@ -67,6 +75,12 @@ class Clip:
     def audio(self) -> Path:
         """Bearbeitete Fassung, mit der trainiert wird."""
         return self.ordner / "audio.wav"
+
+    @property
+    def stand(self) -> str:
+        """Ändert sich nur mit dem Ton selbst, nicht beim Kopieren oder Zurückspielen."""
+        s = self.audio.stat()
+        return _pruefsumme(self.audio, s.st_mtime_ns, s.st_size)
 
     @property
     def text(self) -> str:
