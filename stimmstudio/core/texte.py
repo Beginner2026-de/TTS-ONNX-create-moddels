@@ -127,6 +127,24 @@ def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
     return [z for z in zeilen if z and not any(c.isdigit() or c == "|" for c in z)]
 
 
+ANTEILE = {"navigation": 4, "umgebung": 6, "allgemein": 6, "dialog": 3, "service": 2}
+
+
+def mische(sprache: str, anzahl: int, vorhanden: set[str]) -> dict[str, list[str]]:
+    """Neue Sätze aus allen Themen. Ist ein Thema leer, füllen die anderen auf."""
+    vorrat = {thema: [s for s in vorschlaege(thema, sprache) if s not in vorhanden]
+              for thema in ANTEILE}
+    neu: dict[str, list[str]] = {thema: [] for thema in ANTEILE}
+    for _ in range(anzahl):
+        offen = [thema for thema in ANTEILE if len(neu[thema]) < len(vorrat[thema])]
+        if not offen:
+            break
+        # Das Thema, das am weitesten hinter seinem Anteil liegt.
+        thema = min(offen, key=lambda name: (len(neu[name]) + 0.5) / ANTEILE[name])
+        neu[thema].append(vorrat[thema][len(neu[thema])])
+    return neu
+
+
 def _kategoriedatei(stil: Stil) -> Path:
     return stil.ordner / "kategorien.json"
 

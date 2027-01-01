@@ -540,3 +540,17 @@ def test_texte_zeigen_nur_die_gewaehlte_kategorie(fenster, stil, sprache):
     assert len(stil.textplan()) == 12 and len(stil.offene_texte()) == 11
     fenster.oeffne(fenster.seiten.index(s))
     assert len(s.teile["allgemein"]) == 10
+
+
+def test_bunt_gemischt_verteilt_auf_die_kategorien(fenster, stil):
+    from stimmstudio.core import projekt
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    assert s.thema.currentData() == "alle" and s.feld.isReadOnly()
+    s.anzahl.setValue(30)
+    s.einfuegen.click()
+    assert len(s._zeilen()) == 30 and s.thema.currentText() == "Alle, bunt gemischt (30)"
+    assert sum(bool(zeilen) for zeilen in s.teile.values()) >= 4
+    s.thema.setCurrentIndex(s.thema.findData("dialog"))
+    assert not s.feld.isReadOnly() and 0 < len(s._zeilen()) < 30

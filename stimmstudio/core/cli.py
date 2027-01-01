@@ -53,7 +53,7 @@ def main(argumente: list[str] | None = None) -> int:
         return neu
 
     b = stilbefehl("plane", "Vorlesetexte in den Textplan übernehmen")
-    b.add_argument("thema", choices=texte.THEMEN)
+    b.add_argument("thema", choices=["alle", *texte.THEMEN])
     b.add_argument("--anzahl", type=int, default=50)
     stilbefehl("pruefe-daten", "Aufnahmen und Texte prüfen")
     stilbefehl("pruefe-texte", "Vorlesefehler mit Spracherkennung suchen")
@@ -165,10 +165,12 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
     if a.befehl == "plane":
         teile = texte.nach_thema(stil)
         plan = stil.textplan()
-        neu = [t for t in texte.vorschlaege(a.thema, stil.sprache) if t not in plan][: a.anzahl]
-        teile[a.thema] += neu
+        neu = texte.mische(stil.sprache, a.anzahl, set(plan)) if a.thema == "alle" else {
+            a.thema: [s for s in texte.vorschlaege(a.thema, stil.sprache) if s not in plan][: a.anzahl]}
+        for thema, zeilen in neu.items():
+            teile[thema] += zeilen
         texte.speichere(stil, teile)
-        print(f"{len(neu)} neu, {texte.minuten(stil.textplan()):.0f} Minuten geplant")
+        print(f"{sum(map(len, neu.values()))} neu, {texte.minuten(stil.textplan()):.0f} Minuten geplant")
     elif a.befehl == "pruefe-daten":
         p = training.pruefe_daten(stil)
         for clip, funde in p.probleme:

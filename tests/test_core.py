@@ -424,3 +424,13 @@ def test_textplan_nach_kategorien(stil):
     assert plan[:4] != navi  # Kategorien wechseln sich ab
     assert [z for z in plan if z in navi] == navi
     assert texte.nach_thema(stil)["service"] == ["Neu hier.", "Mein Satz."]
+
+
+@pytest.mark.parametrize("sprache", ["de_DE", "fr_FR"])
+def test_bunt_gemischt(sprache):
+    neu = texte.mische(sprache, 60, set())
+    assert sum(map(len, neu.values())) == 60 and not neu["umgebung"]
+    assert len(neu["allgemein"]) > len(neu["service"]) > 3
+    satz = neu["navigation"][0]
+    assert satz not in texte.mische(sprache, 60, {satz})["navigation"]
+    assert sum(map(len, texte.mische(sprache, 99999, set()).values())) > 800

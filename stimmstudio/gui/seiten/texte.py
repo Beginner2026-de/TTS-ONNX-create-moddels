@@ -9,6 +9,9 @@ from ..bausteine import Seite, knopf, melde, reihe, text
 from ..umgebung import UmgebungDialog
 
 
+ALLE = "alle"
+
+
 class TexteSeite(Seite):
     titel = "Texte planen"
     kurz = "Texte"
@@ -24,7 +27,7 @@ class TexteSeite(Seite):
         self._aufgenommen: set[str] = set()
         self.thema = QComboBox()
         self.thema.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-        for schluessel in texte.THEMEN:
+        for schluessel in (ALLE, *texte.THEMEN):
             self.thema.addItem("", schluessel)
         self.thema.currentIndexChanged.connect(lambda _: self._wechsle())
         self.anzahl = QSpinBox(minimum=5, maximum=500, value=50, singleStep=10, suffix=" " + t("Sätze"))
@@ -46,10 +49,16 @@ class TexteSeite(Seite):
 
     def _oeffne(self) -> None:
         self._offen = ""
-        self.feld.setPlainText("\n".join(self.teile[self.thema.currentData()]))
-        self._offen = self.thema.currentData()
+        thema = self.thema.currentData()
+        zeilen = self._alle() if thema == ALLE else self.teile[thema]
+        self.feld.setPlainText("\n".join(zeilen))
+        self.feld.setReadOnly(thema == ALLE)  # Geändert wird in den einzelnen Kategorien.
+        self._offen = thema
         self.einfuegen.setEnabled(self._offen != "eigene")
         self._zaehle()
+
+    def _alle(self) -> list[str]:
+        return list(dict.fromkeys(satz for zeilen in self.teile.values() for satz in zeilen))
 
     def _wechsle(self) -> None:
         if self.teile:
@@ -68,7 +77,15 @@ class TexteSeite(Seite):
             self._umgebung()
             if not karte.umgebung():
                 return
-        vorhanden = {satz for zeilen in self.teile.values() for satz in zeilen} | self._aufgenommen
+        vorhanden = set(self._alle()) | self._aufgenommen
+        if self._offen == ALLE:
+            gemischt = texte.mische(self.zustand.stil.sprache, self.anzahl.value(), vorhanden)
+            for thema, zeilen in gemischt.items():
+                self.teile[thema] = self.teile[thema] + zeilen
+            self._oeffne()
+            if not any(gemischt.values()):
+                melde(self.meldung, t("Es sind schon alle Vorschläge eingefügt."), False)
+            return
         alle = texte.vorschlaege(self._offen, self.zustand.stil.sprache)
         neu = [satz for satz in alle if satz not in vorhanden]
         self.feld.setPlainText("\n".join(self._zeilen() + neu[: self.anzahl.value()]))
@@ -78,15 +95,18 @@ class TexteSeite(Seite):
     def _zaehle(self) -> None:
         if not self._offen:
             return
-        zeilen = self.teile[self._offen] = self._zeilen()
-        for i in range(self.thema.count()):
+        zeilen = self._zeilen()
+        if self._offen != ALLE:
+            self.teile[self._offen] = zeilen
+        alle = self._alle()
+        self.thema.setItemText(0, f"{t('Alle, bunt gemischt')} ({len(alle)})")
+        for i in range(1, self.thema.count()):
             schluessel = self.thema.itemData(i)
             self.thema.setItemText(i, f"{t(texte.THEMEN[schluessel])} ({len(self.teile[schluessel])})")
-        alle = {satz for teil in self.teile.values() for satz in teil}
         inhalt = t("Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, "
                    "ungefähr {minuten:.0f} Minuten.", hier=len(zeilen),
                    fertig=sum(z in self._aufgenommen for z in zeilen), alle=len(alle),
-                   minuten=texte.minuten(list(alle)))
+                   minuten=texte.minuten(alle))
         funde = [(z, h) for z in zeilen for h in texte.hinweise(z)]
         if funde:
             melde(self.meldung, f"{inhalt} {funde[0][1]} („{funde[0][0][:60]}“)", False)

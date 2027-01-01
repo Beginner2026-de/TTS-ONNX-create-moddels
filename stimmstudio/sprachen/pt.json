@@ -271,5 +271,7 @@
  "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Ruas: {strassen}, lugares: {orte}, rodovias: {autobahnen}, saídas: {ausfahrten}",
  "Eigene Sätze": "Minhas frases",
  "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Cada categoria tem sua própria lista, uma frase por linha. O ideal é misturar várias. Na gravação elas se alternam. Meta: cerca de 60 minutos.",
- "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Aqui {hier} frases, {fertig} já gravadas. Todas as categorias: {alle} frases, cerca de {minuten:.0f} minutos."
+ "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Aqui {hier} frases, {fertig} já gravadas. Todas as categorias: {alle} frases, cerca de {minuten:.0f} minutos.",
+ "Alle, bunt gemischt": "Todas, misturadas",
+ "Es sind schon alle Vorschläge eingefügt.": "Todas as sugestões já foram inseridas."
 }
