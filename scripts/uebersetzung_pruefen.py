@@ -15,12 +15,14 @@ def schluessel() -> list[str]:
     """Alle deutschen Texte, die angezeigt werden."""
     from stimmstudio.core import erkennung, grundmodelle, markierung, texte
     from stimmstudio.gui.seiten import SEITEN
+    from stimmstudio.gui.hilfe import HILFE
     from stimmstudio.gui.leiste import NAMEN
     from stimmstudio.gui.seiten.texte import KEINE
 
     gefunden = [*texte.THEMEN.values(), *(name for name, *_ in texte.LAENGEN.values()), KEINE, *NAMEN,
                 *markierung.HINWEISE.values()]
     gefunden += [m.beschreibung for m in [*grundmodelle.katalog(), *erkennung.katalog()]]
+    gefunden += [x for zeilen in HILFE.values() for zeile in zeilen for x in zeile]
     for seite in SEITEN:
         gefunden += [seite.titel, seite.kurz, seite.hinweis, getattr(seite, "anleitung", "")]
     for datei in sorted(PAKET.rglob("*.py")):

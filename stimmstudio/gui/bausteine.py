@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, QProcess, QThread, Signal
+from PySide6.QtCore import QObject, QProcess, Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
 )
@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 from .. import pfade
 from .. import sprache
 from ..core.projekt import Clip, Person, Stil
+from ..sprache import t
 
 
 class Zustand(QObject):
@@ -41,6 +42,7 @@ class Seite(QWidget):
     stand_geaendert = Signal()
     gehe_weiter = Signal()
     gehe_zu = Signal(str)  # Kurzname der Seite
+    hilfe = Signal()
 
     def __init__(self, zustand: Zustand) -> None:
         super().__init__()
@@ -48,7 +50,12 @@ class Seite(QWidget):
         self.layout_ = QVBoxLayout(self)
         self.layout_.setContentsMargins(40, 32, 40, 16)
         self.layout_.setSpacing(16)
-        self.layout_.addWidget(text(sprache.t(self.titel), "titel"))
+        hilfe = knopf(t("Hilfe"), self.hilfe.emit)
+        hilfe.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # Die Leertaste gehört der Aufnahme.
+        hilfe.setToolTip("F1")
+        kopf = reihe(text(sprache.t(self.titel), "titel"), hilfe)
+        kopf.setStretch(0, 1)
+        self.layout_.addLayout(kopf)
         if self.hinweis:
             self.layout_.addWidget(text(sprache.t(self.hinweis), "hinweis"))
         self.baue()

@@ -159,6 +159,7 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 
 ## Gut zu wissen
 
+- **Hilfe:** Der Knopf oben rechts (oder F1) erklärt auf jeder Seite alle Einstellungen, zum Beispiel Epochen und Batch.
 - **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
   Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB.
 - **Meine Umgebung:** Ort oder Postleitzahl reicht. Suche und Kartenbild kommen von OpenStreetMap,

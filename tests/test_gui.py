@@ -716,3 +716,19 @@ def test_leiste_zeigt_geprueft_und_uebersprungen(app, fenster, stil, sprache, mo
         erkennung.merke(clip, clip.stand, clip.text, "test")
     p._abgehoert(True)
     warte_auf(app, lambda: p.leiste.stand == [NEU, AUFFAELLIG, NEU] and p.neu.isEnabled())
+
+
+def test_hilfe_erklaert_jede_seite(app, fenster, stil):
+    from stimmstudio.core import projekt
+    from stimmstudio.gui.hilfe import HILFE
+    assert set(HILFE) == {s.kurz for s in fenster.seiten}
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    fenster.show()
+    fenster.oeffne(fenster.seiten.index(seite(fenster, "Training")))
+    seite(fenster, "Training").hilfe.emit()
+    assert fenster.hilfe.isVisible() and not fenster.hilfe.isModal()
+    assert "alle deine Aufnahmen einmal" in fenster.hilfe.inhalt.toPlainText().replace("\n", " ")
+    fenster.oeffne(fenster.seiten.index(seite(fenster, "Texte")))  # wechselt mit
+    assert "Laute prüfen" in fenster.hilfe.inhalt.toPlainText()
+    fenster.close()
+    assert not fenster.hilfe.isVisible()

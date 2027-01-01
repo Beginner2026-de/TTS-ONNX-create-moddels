@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QLibraryInfo, QLocale, Qt, QTranslator
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtGui import QColor, QPalette, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QHBoxLayout, QListWidget, QMainWindow, QMessageBox, QStackedWidget,
     QVBoxLayout, QWidget,
@@ -14,6 +14,7 @@ from .. import sprache
 from ..core import einstellungen
 from ..sprache import t
 from .bausteine import Seite, Zustand, knopf, reihe, text
+from .hilfe import Hilfefenster
 from .seiten import SEITEN
 
 
@@ -34,6 +35,9 @@ class Fenster(QMainWindow):
             seite.stand_geaendert.connect(self._aktualisiere)
             seite.gehe_weiter.connect(lambda: self.oeffne(self.stapel.currentIndex() + 1))
             seite.gehe_zu.connect(self._gehe_zu)
+            seite.hilfe.connect(self._hilfe)
+        self.hilfe = Hilfefenster(self)
+        QShortcut("F1", self, self._hilfe)
         self.sprachwahl = QComboBox(objectName="sprachwahl")
         for kuerzel, name in sprache.OBERFLAECHEN.items():
             self.sprachwahl.addItem(name, kuerzel)
@@ -87,8 +91,14 @@ class Fenster(QMainWindow):
         self.leiste.blockSignals(True)
         self.leiste.setCurrentRow(nummer)
         self.leiste.blockSignals(False)
+        self.hilfe.zeige(self.seiten[nummer].kurz)
         self.seiten[nummer].zeige()
         self._aktualisiere()
+
+    def _hilfe(self) -> None:
+        self.hilfe.show()
+        self.hilfe.raise_()
+        self.hilfe.activateWindow()
 
     def _gehe_zu(self, kurz: str) -> None:
         self.oeffne(next(i for i, s in enumerate(self.seiten) if s.kurz == kurz))
@@ -128,6 +138,9 @@ class Fenster(QMainWindow):
         neu.zustand.waehle(self.zustand.person, self.zustand.stil)
         neu.oeffne(nummer)
         neu.show()
+        if self.hilfe.isVisible():
+            neu._hilfe()
+        self.hilfe.close()
         Fenster.offen = neu  # Python räumt das Fenster sonst sofort weg
         self.hide()
         self.deleteLater()
@@ -144,6 +157,7 @@ class Fenster(QMainWindow):
                     return
                 seite.brich_ab()
         self.seiten[self.stapel.currentIndex()].verlasse()
+        self.hilfe.close()  # Sonst läuft das Programm unsichtbar weiter.
         ereignis.accept()
 
 
