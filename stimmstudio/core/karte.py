@@ -3,6 +3,7 @@
 Die Adresse geht nur zur Suche an OpenStreetMap und wird nicht gespeichert.
 """
 
+import functools
 import json
 import math
 import re
@@ -17,17 +18,47 @@ from .projekt import lies_json, schreibe_json
 SUCHE = "https://nominatim.openstreetmap.org/search"
 KARTEN = ("https://overpass-api.de/api/interpreter",
           "https://overpass.private.coffee/api/interpreter")
+KACHEL = "https://tile.openstreetmap.org/{}/{}/{}.png"
 KOPF = {"User-Agent": "tts-recording-app/1.0"}
 RANG = {"primary": 1, "trunk": 1, "secondary": 1.5, "tertiary": 3}
 HOECHSTENS = {"strassen": 150, "orte": 60, "autobahnen": 15, "bundesstrassen": 15,
               "ausfahrten": 50, "kreuze": 15}
 
 
-def _lade(url: str, daten: dict | None = None, frist: int = 30) -> object:
+def _hole(url: str, daten: dict | None, frist: int) -> bytes:
     koerper = urllib.parse.urlencode(daten).encode() if daten else None
     anfrage = urllib.request.Request(url, koerper, KOPF)
     with urllib.request.urlopen(anfrage, timeout=frist) as antwort:
-        return json.load(antwort)
+        return antwort.read()
+
+
+def _lade(url: str, daten: dict | None = None, frist: int = 30) -> object:
+    return json.loads(_hole(url, daten, frist))
+
+
+@functools.lru_cache(300)
+def kachel(zoom: int, x: int, y: int) -> bytes:
+    """Ein Kartenbild, je Programmlauf nur einmal geladen."""
+    return _hole(KACHEL.format(zoom, x, y), None, 8)
+
+
+def punkte_je_km(lat: float, zoom: int) -> float:
+    return 256 * 2 ** zoom / (40075 * math.cos(math.radians(lat)))
+
+
+def zoomstufe(lat: float, km: float, hoehe: int) -> int:
+    """Größte Stufe, bei der der ganze Umkreis ins Bild passt."""
+    return max(1, math.floor(math.log2(hoehe / (2 * km) / punkte_je_km(lat, 0))))
+
+
+def kacheln(lat: float, lon: float, zoom: int, breite: int, hoehe: int) -> list[tuple]:
+    """((zoom, x, y), links, oben) für jedes Kartenbild rund um den Ort in der Mitte."""
+    n = 2 ** zoom
+    links = (lon + 180) / 360 * n * 256 - breite / 2
+    oben = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n * 256 - hoehe / 2
+    return [((zoom, x % n, y), x * 256 - links, y * 256 - oben)
+            for y in range(max(0, int(oben // 256)), min(n - 1, int((oben + hoehe) // 256)) + 1)
+            for x in range(int(links // 256), int((links + breite) // 256) + 1)]
 
 
 def _abfrage(lat: float, lon: float, km: int) -> str:
@@ -81,16 +112,35 @@ def werte_aus(elemente: list[dict], mitte: tuple[float, float]) -> dict[str, lis
     return {art: sorted(namen, key=namen.get)[:HOECHSTENS[art]] for art, namen in funde.items()}
 
 
-def suche(adresse: str, umkreis: int = 25) -> dict:
-    """Holt die Umgebung und merkt sie sich nur auf diesem PC."""
+def _keine_antwort() -> RuntimeError:
+    return RuntimeError(t("OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen."))
+
+
+def finde(adresse: str) -> list[dict]:
+    """Passende Stellen, die beste zuerst. Nichts davon wird gespeichert."""
     if not adresse.strip():
         raise ValueError(t("Gib eine Adresse oder einen Ort ein."))
     try:
         treffer = _lade(SUCHE + "?" + urllib.parse.urlencode(
-            {"q": adresse.strip(), "format": "jsonv2", "limit": 1, "addressdetails": 1}))
-        if not treffer:
-            raise ValueError(t("Diese Adresse wurde nicht gefunden."))
-        mitte = float(treffer[0]["lat"]), float(treffer[0]["lon"])
+            {"q": adresse.strip(), "format": "jsonv2", "limit": 5, "addressdetails": 1}))
+    except OSError as fehler:
+        raise _keine_antwort() from fehler
+    if not treffer:
+        raise ValueError(t("Diese Adresse wurde nicht gefunden."))
+    orte = []
+    for eintrag in treffer:
+        a = eintrag.get("address", {})
+        gegend = next((a[k] for k in ("city", "town", "village", "municipality", "county") if k in a),
+                      eintrag.get("name", ""))
+        orte.append({"name": eintrag.get("display_name", gegend), "gegend": gegend,
+                     "lat": float(eintrag["lat"]), "lon": float(eintrag["lon"])})
+    return orte
+
+
+def lade(ort: dict, umkreis: int = 25) -> dict:
+    """Holt Straßen und Orte rund um eine Stelle und merkt sie sich nur auf diesem PC."""
+    mitte = ort["lat"], ort["lon"]
+    try:
         for nummer, server in enumerate(KARTEN, 1):
             try:
                 antwort = _lade(server, {"data": _abfrage(*mitte, umkreis)}, 90)
@@ -101,16 +151,17 @@ def suche(adresse: str, umkreis: int = 25) -> dict:
                 if nummer == len(KARTEN):
                     raise
     except OSError as fehler:
-        raise RuntimeError(t("OpenStreetMap antwortet gerade nicht. Bitte später noch einmal "
-                             "versuchen.")) from fehler
-    a = treffer[0].get("address", {})
-    gegend = next((a[k] for k in ("city", "town", "village", "municipality", "county") if k in a),
-                  treffer[0].get("name", ""))
-    daten = {"ziele": ziele(), "gegend": gegend, "umkreis": umkreis} | werte_aus(antwort["elements"], mitte)
+        raise _keine_antwort() from fehler
+    daten = {"ziele": ziele(), "gegend": ort["gegend"], "umkreis": umkreis}
+    daten |= werte_aus(antwort["elements"], mitte)
     if not daten["strassen"] and not daten["orte"]:
         raise ValueError(t("In diesem Umkreis wurde nichts gefunden. Wähle einen größeren."))
     schreibe_json(pfade.KARTE, daten)
     return daten
+
+
+def suche(adresse: str, umkreis: int = 25) -> dict:
+    return lade(finde(adresse)[0], umkreis)
 
 
 def _gemerkt() -> dict:

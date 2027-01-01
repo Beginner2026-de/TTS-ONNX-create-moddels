@@ -22,4 +22,6 @@ description: Die Oberfläche Stimmstudio ändern oder erweitern (PySide6): neue 
 - Farben stehen doppelt: in `stil.qss` und für Qts eigene Fenster (Ordnerdialog) in `fenster.farben()`. Beides zusammen ändern.
 - Mikrofon und Lautsprecher wählt `ton.GeraeteWahl`, gespeichert in `einstellungen.json`.
 - Die Taste für Start und Stopp wählt `taste.Aufnahmetaste`. Sie gilt für beide Seiten mit Aufnahme.
+- `leiste.Pruefleiste` zeigt je Aufnahme ein farbiges Feld. Farben immer zusammen mit der Legende ändern.
+- `kartenbild.Kartenbild` zeigt OpenStreetMap-Kacheln. Quellenangabe, eigener User-Agent und Zwischenspeicher sind Pflicht, keine Kacheln auf Vorrat laden. In Tests `karte.kachel` ersetzen.
 - Tests: `.venv/bin/python -m pytest`. Sie laufen ohne Bildschirm und nie im echten Ordner `stimmen/`.

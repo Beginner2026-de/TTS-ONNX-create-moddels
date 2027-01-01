@@ -8,7 +8,11 @@ import pytest
 
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
-from stimmstudio.core import erkennung, projekt
+from stimmstudio.core import erkennung, karte, projekt
+
+
+def kein_netz(*_):
+    raise OSError("Tests gehen nie ins Internet.")
 
 
 @pytest.fixture(autouse=True)
@@ -18,6 +22,7 @@ def daten(tmp_path, monkeypatch):
     monkeypatch.setattr(pfade, "EINSTELLUNGEN", tmp_path / "einstellungen.json")
     monkeypatch.setattr(pfade, "KARTE", tmp_path / "meine_orte.json")
     monkeypatch.setattr(erkennung, "aktiv", lambda: None)
+    monkeypatch.setattr(karte, "_hole", kein_netz)
     oberflaeche.setze("de")
     return tmp_path / "stimmen"
 

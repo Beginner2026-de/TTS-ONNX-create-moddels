@@ -397,6 +397,15 @@ def test_adresse_wird_nicht_gespeichert(monkeypatch):
     assert karte.umgebung() == {}
 
 
+def test_kartenausschnitt_passt_zum_umkreis():
+    zoom = karte.zoomstufe(48.137, 25, 216)
+    assert 25 * 2 * karte.punkte_je_km(48.137, zoom) <= 216 < 25 * 4 * karte.punkte_je_km(48.137, zoom)
+    teile = karte.kacheln(48.137, 11.575, 9, 600, 240)
+    assert (9, 272, 177) in [k for k, *_ in teile]
+    assert min(x for _, x, _ in teile) <= 0 and max(x for _, x, _ in teile) + 256 >= 600
+    assert min(y for *_, y in teile) <= 0 and max(y for *_, y in teile) + 256 >= 240
+
+
 def test_karte_meldet_fehler_verstaendlich(monkeypatch):
     monkeypatch.setattr(karte, "_lade", lambda *_: [])
     with pytest.raises(ValueError, match="nicht gefunden"):

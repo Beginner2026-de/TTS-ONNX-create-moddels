@@ -62,3 +62,4 @@ QToolButton { background: #8d96a5; border: 1px solid #434a57; border-radius: 6px
 QToolButton:hover { background: #aeb4be; }
 QToolButton:disabled { background: #4a515e; }
 QComboBoxPrivateContainer { background: #14161b; border: 1px solid #3a404b; }
+QPushButton[art="karte"] { padding: 0; font-size: 18px; font-weight: bold; }

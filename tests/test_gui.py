@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 import shiboken6
-from PySide6.QtCore import QByteArray, QEvent
+from PySide6.QtCore import QByteArray, QEvent, Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from stimmstudio.core import audio, training
@@ -472,9 +472,16 @@ def test_umgebung_laden_und_einfuegen(app, fenster, stil, monkeypatch):
     daten = {art: [] for art in karte.HOECHSTENS} | {
         "gegend": "Musterstadt", "umkreis": 20, "strassen": ["Hoher Weg"], "orte": ["Kleindorf"]}
 
-    def suche(adresse, umkreis):
+    orte = [{"name": n, "gegend": n, "lat": 50.0, "lon": 8.0 + i} for i, n in enumerate(("Musterstadt", "Musterdorf"))]
+    geladen = []
+
+    def finde(adresse):
         if adresse != "Musterstadt":
             raise ValueError("unbekannt")
+        return orte
+
+    def lade(ort, umkreis):
+        geladen.append(ort["name"])
         projekt.schreibe_json(pfade.KARTE, daten | {"umkreis": umkreis})
 
     def bediene(dialog):
@@ -484,11 +491,22 @@ def test_umgebung_laden_und_einfuegen(app, fenster, stil, monkeypatch):
         assert dialog.meldung.text() == "unbekannt" and dialog.suchen.isEnabled()
         dialog.adresse.setText("Musterstadt")
         dialog.umkreis.setValue(20)
+        dialog.zeigen.click()
+        warte_auf(app, lambda: dialog.arbeit is None)
+        assert "Mehrere Stellen" in dialog.meldung.text() and dialog.karte.ort == orte[0] and not geladen
+        dialog.hilfe.linkActivated.emit("osm")
+        assert seiten == ["https://www.openstreetmap.org/search?query=Musterstadt"]
+        dialog.treffer.setCurrentIndex(1)
+        assert dialog.karte.ort == orte[1] and dialog.karte.umkreis == 20
         dialog.suchen.click()
         warte_auf(app, lambda: dialog.arbeit is None)
-        assert "Musterstadt, 20 km. Straßen: 1" in dialog.meldung.text()
+        assert geladen == ["Musterdorf"] and "Musterstadt, 20 km. Straßen: 1" in dialog.meldung.text()
+        dialog.accept()
 
-    monkeypatch.setattr(karte, "suche", suche)
+    monkeypatch.setattr(karte, "finde", finde)
+    seiten = []
+    monkeypatch.setattr("stimmstudio.gui.umgebung.QDesktopServices.openUrl", lambda u: seiten.append(u.toString()))
+    monkeypatch.setattr(karte, "lade", lade)
     monkeypatch.setattr(UmgebungDialog, "exec", bediene)
     fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
     s = seite(fenster, "Texte")
@@ -496,6 +514,54 @@ def test_umgebung_laden_und_einfuegen(app, fenster, stil, monkeypatch):
     s.thema.setCurrentIndex(s.thema.findData("umgebung"))
     s._vorschlagen()  # ohne Daten öffnet sich zuerst das Fenster
     assert "Hohen Weg" in s.feld.toPlainText() and "Kleindorf" in s.feld.toPlainText()
+
+
+@pytest.mark.parametrize("kuerzel", ["de", "fr", "es"])
+def test_karte_verdeckt_keinen_text(app, kuerzel):
+    from PySide6.QtWidgets import QLabel
+    from stimmstudio import sprache as oberflaeche
+    from stimmstudio.gui.umgebung import UmgebungDialog
+    oberflaeche.setze(kuerzel)
+    d = UmgebungDialog(None)
+    d.show()
+    d._gefunden([{"name": str(i), "gegend": "", "lat": 50.0, "lon": 8.0} for i in range(2)])
+    app.processEvents()
+    for label in d.findChildren(QLabel, options=Qt.FindChildOption.FindDirectChildrenOnly):
+        assert not label.geometry().intersects(d.karte.geometry()), label.text()
+        assert label.height() >= label.heightForWidth(label.width()), label.text()
+    d.close()
+
+
+def test_kartenbild_laedt_jede_kachel_nur_einmal(app, monkeypatch):
+    from PySide6.QtCore import QBuffer
+    from PySide6.QtGui import QColor, QPixmap
+    from stimmstudio.core import karte
+    from stimmstudio.gui.kartenbild import Kartenbild
+    bild, puffer, geholt = QPixmap(256, 256), QBuffer(), []
+    bild.fill(QColor("#00ff00"))
+    bild.save(puffer, "PNG")
+    monkeypatch.setattr(karte, "kachel", lambda *k: geholt.append(k) or bytes(puffer.data().data()))
+    k = Kartenbild()
+    k._warte.setInterval(0)
+    k.resize(600, 240)
+    k.zeige({"lat": 48.137, "lon": 11.575}, 25)
+    warte_auf(app, lambda: geholt and k.arbeit is None)
+    farbe = k.grab().toImage().pixelColor(580, 20)
+    assert farbe.green() > 200 and farbe.red() < 60  # Karte bis in die Ecke
+    weit = k.zoom
+    k.plus.click()
+    warte_auf(app, lambda: k.zoom == weit + 1 and any(z == weit + 1 for z, *_ in geholt) and k.arbeit is None)
+    k.minus.click()
+    app.processEvents()
+    assert len(geholt) == len(set(geholt)) <= 24 and not k.minus.isEnabled()
+
+    def kaputt(*_):
+        raise OSError
+    monkeypatch.setattr(karte, "kachel", kaputt)
+    k.zeige({"lat": -33.9, "lon": 18.4}, 25)
+    warte_auf(app, lambda: k._fehler and k.arbeit is None)
+    k.grab()
+    k._beende()
 
 
 def test_auch_qt_fenster_sind_dunkel_und_uebersetzt(app):
