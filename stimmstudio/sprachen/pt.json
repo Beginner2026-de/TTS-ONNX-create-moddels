@@ -185,7 +185,6 @@
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, gravações: {clips})",
  "Anlegen": "Criar",
  "Eigene Sätze hier eingeben …": "Digite aqui suas próprias frases …",
- "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "Todas as sugestões deste tema já foram inseridas.",
  "Sätze": "frases",
  "Vorschläge einfügen": "Inserir sugestões",
  "Vorlesefehler suchen": "Procurar erros de leitura",
@@ -273,6 +272,10 @@
  "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Cada categoria tem sua própria lista, uma frase por linha. O ideal é misturar várias. Na gravação elas se alternam. Meta: cerca de 60 minutos.",
  "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Aqui {hier} frases, {fertig} já gravadas. Todas as categorias: {alle} frases, cerca de {minuten:.0f} minutos.",
  "Alle, bunt gemischt": "Todas, misturadas",
- "Es sind schon alle Vorschläge eingefügt.": "Todas as sugestões já foram inseridas.",
- "Fragen und Ausrufe": "Perguntas e exclamações"
+ "Fragen und Ausrufe": "Perguntas e exclamações",
+ "Jede Länge": "Qualquer tamanho",
+ "Kurz": "Curtas",
+ "Mittel": "Médias",
+ "Lang": "Longas",
+ "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "Não há mais sugestões aqui. Escolha outra categoria ou tamanho."
 }

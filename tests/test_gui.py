@@ -554,3 +554,17 @@ def test_bunt_gemischt_verteilt_auf_die_kategorien(fenster, stil):
     assert sum(bool(zeilen) for zeilen in s.teile.values()) >= 4
     s.thema.setCurrentIndex(s.thema.findData("dialog"))
     assert not s.feld.isReadOnly() and 0 < len(s._zeilen()) < 30
+
+
+def test_satzlaenge_waehlen(fenster, stil):
+    from stimmstudio.core import projekt
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    s.thema.setCurrentIndex(s.thema.findData("allgemein"))
+    s.laenge.setCurrentIndex(s.laenge.findData("lang"))
+    s.anzahl.setValue(500)
+    s.einfuegen.click()
+    assert s._zeilen() and all(len(z.split()) >= 12 for z in s._zeilen())
+    s.einfuegen.click()
+    assert "keine weiteren Vorschläge" in s.meldung.text()

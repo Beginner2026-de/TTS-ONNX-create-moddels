@@ -185,7 +185,6 @@
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, registrazioni: {clips})",
  "Anlegen": "Crea",
  "Eigene Sätze hier eingeben …": "Scrivi qui le tue frasi …",
- "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "Tutti i suggerimenti su questo argomento sono già inseriti.",
  "Sätze": "frasi",
  "Vorschläge einfügen": "Inserisci suggerimenti",
  "Vorlesefehler suchen": "Cerca errori di lettura",
@@ -273,6 +272,10 @@
  "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Ogni categoria ha la sua lista, una frase per riga. L'ideale è mescolarne diverse. Durante la registrazione si alternano. Obiettivo: circa 60 minuti.",
  "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Qui {hier} frasi, {fertig} già registrate. Tutte le categorie: {alle} frasi, circa {minuten:.0f} minuti.",
  "Alle, bunt gemischt": "Tutte, mescolate",
- "Es sind schon alle Vorschläge eingefügt.": "Tutti i suggerimenti sono già inseriti.",
- "Fragen und Ausrufe": "Domande ed esclamazioni"
+ "Fragen und Ausrufe": "Domande ed esclamazioni",
+ "Jede Länge": "Ogni lunghezza",
+ "Kurz": "Brevi",
+ "Mittel": "Medie",
+ "Lang": "Lunghe",
+ "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "Qui non ci sono altri suggerimenti. Scegli un'altra categoria o lunghezza."
 }

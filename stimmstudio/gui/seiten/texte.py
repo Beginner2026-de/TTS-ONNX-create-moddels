@@ -10,6 +10,7 @@ from ..umgebung import UmgebungDialog
 
 
 ALLE = "alle"
+KEINE = "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge."
 
 
 class TexteSeite(Seite):
@@ -32,8 +33,11 @@ class TexteSeite(Seite):
         self.thema.currentIndexChanged.connect(lambda _: self._wechsle())
         self.anzahl = QSpinBox(minimum=5, maximum=500, value=50, singleStep=10, suffix=" " + t("Sätze"))
         self.anzahl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.laenge = QComboBox()
+        for schluessel, (name, *_) in texte.LAENGEN.items():
+            self.laenge.addItem(t(name), schluessel)
         self.einfuegen = knopf(t("Vorschläge einfügen"), self._vorschlagen)
-        self.layout_.addLayout(reihe(self.thema, self.anzahl, self.einfuegen, None))
+        self.layout_.addLayout(reihe(self.thema, self.laenge, self.anzahl, self.einfuegen, None))
         self.layout_.addLayout(reihe(knopf(t("Meine Umgebung …"), self._umgebung), None))
         self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
@@ -79,18 +83,20 @@ class TexteSeite(Seite):
                 return
         vorhanden = set(self._alle()) | self._aufgenommen
         if self._offen == ALLE:
-            gemischt = texte.mische(self.zustand.stil.sprache, self.anzahl.value(), vorhanden)
+            gemischt = texte.mische(self.zustand.stil.sprache, self.anzahl.value(), vorhanden,
+                                    self.laenge.currentData())
             for thema, zeilen in gemischt.items():
                 self.teile[thema] = self.teile[thema] + zeilen
             self._oeffne()
             if not any(gemischt.values()):
-                melde(self.meldung, t("Es sind schon alle Vorschläge eingefügt."), False)
+                melde(self.meldung, t(KEINE), False)
             return
         alle = texte.vorschlaege(self._offen, self.zustand.stil.sprache)
-        neu = [satz for satz in alle if satz not in vorhanden]
+        neu = [satz for satz in alle
+               if satz not in vorhanden and texte.passt(satz, self.laenge.currentData())]
         self.feld.setPlainText("\n".join(self._zeilen() + neu[: self.anzahl.value()]))
         if not neu:
-            melde(self.meldung, t("Zu diesem Thema sind schon alle Vorschläge eingefügt."), False)
+            melde(self.meldung, t(KEINE), False)
 
     def _zaehle(self) -> None:
         if not self._offen:

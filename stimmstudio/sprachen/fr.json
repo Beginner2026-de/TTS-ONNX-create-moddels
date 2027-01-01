@@ -185,7 +185,6 @@
  "{name}   ({sprache}, Aufnahmen: {clips})": "{name}   ({sprache}, enregistrements : {clips})",
  "Anlegen": "Créer",
  "Eigene Sätze hier eingeben …": "Saisis ici tes propres phrases …",
- "Zu diesem Thema sind schon alle Vorschläge eingefügt.": "Toutes les suggestions de ce thème sont déjà insérées.",
  "Sätze": "phrases",
  "Vorschläge einfügen": "Insérer des suggestions",
  "Vorlesefehler suchen": "Chercher les erreurs de lecture",
@@ -273,6 +272,10 @@
  "Jede Kategorie hat ihre eigene Liste, ein Satz pro Zeile. Gut ist eine Mischung aus mehreren. Beim Aufnehmen wechseln sie sich ab. Ziel: etwa 60 Minuten.": "Chaque catégorie a sa propre liste, une phrase par ligne. L'idéal est d'en mélanger plusieurs. Elles alternent à l'enregistrement. Objectif : environ 60 minutes.",
  "Hier {hier} Sätze, davon {fertig} aufgenommen. Alle Kategorien: {alle} Sätze, ungefähr {minuten:.0f} Minuten.": "Ici {hier} phrases, dont {fertig} enregistrées. Toutes les catégories : {alle} phrases, environ {minuten:.0f} minutes.",
  "Alle, bunt gemischt": "Toutes, mélangées",
- "Es sind schon alle Vorschläge eingefügt.": "Toutes les suggestions sont déjà insérées.",
- "Fragen und Ausrufe": "Questions et exclamations"
+ "Fragen und Ausrufe": "Questions et exclamations",
+ "Jede Länge": "Toute longueur",
+ "Kurz": "Courtes",
+ "Mittel": "Moyennes",
+ "Lang": "Longues",
+ "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "Plus aucune suggestion ici. Choisis une autre catégorie ou longueur."
 }

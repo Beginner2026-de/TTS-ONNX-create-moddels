@@ -131,18 +131,33 @@ def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
         raise ValueError(t("Unbekanntes Thema: {thema}", thema=thema))
     zeilen = (pfade.TEXTE / sprache / f"{thema}.txt").read_text(encoding="utf-8").splitlines()
     # Ziffern werden je nach Sprecher verschieden gelesen, deshalb weglassen.
-    return [z for z in zeilen if z and not any(c.isdigit() or c == "|" for c in z)]
+    sauber = dict.fromkeys(" ".join(z.split()) for z in zeilen)
+    return [z for z in sauber if z and not any(c.isdigit() or c == "|" for c in z)]
+
+
+LAENGEN = {  # Anzahl Wörter
+    "": ("Jede Länge", 1, 999),
+    "kurz": ("Kurz", 1, 6),
+    "mittel": ("Mittel", 7, 11),
+    "lang": ("Lang", 12, 999),
+}
+
+
+def passt(satz: str, laenge: str) -> bool:
+    _, von, bis = LAENGEN[laenge]
+    return von <= len(satz.split()) <= bis
 
 
 ANTEILE = {"navigation": 4, "umgebung": 6, "allgemein": 6, "dialog": 3, "service": 2,
            "ausdruck": 3}
 
 
-def mische(sprache: str, anzahl: int, vorhanden: set[str]) -> dict[str, list[str]]:
+def mische(sprache: str, anzahl: int, vorhanden: set[str], laenge: str = "") -> dict[str, list[str]]:
     """Neue Sätze aus allen Themen. Ist ein Thema leer, füllen die anderen auf."""
     vorrat, vergeben = {}, set(vorhanden)
     for thema in reversed(ANTEILE):  # Fragen zuerst, sie stehen auch in anderen Themen
-        vorrat[thema] = [s for s in vorschlaege(thema, sprache) if s not in vergeben]
+        vorrat[thema] = [s for s in vorschlaege(thema, sprache)
+                         if s not in vergeben and passt(s, laenge)]
         if thema == "ausdruck":
             vorrat[thema] = vorrat[thema][:max(anzahl, 1)]
         vergeben.update(vorrat[thema])

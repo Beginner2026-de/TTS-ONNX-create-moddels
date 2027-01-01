@@ -444,3 +444,9 @@ def test_fragen_und_ausrufe(sprache):
     neu = texte.mische(sprache, 100, set())
     alle = [s for zeilen in neu.values() for s in zeilen]
     assert len(alle) == len(set(alle)) == 100 and neu["ausdruck"]
+
+
+def test_satzlaenge():
+    for laenge, von, bis in (("kurz", 1, 6), ("mittel", 7, 11), ("lang", 12, 999)):
+        neu = [s for z in texte.mische("de_DE", 80, set(), laenge).values() for s in z]
+        assert len(neu) == 80 and all(von <= len(s.split()) <= bis for s in neu)
