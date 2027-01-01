@@ -1,4 +1,5 @@
 import os
+import sys
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -18,6 +19,15 @@ def daten(tmp_path, monkeypatch):
     monkeypatch.setattr(erkennung, "aktiv", lambda: None)
     oberflaeche.setze("de")
     return tmp_path / "stimmen"
+
+
+@pytest.fixture(autouse=True)
+def keine_stillen_fehler(monkeypatch):
+    """Qt verschluckt Fehler in Knopfdrücken und Signalen. Im Test sollen sie auffallen."""
+    fehler = []
+    monkeypatch.setattr(sys, "excepthook", lambda art, wert, spur: fehler.append(repr(wert)))
+    yield
+    assert fehler == []
 
 
 @pytest.fixture

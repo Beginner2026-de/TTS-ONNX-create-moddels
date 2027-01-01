@@ -78,6 +78,8 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 ### 8. Aufnahme
 
 - [ ] Ein Satz pro Aufnahme, gleichmäßig gesprochen
+- [ ] „Nach einer guten Aufnahme gleich zum nächsten Satz“ eingeschaltet: Mit geladener
+  Spracherkennung geht es erst weiter, wenn auch der Text stimmt
 - [ ] Mehrere kurze Sitzungen statt einer langen
 
 ### 9. Prüfen

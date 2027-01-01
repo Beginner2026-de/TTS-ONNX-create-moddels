@@ -125,6 +125,7 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
                 print(f"FERTIG {clip.ordner}", flush=True)
             except (OSError, RuntimeError) as fehler:  # inzwischen gelöscht
                 print(f"Übersprungen: {fehler}", file=sys.stderr, flush=True)
+                print(f"FEHLER {clip.ordner}", flush=True)
         return 0
     if a.befehl == "sichere":
         print(sicherung.sichere(a.ordner))

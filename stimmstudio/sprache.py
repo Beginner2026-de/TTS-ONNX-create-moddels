@@ -40,7 +40,7 @@ def aktuell() -> str:
     return _aktuell
 
 
-def t(text: str, **werte) -> str:
+def t(text: str, /, **werte) -> str:  # „/“: Platzhalter dürfen auch {text} heißen
     aktuell()
     vorlage = _texte.get(text, text)
     return vorlage.format(**werte) if werte else vorlage

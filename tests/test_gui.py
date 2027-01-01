@@ -2,7 +2,8 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import QByteArray
+import shiboken6
+from PySide6.QtCore import QByteArray, QEvent
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from stimmstudio.core import audio, training
@@ -15,11 +16,20 @@ def app():
     return QApplication.instance() or QApplication([])
 
 
+def raeume_weg(app, f):
+    """Liegen gebliebene Fenster nehmen dem nächsten Test sonst den Fokus."""
+    if shiboken6.isValid(f):
+        f.close()
+        f.deleteLater()
+    app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    app.processEvents()
+
+
 @pytest.fixture
 def fenster(app):
     f = Fenster()
     yield f
-    f.close()
+    raeume_weg(app, f)
 
 
 def seite(fenster, name):
@@ -252,8 +262,8 @@ def test_sprachwechsel_behaelt_stil_und_schritt(app, fenster, stil, kuerzel):
             neu.oeffne(i)
             assert neu.stapel.currentIndex() == i
     finally:
-        neu.close()
         Fenster.offen = None
+        raeume_weg(app, neu)
 
 
 def test_grundmodelle_passen_zum_sprechstil(fenster):
@@ -279,10 +289,10 @@ def test_eigene_aufnahmetaste(app, fenster, stil, name):
     s.taste._kuerzel.activated.disconnect()
     s.taste._kuerzel.activated.connect(lambda: s._umschalten())
     fenster.show()
+    fenster.oeffne(fenster.seiten.index(s))
+    QTest.qWait(50)  # Das Schließen des vorigen Testfensters wird verspätet gemeldet.
     fenster.activateWindow()
     assert QTest.qWaitForWindowActive(fenster)
-    fenster.oeffne(fenster.seiten.index(s))
-    app.processEvents()
 
     fenster.leiste.setFocus()  # wirkt auch, wenn gerade etwas anderes angeklickt war
     QTest.keyClick(fenster.leiste, Qt.Key.Key_Space)
@@ -311,3 +321,72 @@ def test_eigene_aufnahmetaste(app, fenster, stil, name):
     andere = seite(fenster, "Aufnahme" if name == "Mikrofon" else "Mikrofon")
     fenster.oeffne(fenster.seiten.index(andere))
     assert andere.taste.name == "Ctrl+R"
+
+
+def test_weiter_erst_wenn_der_text_bestaetigt_ist(app, fenster, stil, sprache, monkeypatch):
+    from stimmstudio.core import erkennung, projekt
+    from stimmstudio.gui.seiten.aufnahme import Zuhoerer
+    aktiv, gefragt = [], []
+    monkeypatch.setattr(ton.Rekorder, "laeuft", property(lambda self: bool(aktiv)))
+    monkeypatch.setattr(ton.Rekorder, "starte", lambda self: aktiv.append(1) or True)
+    monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or sprache[0])
+    monkeypatch.setattr(erkennung, "aktiv", lambda: SimpleNamespace(id="test"))
+    monkeypatch.setattr(Zuhoerer, "starte", lambda self, sprache: None)
+    monkeypatch.setattr(Zuhoerer, "frage", lambda self, clip: gefragt.append(clip))
+
+    def antworte(clip, gehoert):
+        datei = stil.training / "erkennung.json"
+        stand = erkennung._stand(clip, erkennung.aktiv())
+        projekt.schreibe_json(datei, {clip.nummer: {"stand": stand, "gehoert": gehoert}})
+        a.zuhoerer.fertig.emit(clip)
+
+    stil.setze_textplan(["Jetzt links abbiegen.", "Zwei.", "Drei."])
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    a = seite(fenster, "Aufnahme")
+    fenster.oeffne(fenster.seiten.index(a))
+    a.automatisch.setChecked(True)
+
+    def nimm_auf():
+        a._umschalten()
+        a._umschalten()
+
+    nimm_auf()
+    clip = a.clip
+    assert clip is not None and gefragt == [clip] and "geprüft" in a.meldung.text()
+    a.zuhoerer.fertig.emit(clip)  # Antwort zu einer älteren Fassung
+    assert a.clip == clip and a._wartet
+    antworte(clip, "Jetzt rechts abbiegen.")
+    assert a.clip == clip and "„links“" in a.meldung.text() and "Nächster Satz" in a.meldung.text()
+    nimm_auf()  # dieselbe Aufnahme, neu gesprochen
+    assert a.clip == clip and len(stil.clips()) == 1
+    antworte(clip, "Jetzt links abbiegen.")
+    assert a.clip is None and a.anzeige.text() == "Zwei." and "0001 ist gut" in a.meldung.text()
+
+    nimm_auf()
+    a.zuhoerer.gescheitert.emit()
+    assert a.clip is not None and "selbst anhören" in a.meldung.text()
+
+
+def test_pruefen_zeigt_vorlesefehler(app, fenster, stil, sprache):
+    from stimmstudio.core import erkennung, projekt
+    samples, rate = sprache
+    hart = samples.copy()
+    hart[: rate // 2] = 0
+    stand = {}
+    for satz, ton_, gehoert in (
+        ("Jetzt links abbiegen.", hart, "Jetzt rechts abbiegen."),
+        ("Rechts halten.", samples, "Rechts halten."),
+        ("Richtung Cuxhaven.", samples, "Richtung."),
+    ):
+        clip = stil.neuer_clip(satz)
+        audio.schreibe(clip.audio, ton_, rate)
+        stand[clip.nummer] = {"stand": erkennung._stand(clip, None), "gehoert": gehoert}
+    projekt.schreibe_json(stil.training / "erkennung.json", stand)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    p = seite(fenster, "Prüfen")
+    fenster.oeffne(fenster.seiten.index(p))
+    warte_auf(app, lambda: p.meldung.text() != "Prüfe …")
+    zeilen = [p.liste.item(i).text() for i in range(p.liste.count())]
+    assert [z[:4] for z in zeilen] == ["0001", "0003"]  # je Aufnahme nur eine Zeile
+    assert "abgeschnitten" in zeilen[0] and "Jetzt rechts abbiegen." in zeilen[0]
+    assert p.meldung.text().startswith("1 von 3 Aufnahmen sind ohne Auffälligkeit. 2 bitte")

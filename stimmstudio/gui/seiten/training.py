@@ -26,6 +26,7 @@ class PruefSeite(Seite):
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
         self.liste = QListWidget(wordWrap=True)
+        self.liste.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.liste.itemClicked.connect(self._hoere)
         self.liste.itemDoubleClicked.connect(self._bearbeite)
         self.layout_.addWidget(self.liste, 1)
@@ -68,14 +69,19 @@ class PruefSeite(Seite):
             QTimer.singleShot(0, self.zeige)
             return
         self.liste.clear()
+        hinweise: dict[projekt.Clip, list[str]] = {}
         for clip, funde in p.probleme + p.warnungen:
-            self._eintrag(clip, " ".join(funde))
+            hinweise.setdefault(clip, []).extend(funde)
         for fund in verlesen:
-            self._eintrag(fund.clip, t("Vielleicht verlesen. Text: „{text}“ Verstanden: „{gehoert}“", text=fund.clip.text, gehoert=fund.gehoert))
+            hinweise.setdefault(fund.clip, []).append(
+                t("Vielleicht verlesen. Text: „{text}“ Verstanden: „{gehoert}“",
+                  text=fund.clip.text, gehoert=fund.gehoert))
+        for clip in sorted(hinweise, key=lambda c: c.nummer):
+            self._eintrag(clip, " ".join(hinweise[clip]))
         self.liste.setVisible(self.liste.count() > 0)
         gesamt = len(p.gut) + len(p.probleme)
         self.genug = gesamt >= training.MIN_CLIPS
-        auffaellig = len({clip for clip, _ in p.probleme + p.warnungen} | {f.clip for f in verlesen})
+        auffaellig = len(hinweise)
         saetze = [t("{gut} von {gesamt} Aufnahmen sind ohne Auffälligkeit.",
                     gut=gesamt - auffaellig, gesamt=gesamt)]
         if auffaellig:

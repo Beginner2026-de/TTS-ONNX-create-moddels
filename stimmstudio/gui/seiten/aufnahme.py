@@ -23,6 +23,7 @@ class Zuhoerer(QObject):
     """Hält die Spracherkennung in einem eigenen Prozess bereit, solange die Seite offen ist."""
 
     fertig = Signal(object)  # Clip
+    gescheitert = Signal()
 
     def __init__(self, eltern: QObject) -> None:
         super().__init__(eltern)
@@ -30,13 +31,19 @@ class Zuhoerer(QObject):
         self._prozess.setWorkingDirectory(str(pfade.WURZEL))
         self._prozess.setStandardErrorFile(QProcess.nullDevice())
         self._prozess.readyReadStandardOutput.connect(self._lies)
+        self._prozess.finished.connect(lambda *_: self.gescheitert.emit())
+        self._prozess.errorOccurred.connect(lambda _: self.gescheitert.emit())
+
+    def starte(self, sprache: str) -> None:
+        """Lädt das Modell schon vor der ersten Aufnahme, das dauert einige Sekunden."""
+        if erkennung.aktiv() and self._prozess.state() == QProcess.ProcessState.NotRunning:
+            self._prozess.start(str(pfade.PYTHON), [
+                "-m", "stimmstudio.core.cli", "hoere-zu", "--sprache", sprache])
 
     def frage(self, clip: Clip) -> None:
         if erkennung.aktiv() is None:
             return
-        if self._prozess.state() == QProcess.ProcessState.NotRunning:
-            self._prozess.start(str(pfade.PYTHON), [
-                "-m", "stimmstudio.core.cli", "hoere-zu", "--sprache", clip.stil.sprache])
+        self.starte(clip.stil.sprache)
         self._prozess.write(f"{clip.ordner}\n".encode())
 
     def _lies(self) -> None:
@@ -44,6 +51,8 @@ class Zuhoerer(QObject):
             zeile = bytes(self._prozess.readLine().data()).decode(errors="replace").strip()
             if zeile.startswith("FERTIG "):
                 self.fertig.emit(Clip(Path(zeile[7:])))
+            elif zeile.startswith("FEHLER "):
+                self.gescheitert.emit()
 
     def beende(self) -> None:
         if self._prozess.state() != QProcess.ProcessState.NotRunning:
@@ -60,6 +69,7 @@ class AufnahmeSeite(Seite):
         self.stellen: list[markierung.Stelle] = []
         self.clip: Clip | None = None  # None: neuer Satz ohne Aufnahme
         self.satz = ""
+        self._wartet = False  # Springt weiter, sobald die Erkennung den Satz bestätigt.
         self.auswahl = QComboBox()
         self.auswahl.activated.connect(self._gewaehlt)
         self.layout_.addWidget(self.auswahl)
@@ -69,7 +79,7 @@ class AufnahmeSeite(Seite):
         self.pegel = QProgressBar(textVisible=False)
         self.layout_.addWidget(self.pegel)
         self.aufnehmen = knopf(t("Aufnehmen"), self._umschalten, "aufnahme")
-        self.anhoeren = knopf(t("Anhören"), lambda: self.spieler.spiele(self.clip.audio))
+        self.anhoeren = knopf(t("Anhören"), self._spiele)
         self.naechster = knopf(t("Nächster Satz"), self._naechster, "haupt")
         self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None, self.naechster))
         self.automatisch = QCheckBox(t("Nach einer guten Aufnahme gleich zum nächsten Satz"))
@@ -107,17 +117,23 @@ class AufnahmeSeite(Seite):
         self.spieler.position.connect(self.welle.setze_position)
         self.zuhoerer = Zuhoerer(self)
         self.zuhoerer.fertig.connect(self._gehoert)
+        self.zuhoerer.gescheitert.connect(self._nicht_gehoert)
         for k in (self.aufnehmen, self.anhoeren, self.naechster, self.automatisch):
             k.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
     def zeige(self) -> None:
         self.taste.lade()
+        self.zuhoerer.starte(self.zustand.stil.sprache)
         clip, self.zustand.clip = self.zustand.clip, None
         if clip and clip.ordner.exists() and clip.stil == self.zustand.stil:
             self._oeffne(clip, clip.text)
         else:
             self._naechster()
         self.setFocus()
+
+    def _spiele(self) -> None:
+        self._wartet = False  # Wer selbst anhört, entscheidet auch selbst.
+        self.spieler.spiele(self.clip.audio)
 
     def _liste(self) -> None:
         stil = self.zustand.stil
@@ -140,6 +156,7 @@ class AufnahmeSeite(Seite):
             melde(self.meldung, t("Alle geplanten Sätze sind aufgenommen."), True)
 
     def _oeffne(self, clip: Clip | None, satz: str) -> None:
+        self._wartet = False
         self.spieler.stoppe()
         self.clip, self.satz = clip, satz
         self.anzeige.setText(escape(satz) or t("Kein offener Satz. Weitere Texte gibt es im Schritt davor."))
@@ -178,14 +195,34 @@ class AufnahmeSeite(Seite):
         if self.rekorder.laeuft:
             return  # Beim Sprechen nicht ablenken. Der Schritt „Prüfen“ zeigt es später auch.
         if clip == self.clip:
-            if clip.audio.exists():
-                self._zeige_fehler()
+            if not clip.audio.exists() or erkennung.gehoert(clip) is None:
+                return  # Ergebnis einer älteren Fassung, die neue wird noch geprüft
+            self._zeige_fehler()
+            if self._wartet:
+                self._wartet = False
+                if self.stellen:
+                    melde(self.meldung, self.meldung.text() + " " + t(
+                        "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter."), False)
+                else:
+                    self._springe()
         elif any(s.art == "wort" for s in markierung.finde(clip)):
             melde(self.meldung, t("Aufnahme {nummer} ist vielleicht verlesen. Oben auswählen und anhören.", nummer=clip.nummer), False)
+
+    def _nicht_gehoert(self) -> None:
+        if self._wartet:
+            self._wartet = False
+            melde(self.meldung, t("Der Text konnte nicht geprüft werden. Bitte selbst anhören."), False)
+
+    def _springe(self) -> None:
+        nummer = self.clip.nummer
+        self._naechster()
+        melde(self.meldung, t(
+            "Aufnahme {nummer} ist gut. Weiter mit: {taste}", nummer=nummer, taste=self.taste.name), True)
 
     def _umschalten(self) -> None:
         if not self.satz:
             return
+        self._wartet = False
         if not self.rekorder.laeuft:
             self.spieler.stoppe()
             if self.rekorder.starte():
@@ -215,15 +252,17 @@ class AufnahmeSeite(Seite):
         elif self.stellen:
             pass  # _zeige_fehler hat sie schon gemeldet
         elif self.automatisch.isChecked() and self.zustand.stil.offene_texte():
-            nummer = self.clip.nummer
-            self._naechster()
-            melde(self.meldung, t(
-                "Aufnahme {nummer} ist gut. Weiter mit: {taste}", nummer=nummer, taste=self.taste.name), True)
+            if erkennung.aktiv():
+                self._wartet = True
+                melde(self.meldung, t("Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …"))
+            else:
+                self._springe()
 
     def _auswahl(self) -> None:
         self.schneiden.setEnabled(self.welle.auswahl is not None)
 
     def _bearbeite(self, funktion) -> None:
+        self._wartet = False
         self.spieler.stoppe()
         samples, rate = audio.lies(self.clip.audio)
         try:
@@ -238,6 +277,7 @@ class AufnahmeSeite(Seite):
         self._bearbeite(lambda s, r: audio.schneide(s, r, von, bis))
 
     def _zuruecksetzen(self) -> None:
+        self._wartet = False
         self.spieler.stoppe()
         shutil.copyfile(self.clip.original, self.clip.audio)
         self._zeige_ton()
@@ -252,6 +292,7 @@ class AufnahmeSeite(Seite):
     def verlasse(self) -> None:
         if self.rekorder.laeuft:
             self._umschalten()
+        self._wartet = False
         self.spieler.stoppe()
         self.zuhoerer.beende()
 

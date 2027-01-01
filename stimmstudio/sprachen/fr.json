@@ -244,5 +244,8 @@
  "Anklicken und die gewünschte Taste drücken. Esc bricht ab.": "Clique, puis appuie sur la touche voulue. Échap annule.",
  "Taste: {taste}": "Touche : {taste}",
  "Taste drücken …": "Appuie sur une touche …",
- "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "L'enregistrement {nummer} est bon. Continue avec : {taste}"
+ "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "L'enregistrement {nummer} est bon. Continue avec : {taste}",
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter.": "Réenregistre la phrase. Si elle est correcte, continue avec « Phrase suivante ».",
+ "Der Text konnte nicht geprüft werden. Bitte selbst anhören.": "Le texte n'a pas pu être vérifié. Écoute toi-même.",
+ "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "Le son est bon. Vérification du texte en cours …"
 }

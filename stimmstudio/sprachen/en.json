@@ -244,5 +244,8 @@
  "Anklicken und die gewünschte Taste drücken. Esc bricht ab.": "Click, then press the key you want. Esc cancels.",
  "Taste: {taste}": "Key: {taste}",
  "Taste drücken …": "Press a key …",
- "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "Recording {nummer} is good. Continue with: {taste}"
+ "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "Recording {nummer} is good. Continue with: {taste}",
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter.": "Record the sentence again. If it sounds right, continue with “Next sentence”.",
+ "Der Text konnte nicht geprüft werden. Bitte selbst anhören.": "The text could not be checked. Please listen yourself.",
+ "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "The audio is good. Now checking whether the text matches …"
 }
