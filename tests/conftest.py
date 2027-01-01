@@ -16,6 +16,7 @@ def daten(tmp_path, monkeypatch):
     """Tests arbeiten nie im echten Stimmenordner."""
     monkeypatch.setattr(pfade, "STIMMEN", tmp_path / "stimmen")
     monkeypatch.setattr(pfade, "EINSTELLUNGEN", tmp_path / "einstellungen.json")
+    monkeypatch.setattr(pfade, "KARTE", tmp_path / "meine_orte.json")
     monkeypatch.setattr(erkennung, "aktiv", lambda: None)
     oberflaeche.setze("de")
     return tmp_path / "stimmen"

@@ -15,10 +15,13 @@ stimmen/<person>/<stil>/export/     piper/, android/
 
 - `.venv/bin/python -m stimmstudio.core.cli` `neue-person "Anna" --einverstanden`
 - `.venv/bin/python -m stimmstudio.core.cli` `neuer-stil anna "Ruhig" --sprache de_DE`
-- `.venv/bin/python -m stimmstudio.core.cli` `plane anna ruhig navigation --anzahl 100` (Themen: navigation, allgemein, dialog, service)
+- `.venv/bin/python -m stimmstudio.core.cli` `plane anna ruhig navigation --anzahl 100` (Themen: navigation, umgebung, allgemein, dialog, service)
+- `.venv/bin/python -m stimmstudio.core.cli` `umgebung "<Ort>" --umkreis 25` lädt Straßen und Orte für das Thema `umgebung`
 
 ## Regeln
 
+- `meine_orte.json` verrät den Wohnort: nie committen, nie ausgeben. Zum Testen eine öffentliche Adresse und einen anderen `pfade.KARTE` nehmen.
+- Satzvorlagen für die Umgebung stehen in `core/ortssaetze.py`, für andere Sprachen in `prompts/<sprache>/navigation.json`.
 - `--einverstanden` nur setzen, wenn der Nutzer die Zustimmung der Person bestätigt hat.
 - `stimmen/` niemals committen. Die Aufnahmen sind persönliche Daten.
 - Ein Stil ergibt ein Modell in einer Sprache. Stile und Sprachen nicht mischen.

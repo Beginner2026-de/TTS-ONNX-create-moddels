@@ -10,7 +10,7 @@ import pytest
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, einstellungen, erkennung, export, grundmodelle, markierung, modelle, projekt, sicherung, texte, training,
+    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, markierung, modelle, projekt, sicherung, texte, training,
 )
 
 
@@ -67,7 +67,7 @@ def test_bearbeiten(sprache):
 
 
 def test_vorschlaege_sind_sprechbar():
-    for thema in texte.THEMEN:
+    for thema in set(texte.THEMEN) - {"umgebung"}:
         zeilen = texte.vorschlaege(thema)
         assert len(zeilen) == len(set(zeilen)) > 200
         assert not [z for z in zeilen if any(c.isdigit() for c in z) or "|" in z]
@@ -304,7 +304,7 @@ def test_oberflaeche_folgt_einstellung_dann_system(monkeypatch):
 
 @pytest.mark.parametrize("sprache", projekt.SPRACHEN)
 def test_vorschlaege_in_jeder_sprache(sprache):
-    for thema in texte.THEMEN:
+    for thema in set(texte.THEMEN) - {"umgebung"}:
         zeilen = texte.vorschlaege(thema, sprache)
         assert len(zeilen) == len(set(zeilen)) or thema != "navigation"
         assert len(set(zeilen)) > 100, thema
@@ -322,3 +322,90 @@ def test_vorschlaege_in_jeder_sprache(sprache):
 ])
 def test_vorlesefehler_in_anderen_sprachen(sprache, soll, ist):
     assert erkennung.aehnlichkeit(soll, ist, sprache) >= 0.97
+
+
+def _weg(klasse, name="", ref="", lat=50.0, lon=8.0):
+    return {"type": "way", "center": {"lat": lat, "lon": lon},
+            "tags": {"highway": klasse} | ({"name": name} if name else {}) | ({"ref": ref} if ref else {})}
+
+
+def _punkt(name, lat=50.0, **angaben):
+    return {"type": "node", "lat": lat, "lon": 8.0, "tags": {"name": name} | angaben}
+
+
+ELEMENTE = [
+    _weg("primary", "Kreuzberger Straße", "B 1", lat=50.1), _weg("secondary", "Hoher Weg"),
+    _weg("secondary", "Hoher Weg", lat=50.2), _weg("tertiary", "Am Stadtpark"),
+    _weg("secondary", "St.-Anna-Straße"), _weg("secondary", "Straße des 17. Juni"),
+    _weg("motorway", ref="A 40;B 1"), _punkt("Kleindorf", place="village"),
+    _punkt("Großstadt", 50.3, place="city"),
+    _punkt("Essen-Kray", highway="motorway_junction"),
+    _punkt("Kreuz Kaiserberg;Duisburg-Nord", highway="motorway_junction"),
+]
+
+
+def test_karte_sortiert_und_trennt():
+    u = karte.werte_aus(ELEMENTE, (50.0, 8.0))
+    assert u["strassen"][0] == "Hoher Weg" and u["strassen"].count("Hoher Weg") == 1
+    assert u["orte"][0] == "Kleindorf" and "A 40" in u["autobahnen"] and u["bundesstrassen"] == ["B 1"]
+    assert u["ausfahrten"] == ["Essen-Kray", "Duisburg-Nord"] and u["kreuze"] == ["Kreuz Kaiserberg"]
+
+
+@pytest.mark.parametrize("name, wer, wen, wem", [
+    ("Kreuzberger Straße", "die Kreuzberger Straße", "die Kreuzberger Straße", "der Kreuzberger Straße"),
+    ("Alte Straße", "die Alte Straße", "die Alte Straße", "der Alten Straße"),
+    ("Hoher Weg", "der Hohe Weg", "den Hohen Weg", "dem Hohen Weg"),
+    ("Kölner Platz", "der Kölner Platz", "den Kölner Platz", "dem Kölner Platz"),
+    ("Schaumainkai-Ufer", "das Schaumainkai-Ufer", "das Schaumainkai-Ufer", "dem Schaumainkai-Ufer"),
+    ("Am Alten Markt", "die Straße Am Alten Markt", "die Straße Am Alten Markt",
+     "der Straße Am Alten Markt"),
+])
+def test_deutsche_faelle(name, wer, wen, wem):
+    assert ortssaetze.faelle(name) == (wer, wen, wem)
+
+
+def test_saetze_aus_der_umgebung():
+    assert texte.vorschlaege("umgebung") == []
+    projekt.schreibe_json(pfade.KARTE, karte.werte_aus(ELEMENTE, (50.0, 8.0)))
+    saetze = texte.vorschlaege("umgebung")
+    alles = " ".join(saetze)
+    for teil in ("Kreuzberger Straße", "Sankt-Anna-Straße", "A vierzig", "Essen-Kray", "Großstadt",
+                 "Kreuz Kaiserberg"):
+        assert teil in alles, teil
+    assert "Juni" not in alles and not any(texte.hinweise(z) or "{" in z for z in saetze)
+    assert saetze == texte.vorschlaege("umgebung")
+
+
+@pytest.mark.parametrize("sprache, strasse, erwartet", [
+    ("en_US", "Oak Avenue", "Oak Avenue"), ("es_ES", "Calle Mayor", "la calle Mayor"),
+    ("fr_FR", "Avenue Foch", "l'avenue Foch"), ("it_IT", "Via Dante", "via Dante"),
+    ("pt_BR", "Rua Augusta", "Rua Augusta"),
+])
+def test_umgebung_in_anderen_sprachen(sprache, strasse, erwartet):
+    projekt.schreibe_json(pfade.KARTE, karte.werte_aus(
+        [_weg("primary", strasse), _weg("primary", "Xyz 3"), _weg("motorway", ref="A 7"),
+         _punkt("Testort", place="town")], (50.0, 8.0)))
+    alles = " ".join(texte.vorschlaege("umgebung", sprache))
+    assert erwartet in alles and "Testort" in alles and "Xyz" not in alles and "{" not in alles
+
+
+def test_adresse_wird_nicht_gespeichert(monkeypatch):
+    antworten = [[{"lat": "50.0", "lon": "8.0", "address": {"town": "Musterstadt", "road": "Geheimweg"}}],
+                 {"elements": [], "remark": "runtime error: timed out"}, {"elements": ELEMENTE}]
+    monkeypatch.setattr(karte, "_lade", lambda *_: antworten.pop(0))
+    assert karte.suche("Geheimweg 5, Musterstadt", 20)["gegend"] == "Musterstadt"
+    assert not antworten and "Geheimweg" not in pfade.KARTE.read_text()
+    karte.vergiss()
+    assert karte.umgebung() == {}
+
+
+def test_karte_meldet_fehler_verstaendlich(monkeypatch):
+    monkeypatch.setattr(karte, "_lade", lambda *_: [])
+    with pytest.raises(ValueError, match="nicht gefunden"):
+        karte.suche("gibt es nicht")
+
+    def kaputt(*_):
+        raise TimeoutError
+    monkeypatch.setattr(karte, "_lade", kaputt)
+    with pytest.raises(RuntimeError, match="antwortet"):
+        karte.suche("Musterstadt")

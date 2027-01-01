@@ -122,5 +122,9 @@
   "Entre na rodovia em direção a {ort}.",
   "Pegue a saída {zahl} para {ort}.",
   "Você chegará em {zahl} minutos."
+ ],
+ "autobahn": [
+  "Pegue a {autobahn} em direção a {ort}.",
+  "Continue na {autobahn} em direção a {ort}."
  ]
 }

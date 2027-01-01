@@ -72,7 +72,8 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 ### 7. Texte
 
 - [ ] Etwa 60 Minuten geplant, Navigation und allgemeine Sätze gemischt
-- [ ] Eigene Straßen- und Ortsnamen ergänzt
+- [ ] Über „Meine Umgebung …“ echte Straßen, Autobahnen und Orte geholt (Ort oder Postleitzahl reicht)
+- [ ] Wichtige eigene Ziele von Hand ergänzt
 - [ ] Zahlen und Abkürzungen ausgeschrieben
 
 ### 8. Aufnahme
@@ -158,6 +159,8 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 
 - **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
   Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB.
+- **Meine Umgebung:** Die Eingabe geht zur Suche an OpenStreetMap und wird nicht gespeichert. Die
+  gefundenen Namen liegen in `meine_orte.json`, nur auf dem PC und nie auf GitHub.
 - **Text und Aufnahme:** Beide müssen übereinstimmen. Das Training lernt daraus, wie du jeden Laut sprichst.
 - **Lizenzen:** Bei jedem Grundmodell steht die Lizenz im Programm. Bei CC BY muss der Name genannt
   werden, bei CC BY-SA gilt dieselbe Lizenz auch für Abwandlungen. Wichtig nur beim Weitergeben.
@@ -177,6 +180,7 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 
 ## Quellen
 
+- Karten- und Ortsdaten: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL
 - [Piper-Trainingsanleitung](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/TRAINING.md)
 - [Piper-Checkpoints](https://huggingface.co/datasets/rhasspy/piper-checkpoints) und [fertige Piper-Stimmen](https://huggingface.co/rhasspy/piper-voices)
 - [Piper-Modelle für Sherpa umwandeln](https://k2-fsa.github.io/sherpa/onnx/tts/piper.html)

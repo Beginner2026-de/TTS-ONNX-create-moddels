@@ -122,5 +122,9 @@
   "Merge onto the highway toward {ort}.",
   "Take exit {zahl} toward {ort}.",
   "You will arrive in {zahl} minutes."
+ ],
+ "autobahn": [
+  "Take the {autobahn} toward {ort}.",
+  "Stay on the {autobahn} toward {ort}."
  ]
 }

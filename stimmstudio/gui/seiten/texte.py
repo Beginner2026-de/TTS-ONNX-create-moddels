@@ -3,9 +3,10 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QPlainTextEdit, QSpinBox
 
-from ...core import texte
+from ...core import karte, texte
 from ...sprache import t
 from ..bausteine import Seite, knopf, melde, reihe, text
+from ..umgebung import UmgebungDialog
 
 
 class TexteSeite(Seite):
@@ -24,7 +25,8 @@ class TexteSeite(Seite):
         self.anzahl = QSpinBox(minimum=5, maximum=500, value=50, singleStep=10, suffix=" " + t("Sätze"))
         self.anzahl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.layout_.addLayout(reihe(
-            self.thema, self.anzahl, knopf(t("Vorschläge einfügen"), self._vorschlagen), None
+            self.thema, self.anzahl, knopf(t("Vorschläge einfügen"), self._vorschlagen), None,
+            knopf(t("Meine Umgebung …"), self._umgebung)
         ))
         self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
@@ -38,7 +40,16 @@ class TexteSeite(Seite):
     def _zeilen(self) -> list[str]:
         return [z.strip() for z in self.feld.toPlainText().splitlines() if z.strip()]
 
+    def _umgebung(self) -> None:
+        UmgebungDialog(self).exec()
+        if karte.umgebung():
+            self.thema.setCurrentIndex(self.thema.findData("umgebung"))
+
     def _vorschlagen(self) -> None:
+        if self.thema.currentData() == "umgebung" and not karte.umgebung():
+            self._umgebung()
+            if not karte.umgebung():
+                return
         vorhanden = self._zeilen()
         alle = texte.vorschlaege(self.thema.currentData(), self.zustand.stil.sprache)
         neu = [satz for satz in alle if satz not in vorhanden]

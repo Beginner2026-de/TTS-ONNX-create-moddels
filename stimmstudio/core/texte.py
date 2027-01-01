@@ -6,11 +6,13 @@ import re
 
 from .. import pfade
 from ..sprache import t
+from . import karte, ortssaetze
 
 WOERTER_PRO_MINUTE = 130
 
 THEMEN = {
     "navigation": "Navigation",
+    "umgebung": "Meine Umgebung",
     "allgemein": "Allgemein",
     "dialog": "Gespräch",
     "service": "Service",
@@ -75,37 +77,43 @@ def _navigation_deutsch() -> list[str]:
     return saetze
 
 
-def _bausteine(sprache: str) -> dict:
+def bausteine(sprache: str) -> dict:
     return json.loads((pfade.TEXTE / sprache / "navigation.json").read_text(encoding="utf-8"))
 
 
 def testsatz(sprache: str) -> str:
     if sprache == "de_DE":  # Für Deutsch ist die Grammatik der Sätze zu eigen für Vorlagen.
         return "In dreihundert Metern rechts abbiegen und dann die zweite Ausfahrt nehmen."
-    return _bausteine(sprache)["testsatz"]
+    return bausteine(sprache)["testsatz"]
 
 
 def navigationssaetze(sprache: str) -> list[str]:
     if sprache == "de_DE":
         return _navigation_deutsch()
-    b, zufall = _bausteine(sprache), random.Random(1)
+    b, zufall = bausteine(sprache), random.Random(1)
+    saetze = list(dict.fromkeys(b["feste"] + fuelle(b["vorlagen"], b, zufall)))
+    zufall.shuffle(saetze)
+    return saetze
+
+
+def fuelle(vorlagen: list[str], b: dict, zufall: random.Random, einmal: bool = False) -> list[str]:
     listen = {"entfernung": b["entfernungen"], "strasse": b["strassen"], "ort": b["orte"],
               "zahl": b["zahlen"], "ausfahrt": b["ausfahrten"]}
-    saetze = list(b["feste"])
-    for vorlage in b["vorlagen"]:
+    saetze = []
+    for vorlage in vorlagen:
         # Der erste Platzhalter läuft durch alle Werte, die übrigen werden gelost.
         erster = re.search(r"{(\w+)}", vorlage).group(1)
-        for wert in listen[erster]:
-            lose = {k: zufall.choice(v) for k, v in listen.items()}
+        for wert in [zufall.choice(listen[erster])] if einmal else listen[erster]:
+            lose = {k: zufall.choice(v) for k, v in listen.items() if v}
             saetze.append(vorlage.format(**(lose | {erster: wert})))
-    saetze = list(dict.fromkeys(saetze))
-    zufall.shuffle(saetze)
     return saetze
 
 
 def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
     if thema == "navigation":
         return navigationssaetze(sprache)
+    if thema == "umgebung":
+        return ortssaetze.saetze(karte.umgebung(), sprache)
     if thema not in THEMEN:
         raise ValueError(t("Unbekanntes Thema: {thema}", thema=thema))
     zeilen = (pfade.TEXTE / sprache / f"{thema}.txt").read_text(encoding="utf-8").splitlines()

@@ -20,6 +20,9 @@ grundmodelle/*
 # Gewähltes Mikrofon und Lautsprecher
 einstellungen.json
 
+# Straßen und Orte rund um den eigenen Wohnort
+meine_orte.json
+
 # Werkzeuge und Python
 tools/*
 !tools/.gitkeep

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    erkennung, export, grundmodelle, modelle, projekt, sicherung, texte, training, umgebung,
+    erkennung, export, grundmodelle, karte, modelle, projekt, sicherung, texte, training, umgebung,
 )
 
 
@@ -19,6 +19,9 @@ def main(argumente: list[str] | None = None) -> int:
     sub.add_parser("erkennungsmodelle", help="Modelle zur Spracherkennung zeigen")
     b = sub.add_parser("erkennung", help="Modell zur Spracherkennung laden und auswählen")
     b.add_argument("modell")
+    b = sub.add_parser("umgebung", help="Straßen und Orte rund um eine Adresse laden")
+    b.add_argument("adresse")
+    b.add_argument("--umkreis", type=int, default=25, help="Kilometer")
     sub.add_parser("liste", help="Personen und Sprechstile zeigen")
     b = sub.add_parser("neue-person")
     b.add_argument("name")
@@ -126,6 +129,10 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
             except (OSError, RuntimeError) as fehler:  # inzwischen gelöscht
                 print(f"Übersprungen: {fehler}", file=sys.stderr, flush=True)
                 print(f"FEHLER {clip.ordner}", flush=True)
+        return 0
+    if a.befehl == "umgebung":
+        u = karte.suche(a.adresse, a.umkreis)
+        print(u["gegend"], *(f"{art}: {len(u[art])}" for art in karte.HOECHSTENS), sep="\n")
         return 0
     if a.befehl == "sichere":
         print(sicherung.sichere(a.ordner))

@@ -254,5 +254,21 @@
  "Seit der letzten Prüfung hat sich etwas geändert.": "Algo ha cambiado desde la última revisión.",
  "Nächste auffällige ({anzahl})": "Siguiente por revisar ({anzahl})",
  "Zurück zu „Prüfen“": "Volver a «Revisar»",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Graba la frase de nuevo. Si suena bien, continúa con «{knopf}»."
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Graba la frase de nuevo. Si suena bien, continúa con «{knopf}».",
+ "Meine Umgebung": "Mi zona",
+ "Meine Umgebung …": "Mi zona …",
+ "Aus der Karte kommen Hauptstraßen, Autobahnen, Ausfahrten und Orte, die du wirklich befährst. Ort oder Postleitzahl reicht, die genaue Adresse ist nicht nötig.": "Del mapa salen calles principales, autopistas, salidas y lugares por los que pasas de verdad. Basta con la ciudad o el código postal, la dirección exacta no hace falta.",
+ "Adresse, Ort oder Postleitzahl": "Dirección, ciudad o código postal",
+ "Wo?": "¿Dónde?",
+ "Umkreis": "Radio",
+ "Die Eingabe geht zur Suche an OpenStreetMap und wird nicht gespeichert. Die gefundenen Namen bleiben auf diesem PC und kommen nie auf GitHub.": "Lo que escribes se envía a OpenStreetMap para la búsqueda y no se guarda. Los nombres encontrados se quedan en este PC y nunca van a GitHub.",
+ "Orte suchen": "Buscar lugares",
+ "Fertig": "Listo",
+ "Noch keine Orte geladen.": "Todavía no hay lugares cargados.",
+ "Karte wird geladen …": "Cargando el mapa …",
+ "Gib eine Adresse oder einen Ort ein.": "Escribe una dirección o una ciudad.",
+ "Diese Adresse wurde nicht gefunden.": "No se ha encontrado esta dirección.",
+ "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "OpenStreetMap no responde en este momento. Inténtalo más tarde.",
+ "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "No se ha encontrado nada en este radio. Elige uno mayor.",
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Calles: {strassen}, lugares: {orte}, autopistas: {autobahnen}, salidas: {ausfahrten}"
 }

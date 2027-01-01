@@ -466,3 +466,36 @@ def test_auffaellige_nacheinander_verbessern(app, fenster, stil, sprache, monkey
 
     fenster.oeffne(fenster.seiten.index(a))  # über die Leiste: wieder normal aufnehmen
     assert a.auffaellige is None and a.clip is None and a.naechster.text() == "Nächster Satz"
+
+
+def test_umgebung_laden_und_einfuegen(app, fenster, stil, monkeypatch):
+    from stimmstudio import pfade
+    from stimmstudio.core import karte, projekt
+    from stimmstudio.gui.umgebung import UmgebungDialog
+    daten = {art: [] for art in karte.HOECHSTENS} | {
+        "gegend": "Musterstadt", "umkreis": 20, "strassen": ["Hoher Weg"], "orte": ["Kleindorf"]}
+
+    def suche(adresse, umkreis):
+        if adresse != "Musterstadt":
+            raise ValueError("unbekannt")
+        projekt.schreibe_json(pfade.KARTE, daten | {"umkreis": umkreis})
+
+    def bediene(dialog):
+        dialog.adresse.setText("Falsch")
+        dialog.suchen.click()
+        warte_auf(app, lambda: dialog.arbeit is None)
+        assert dialog.meldung.text() == "unbekannt" and dialog.suchen.isEnabled()
+        dialog.adresse.setText("Musterstadt")
+        dialog.umkreis.setValue(20)
+        dialog.suchen.click()
+        warte_auf(app, lambda: dialog.arbeit is None)
+        assert "Musterstadt, 20 km. Straßen: 1" in dialog.meldung.text()
+
+    monkeypatch.setattr(karte, "suche", suche)
+    monkeypatch.setattr(UmgebungDialog, "exec", bediene)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    s.thema.setCurrentIndex(s.thema.findData("umgebung"))
+    s._vorschlagen()  # ohne Daten öffnet sich zuerst das Fenster
+    assert "Hohen Weg" in s.feld.toPlainText() and "Kleindorf" in s.feld.toPlainText()

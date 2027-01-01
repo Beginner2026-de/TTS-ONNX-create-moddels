@@ -122,5 +122,9 @@
   "Join the motorway towards {ort}.",
   "Take junction {zahl} towards {ort}.",
   "You will arrive in {zahl} minutes."
+ ],
+ "autobahn": [
+  "Take the {autobahn} towards {ort}.",
+  "Stay on the {autobahn} towards {ort}."
  ]
 }

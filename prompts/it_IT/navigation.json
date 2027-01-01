@@ -122,5 +122,9 @@
   "Entrare in autostrada in direzione {ort}.",
   "Prendere l'uscita {zahl} per {ort}.",
   "Arriverete a destinazione tra {zahl} minuti."
+ ],
+ "autobahn": [
+  "Prendere la {autobahn} in direzione {ort}.",
+  "Proseguire sulla {autobahn} verso {ort}."
  ]
 }

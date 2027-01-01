@@ -254,5 +254,21 @@
  "Seit der letzten Prüfung hat sich etwas geändert.": "Algo mudou desde a última verificação.",
  "Nächste auffällige ({anzahl})": "Próxima a verificar ({anzahl})",
  "Zurück zu „Prüfen“": "Voltar para “Verificar”",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Grave a frase de novo. Se estiver certa, continue com “{knopf}”."
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Grave a frase de novo. Se estiver certa, continue com “{knopf}”.",
+ "Meine Umgebung": "Minha região",
+ "Meine Umgebung …": "Minha região …",
+ "Aus der Karte kommen Hauptstraßen, Autobahnen, Ausfahrten und Orte, die du wirklich befährst. Ort oder Postleitzahl reicht, die genaue Adresse ist nicht nötig.": "O mapa fornece ruas principais, rodovias, saídas e lugares por onde você realmente passa. Basta a cidade ou o CEP, o endereço exato não é necessário.",
+ "Adresse, Ort oder Postleitzahl": "Endereço, cidade ou CEP",
+ "Wo?": "Onde?",
+ "Umkreis": "Raio",
+ "Die Eingabe geht zur Suche an OpenStreetMap und wird nicht gespeichert. Die gefundenen Namen bleiben auf diesem PC und kommen nie auf GitHub.": "O que você digita é enviado ao OpenStreetMap para a busca e não é salvo. Os nomes encontrados ficam neste PC e nunca vão para o GitHub.",
+ "Orte suchen": "Buscar lugares",
+ "Fertig": "Concluir",
+ "Noch keine Orte geladen.": "Nenhum lugar carregado ainda.",
+ "Karte wird geladen …": "Carregando o mapa …",
+ "Gib eine Adresse oder einen Ort ein.": "Digite um endereço ou uma cidade.",
+ "Diese Adresse wurde nicht gefunden.": "Endereço não encontrado.",
+ "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "O OpenStreetMap não está respondendo agora. Tente mais tarde.",
+ "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Nada foi encontrado neste raio. Escolha um maior.",
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Ruas: {strassen}, lugares: {orte}, rodovias: {autobahnen}, saídas: {ausfahrten}"
 }

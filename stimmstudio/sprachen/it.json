@@ -254,5 +254,21 @@
  "Seit der letzten Prüfung hat sich etwas geändert.": "Qualcosa è cambiato dall'ultimo controllo.",
  "Nächste auffällige ({anzahl})": "Prossima da controllare ({anzahl})",
  "Zurück zu „Prüfen“": "Torna a «Controllo»",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Registra di nuovo la frase. Se suona bene, continua con «{knopf}»."
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Registra di nuovo la frase. Se suona bene, continua con «{knopf}».",
+ "Meine Umgebung": "La mia zona",
+ "Meine Umgebung …": "La mia zona …",
+ "Aus der Karte kommen Hauptstraßen, Autobahnen, Ausfahrten und Orte, die du wirklich befährst. Ort oder Postleitzahl reicht, die genaue Adresse ist nicht nötig.": "Dalla mappa arrivano strade principali, autostrade, uscite e luoghi che percorri davvero. Basta la città o il CAP, l'indirizzo esatto non serve.",
+ "Adresse, Ort oder Postleitzahl": "Indirizzo, città o CAP",
+ "Wo?": "Dove?",
+ "Umkreis": "Raggio",
+ "Die Eingabe geht zur Suche an OpenStreetMap und wird nicht gespeichert. Die gefundenen Namen bleiben auf diesem PC und kommen nie auf GitHub.": "Ciò che scrivi viene inviato a OpenStreetMap per la ricerca e non viene salvato. I nomi trovati restano su questo PC e non vanno mai su GitHub.",
+ "Orte suchen": "Cerca luoghi",
+ "Fertig": "Fine",
+ "Noch keine Orte geladen.": "Nessun luogo ancora caricato.",
+ "Karte wird geladen …": "Caricamento della mappa …",
+ "Gib eine Adresse oder einen Ort ein.": "Inserisci un indirizzo o una città.",
+ "Diese Adresse wurde nicht gefunden.": "Indirizzo non trovato.",
+ "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "OpenStreetMap non risponde al momento. Riprova più tardi.",
+ "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Non è stato trovato nulla in questo raggio. Scegline uno più grande.",
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Strade: {strassen}, luoghi: {orte}, autostrade: {autobahnen}, uscite: {ausfahrten}"
 }

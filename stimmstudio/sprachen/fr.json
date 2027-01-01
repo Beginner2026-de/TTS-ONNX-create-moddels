@@ -254,5 +254,21 @@
  "Seit der letzten Prüfung hat sich etwas geändert.": "Quelque chose a changé depuis la dernière vérification.",
  "Nächste auffällige ({anzahl})": "Suivant à vérifier ({anzahl})",
  "Zurück zu „Prüfen“": "Retour à « Vérifier »",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Réenregistre la phrase. Si elle est correcte, continue avec « {knopf} »."
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Réenregistre la phrase. Si elle est correcte, continue avec « {knopf} ».",
+ "Meine Umgebung": "Ma région",
+ "Meine Umgebung …": "Ma région …",
+ "Aus der Karte kommen Hauptstraßen, Autobahnen, Ausfahrten und Orte, die du wirklich befährst. Ort oder Postleitzahl reicht, die genaue Adresse ist nicht nötig.": "La carte fournit les rues principales, autoroutes, sorties et lieux où tu passes vraiment. La ville ou le code postal suffit, l'adresse exacte n'est pas nécessaire.",
+ "Adresse, Ort oder Postleitzahl": "Adresse, ville ou code postal",
+ "Wo?": "Où ?",
+ "Umkreis": "Rayon",
+ "Die Eingabe geht zur Suche an OpenStreetMap und wird nicht gespeichert. Die gefundenen Namen bleiben auf diesem PC und kommen nie auf GitHub.": "Ta saisie est envoyée à OpenStreetMap pour la recherche et n'est pas enregistrée. Les noms trouvés restent sur ce PC et ne vont jamais sur GitHub.",
+ "Orte suchen": "Chercher",
+ "Fertig": "Terminé",
+ "Noch keine Orte geladen.": "Aucun lieu chargé pour l'instant.",
+ "Karte wird geladen …": "Chargement de la carte …",
+ "Gib eine Adresse oder einen Ort ein.": "Saisis une adresse ou une ville.",
+ "Diese Adresse wurde nicht gefunden.": "Cette adresse est introuvable.",
+ "OpenStreetMap antwortet gerade nicht. Bitte später noch einmal versuchen.": "OpenStreetMap ne répond pas pour le moment. Réessaie plus tard.",
+ "In diesem Umkreis wurde nichts gefunden. Wähle einen größeren.": "Rien trouvé dans ce rayon. Choisis-en un plus grand.",
+ "{gegend}, {umkreis} km. Straßen: {strassen}, Orte: {orte}, Autobahnen: {autobahnen}, Ausfahrten: {ausfahrten}": "{gegend}, {umkreis} km. Rues : {strassen}, lieux : {orte}, autoroutes : {autobahnen}, sorties : {ausfahrten}"
 }
