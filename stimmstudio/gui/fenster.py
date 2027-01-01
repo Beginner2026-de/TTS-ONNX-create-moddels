@@ -3,7 +3,8 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QLibraryInfo, QLocale, Qt, QTranslator
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QHBoxLayout, QListWidget, QMainWindow, QMessageBox, QStackedWidget,
     QVBoxLayout, QWidget,
@@ -121,6 +122,7 @@ class Fenster(QMainWindow):
         self.seiten[nummer].verlasse()
         einstellungen.setze("oberflaeche", kuerzel)
         sprache.setze(kuerzel)
+        uebersetze_qt(QApplication.instance())
         neu = Fenster()
         neu.resize(self.size())
         neu.zustand.waehle(self.zustand.person, self.zustand.stil)
@@ -153,13 +155,48 @@ def stil() -> str:
     )
 
 
+def farben() -> QPalette:
+    """Dunkle Grundfarben für alles, was die Stildatei nicht kennt, etwa den Ordnerdialog."""
+    p, rolle, aus = QPalette(), QPalette.ColorRole, QPalette.ColorGroup.Disabled
+    for welche, farbe in {
+        rolle.Window: "#1b1e24", rolle.Base: "#14161b", rolle.AlternateBase: "#1b1e24",
+        rolle.Button: "#323843", rolle.ToolTipBase: "#242830", rolle.Highlight: "#2f6fde",
+        rolle.Light: "#434a57", rolle.Midlight: "#3c4350", rolle.Mid: "#2d323b",
+        rolle.Dark: "#14161b", rolle.Shadow: "#0c0d10", rolle.PlaceholderText: "#8b929e",
+        rolle.Link: "#6ea8fe", rolle.LinkVisited: "#6ea8fe", rolle.BrightText: "#ffffff",
+        rolle.HighlightedText: "#ffffff", rolle.WindowText: "#e8eaed", rolle.Text: "#e8eaed",
+        rolle.ButtonText: "#e8eaed", rolle.ToolTipText: "#e8eaed",
+    }.items():
+        p.setColor(welche, QColor(farbe))
+    for welche in (rolle.WindowText, rolle.Text, rolle.ButtonText):
+        p.setColor(aus, welche, QColor("#6d7480"))
+    return p
+
+
+def uebersetze_qt(app: QApplication) -> None:
+    """Übersetzt auch die Knöpfe in Qts eigenen Fenstern, zum Beispiel „Abbrechen“."""
+    if alt := getattr(app, "uebersetzer", None):
+        app.removeTranslator(alt)
+    app.uebersetzer = QTranslator(app)
+    ordner = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    ort = QLocale("pt_BR" if sprache.aktuell() == "pt" else sprache.aktuell())
+    if app.uebersetzer.load(ort, "qtbase", "_", ordner):
+        app.installTranslator(app.uebersetzer)
+
+
+def gestalte(app: QApplication) -> None:
+    app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
+    app.setStyle("Fusion")
+    app.setPalette(farben())
+    app.setStyleSheet(stil())
+    uebersetze_qt(app)
+
+
 def starte() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Stimmstudio")
     app.setDesktopFileName("stimmstudio")
-    app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
-    app.setStyle("Fusion")
-    app.setStyleSheet(stil())
+    gestalte(app)
     Fenster.offen = Fenster()
     Fenster.offen.show()
     return app.exec()

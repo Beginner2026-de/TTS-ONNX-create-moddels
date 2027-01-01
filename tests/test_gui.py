@@ -499,3 +499,20 @@ def test_umgebung_laden_und_einfuegen(app, fenster, stil, monkeypatch):
     s.thema.setCurrentIndex(s.thema.findData("umgebung"))
     s._vorschlagen()  # ohne Daten öffnet sich zuerst das Fenster
     assert "Hohen Weg" in s.feld.toPlainText() and "Kleindorf" in s.feld.toPlainText()
+
+
+def test_auch_qt_fenster_sind_dunkel_und_uebersetzt(app):
+    from PySide6.QtGui import QPalette
+    from PySide6.QtWidgets import QDialogButtonBox
+    from stimmstudio import sprache as oberflaeche
+    from stimmstudio.gui import fenster as f
+    p = f.farben()
+    for grund, schrift in ((QPalette.ColorRole.Window, QPalette.ColorRole.WindowText),
+                           (QPalette.ColorRole.Base, QPalette.ColorRole.Text),
+                           (QPalette.ColorRole.Button, QPalette.ColorRole.ButtonText)):
+        assert p.color(schrift).lightness() - p.color(grund).lightness() > 120
+    for kuerzel, erwartet in (("de", "Abbrechen"), ("fr", "Annuler"), ("en", "Cancel")):
+        oberflaeche.setze(kuerzel)
+        f.uebersetze_qt(app)
+        kasten = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        assert kasten.buttons()[0].text().replace("&", "") == erwartet
