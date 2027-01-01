@@ -250,5 +250,7 @@
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "The audio is good. Now checking whether the text matches …",
  "Verstanden:": "Understood:",
  "wird geprüft …": "checking …",
- "nichts": "nothing"
+ "nichts": "nothing",
+ "Neu prüfen": "Check again",
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Something has changed since the last check."
 }

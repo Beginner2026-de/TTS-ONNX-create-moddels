@@ -250,5 +250,7 @@
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "L'audio è buono. Ora si controlla se il testo corrisponde …",
  "Verstanden:": "Capito:",
  "wird geprüft …": "controllo in corso …",
- "nichts": "niente"
+ "nichts": "niente",
+ "Neu prüfen": "Controlla di nuovo",
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Qualcosa è cambiato dall'ultimo controllo."
 }

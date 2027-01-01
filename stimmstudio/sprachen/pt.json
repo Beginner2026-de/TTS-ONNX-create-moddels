@@ -250,5 +250,7 @@
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "O áudio está bom. Agora verificando se o texto confere …",
  "Verstanden:": "Entendido:",
  "wird geprüft …": "verificando …",
- "nichts": "nada"
+ "nichts": "nada",
+ "Neu prüfen": "Verificar de novo",
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Algo mudou desde a última verificação."
 }

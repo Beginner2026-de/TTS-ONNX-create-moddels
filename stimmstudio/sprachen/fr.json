@@ -250,5 +250,7 @@
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "Le son est bon. Vérification du texte en cours …",
  "Verstanden:": "Compris :",
  "wird geprüft …": "vérification …",
- "nichts": "rien"
+ "nichts": "rien",
+ "Neu prüfen": "Vérifier à nouveau",
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Quelque chose a changé depuis la dernière vérification."
 }

@@ -13,6 +13,11 @@ from .. import ton
 from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
 
 
+def _stand(stil: projekt.Stil) -> dict[projekt.Clip, tuple]:
+    """Ändert sich, sobald eine Aufnahme oder ihr Text neu ist."""
+    return {c: (c.audio.stat().st_mtime_ns if c.audio.exists() else 0, c.text) for c in stil.clips()}
+
+
 class PruefSeite(Seite):
     titel = "Aufnahmen prüfen und sichern"
     kurz = "Prüfen"
@@ -33,9 +38,10 @@ class PruefSeite(Seite):
         self.balken = QProgressBar()
         self.balken.hide()
         self.layout_.addWidget(self.balken)
+        self.neu = knopf(t("Neu prüfen"), self._pruefe)
         self.abhoeren = knopf(t("Vorlesefehler suchen"), self._hoere_ab)
         self.sichern = knopf(t("Aufnahmen sichern …"), self._sichere)
-        self.layout_.addLayout(reihe(self.abhoeren, self.sichern, None))
+        self.layout_.addLayout(reihe(self.neu, self.abhoeren, self.sichern, None))
         self.stand = text()
         self.layout_.addWidget(self.stand)
         self.befehl = Befehl()
@@ -48,26 +54,38 @@ class PruefSeite(Seite):
         self.arbeit: Arbeit | None = None
         self.sicherung: Arbeit | None = None
         self.genug = False
+        self.geprueft: tuple[projekt.Stil, dict] | None = None  # Stil und Stand der letzten Prüfung
 
     def zeige(self) -> None:
+        """Prüft nur beim ersten Öffnen von selbst, danach auf Knopfdruck."""
+        if self.geprueft is None or self.geprueft[0] != self.zustand.stil:
+            self._pruefe()
+        elif self.geprueft[1] != _stand(self.zustand.stil):
+            melde(self.stand, t("Seit der letzten Prüfung hat sich etwas geändert."))
+
+    def _pruefe(self) -> None:
         if self.arbeit and self.arbeit.isRunning():
             return
         self.liste.clear()
+        self.neu.setEnabled(False)
+        melde(self.stand, "")
         self.genug = False
         melde(self.meldung, t("Prüfe …"))
         stil = self.zustand.stil
         self.arbeit = Arbeit(
-            lambda: (stil, training.pruefe_daten(stil), erkennung.funde(stil)), self
+            lambda: (stil, _stand(stil), training.pruefe_daten(stil), erkennung.funde(stil)), self
         )
         self.arbeit.ergebnis.connect(self._ergebnis)
         self.arbeit.fehler.connect(lambda f: melde(self.meldung, str(f), False))
+        self.arbeit.finished.connect(lambda: self.neu.setEnabled(True))
         self.arbeit.start()
 
     def _ergebnis(self, teile: tuple) -> None:
-        stil, p, (verlesen, offen) = teile
+        stil, stand, p, (verlesen, offen) = teile
         if stil != self.zustand.stil:
-            QTimer.singleShot(0, self.zeige)
+            QTimer.singleShot(0, self._pruefe)
             return
+        self.geprueft = stil, stand
         self.liste.clear()
         hinweise: dict[projekt.Clip, list[str]] = {}
         for clip, funde in p.probleme + p.warnungen:
@@ -139,10 +157,10 @@ class PruefSeite(Seite):
         self.balken.hide()
         self.befehl.setVisible(not gut)
         self.abhoeren.setEnabled(True)
+        if self.zustand.stil:
+            self._pruefe()
         melde(self.stand, t("Alle Aufnahmen sind abgehört.") if gut
               else t("Fehlgeschlagen. Die Ausgabe unten zeigt den Grund."), gut)
-        if self.zustand.stil:
-            self.zeige()
 
     def _sichere(self) -> None:
         ordner = QFileDialog.getExistingDirectory(self, t("Wohin sichern?"), str(Path.home()))

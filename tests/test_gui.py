@@ -394,3 +394,34 @@ def test_pruefen_zeigt_vorlesefehler(app, fenster, stil, sprache):
     assert [z[:4] for z in zeilen] == ["0001", "0003"]  # je Aufnahme nur eine Zeile
     assert "abgeschnitten" in zeilen[0] and "Jetzt rechts abbiegen." in zeilen[0]
     assert p.meldung.text().startswith("1 von 3 Aufnahmen sind ohne Auffälligkeit. 2 bitte")
+
+
+def test_pruefen_startet_nur_einmal_von_selbst(app, fenster, stil, sprache, monkeypatch):
+    from stimmstudio.core import projekt
+    laeufe = []
+    echt = training.pruefe_daten
+    monkeypatch.setattr(training, "pruefe_daten", lambda s: laeufe.append(s) or echt(s))
+    audio.schreibe(stil.neuer_clip("Eins.").audio, *sprache)
+    person = projekt.Person(stil.ordner.parent)
+    fenster.zustand.waehle(person, stil)
+    p = seite(fenster, "Prüfen")
+    nummer = fenster.seiten.index(p)
+
+    def fertig(anzahl):
+        warte_auf(app, lambda: len(laeufe) == anzahl and p.neu.isEnabled())
+
+    fenster.oeffne(nummer)
+    fertig(1)
+    fenster.oeffne(0)
+    fenster.oeffne(nummer)
+    assert len(laeufe) == 1 and p.meldung.text().startswith("1 von 1") and not p.stand.text()
+    audio.schreibe(stil.neuer_clip("Zwei.").audio, *sprache)
+    fenster.oeffne(0)
+    fenster.oeffne(nummer)
+    assert len(laeufe) == 1 and "etwas geändert" in p.stand.text()
+    p.neu.click()
+    fertig(2)
+    assert p.meldung.text().startswith("2 von 2") and not p.stand.text()
+    fenster.zustand.waehle(person, person.neuer_stil("Anders", "de_DE"))  # anderer Stil: neu prüfen
+    fenster.oeffne(nummer)
+    fertig(3)
