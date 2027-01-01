@@ -736,6 +736,54 @@ def test_leiste_zeigt_was_noch_zu_sprechen_ist(app, fenster, stil, sprache):
     assert p.leiste.stand == [NEU, FEHLT, FEHLT, FEHLT]
 
 
+def test_rauschen_tabelle(app, fenster, stil, sprache, monkeypatch):
+    import numpy as np
+    from stimmstudio.core import projekt
+    from stimmstudio.gui.rauschen import RauschDialog
+    samples, rate = sprache
+    laut = samples + np.random.default_rng(1).normal(0, 0.01, len(samples)).astype(np.float32)
+    for satz, ton_ in (("Eins.", samples), ("Zwei.", laut), ("Drei.", laut)):
+        audio.schreibe(stil.neuer_clip(satz).audio, ton_, rate)
+    eins, zwei, drei = stil.clips()
+    gespielt = []
+    monkeypatch.setattr(ton.Spieler, "spiele", lambda self, pfad: gespielt.append((pfad, pfad.read_bytes())))
+    d = RauschDialog(fenster, stil)
+    d.show()
+    d.reject()  # Während der Messung bleibt es offen.
+    assert d.isVisible()
+    warte_auf(app, lambda: d.arbeit is None)
+    assert d.tabelle.rowCount() == 3 and d.alle.text().endswith("(2)") and not d.mit.isEnabled()
+    zeile = next(i for i, m in enumerate(d.messungen) if m.clip == zwei)
+    d.tabelle.selectRow(zeile)
+    vorher = zwei.audio.read_bytes()
+    d.ohne.click()
+    d.mit.click()
+    assert gespielt[0] == (zwei.audio, vorher) and gespielt[1][1] != vorher
+    assert zwei.audio.read_bytes() == vorher and not d.geaendert  # Probehören ändert nichts.
+    d.alle.click()
+    warte_auf(app, lambda: d.arbeit is None)
+    assert zwei.ungefiltert.exists() and drei.ungefiltert.exists() and not eins.ungefiltert.exists()
+    assert not d.alle.isEnabled() and d.zurueck.isEnabled() and not d.senken.isEnabled()
+    assert [m.clip for m in d._auswahl()] == [zwei]
+    d.zurueck.click()
+    warte_auf(app, lambda: d.arbeit is None)
+    assert zwei.audio.read_bytes() == vorher and drei.ungefiltert.exists() and d.geaendert
+    d.accept()
+
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    a = seite(fenster, "Aufnahme")
+    fenster.oeffne(fenster.seiten.index(a))
+    a._oeffne(drei, drei.text)
+    a.welle._auswahl = (0.1, 0.9)
+    a._schneide()  # Beide Fassungen bleiben gleich lang.
+    assert audio.bewerte_datei(drei.audio).dauer == audio.bewerte_datei(drei.ungefiltert).dauer
+    audio.schreibe(drei.original, samples, rate)
+    a._zuruecksetzen()
+    assert not drei.ungefiltert.exists()
+    a._senke_rauschen()
+    assert drei.ungefiltert.exists()
+
+
 def test_hilfe_erklaert_jede_seite(app, fenster, stil):
     from stimmstudio.core import projekt
     from stimmstudio.gui.hilfe import HILFE

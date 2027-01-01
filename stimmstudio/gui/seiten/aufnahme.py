@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from ... import pfade
-from ...core import audio, einstellungen, erkennung, markierung, texte
+from ...core import audio, einstellungen, erkennung, markierung, rauschen, texte
 from ...core.projekt import Clip
 from ...sprache import t
 from .. import ton
@@ -111,7 +111,7 @@ class AufnahmeSeite(Seite):
         self.schneiden.setToolTip(t("Mit der Maus einen Bereich in der Wellenform markieren"))
         unten.addLayout(reihe(
             self.schneiden,
-            knopf(t("Rauschen senken"), lambda: self._bearbeite(audio.entrausche)),
+            knopf(t("Rauschen senken"), self._senke_rauschen),
             knopf(t("Lautstärke anpassen"), lambda: self._bearbeite(lambda s, r: audio.normalisiere(s))),
             knopf(t("Original zurückholen"), self._zuruecksetzen),
             None,
@@ -301,6 +301,7 @@ class AufnahmeSeite(Seite):
             return
         if self.clip is None:
             self.clip = self.zustand.stil.neuer_clip(self.satz)
+        self.clip.ungefiltert.unlink(missing_ok=True)
         audio.schreibe(self.clip.original, samples, audio.AUFNAHMERATE)
         audio.schreibe(self.clip.audio, audio.kuerze_stille(samples, audio.AUFNAHMERATE),
                        audio.AUFNAHMERATE)
@@ -324,10 +325,23 @@ class AufnahmeSeite(Seite):
     def _bearbeite(self, funktion) -> None:
         self._wartet = False
         self.spieler.stoppe()
-        samples, rate = audio.lies(self.clip.audio)
         try:
-            audio.schreibe(self.clip.audio, funktion(samples, rate), rate)
+            # Auch die Fassung ohne Filter, damit beide vergleichbar bleiben.
+            for datei in (self.clip.audio, self.clip.ungefiltert):
+                if datei.exists():
+                    samples, rate = audio.lies(datei)
+                    audio.schreibe(datei, funktion(samples, rate), rate)
         except (ValueError, RuntimeError, OSError) as fehler:
+            melde(self.meldung, str(fehler), False)
+            return
+        self._zeige_ton()
+
+    def _senke_rauschen(self) -> None:
+        self._wartet = False
+        self.spieler.stoppe()
+        try:
+            rauschen.senke(self.clip)
+        except (RuntimeError, OSError) as fehler:
             melde(self.meldung, str(fehler), False)
             return
         self._zeige_ton()
@@ -339,6 +353,7 @@ class AufnahmeSeite(Seite):
     def _zuruecksetzen(self) -> None:
         self._wartet = False
         self.spieler.stoppe()
+        self.clip.ungefiltert.unlink(missing_ok=True)
         shutil.copyfile(self.clip.original, self.clip.audio)
         self._zeige_ton()
 

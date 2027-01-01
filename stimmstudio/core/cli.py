@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    erkennung, export, grundmodelle, karte, laute, modelle, projekt, sicherung, texte, training, umgebung,
+    erkennung, export, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, texte, training, umgebung,
 )
 
 
@@ -60,6 +60,8 @@ def main(argumente: list[str] | None = None) -> int:
     b.add_argument("--entfernen", action="store_true")
     stilbefehl("pruefe-laute", "Zeigen, welche Laute in Plan und Aufnahmen selten sind")
     stilbefehl("pruefe-daten", "Aufnahmen und Texte prüfen")
+    b = stilbefehl("rauschen", "Rauschen je Aufnahme zeigen, das lauteste zuerst")
+    b.add_argument("--senken", action="store_true", help="dort filtern, wo es hilft")
     stilbefehl("pruefe-texte", "Vorlesefehler mit Spracherkennung suchen")
     b = stilbefehl("trainiere", "Training im Hintergrund starten")
     b.add_argument("--grundmodell", help="Standard: erstes Modell in der Sprache des Stils; eigenes: das eigene Modell weiter trainieren")
@@ -186,6 +188,15 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         print(f"{len(p.gut) - verdacht} gut, {verdacht} bitte anhören, "
               f"{len(p.probleme)} mit Problemen, {p.minuten:.1f} Minuten")
         return 0 if p.startklar else 1
+    elif a.befehl == "rauschen":
+        messungen = rauschen.miss_alle(stil)
+        for m in messungen:
+            if m.mit is not None:
+                print(f"{m.clip.nummer}: {m.ohne:.0f} dB, mit Filter {m.mit:.0f} dB, {m.urteil}")
+        noetig = [m.clip for m in messungen if m.urteil == rauschen.NOETIG]
+        print(f"Der Filter lohnt sich bei {len(noetig)} von {len(messungen)} Aufnahmen")
+        if a.senken:
+            print(f"{rauschen.fuer_alle(rauschen.senke, noetig)} gefiltert")
     elif a.befehl == "pruefe-texte":
         # Die Oberfläche liest diese Zeilen für den Balken.
         if erkennung.aktiv() is None:

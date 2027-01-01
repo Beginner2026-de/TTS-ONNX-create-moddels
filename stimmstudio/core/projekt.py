@@ -77,6 +77,11 @@ class Clip:
         return self.ordner / "audio.wav"
 
     @property
+    def ungefiltert(self) -> Path:
+        """Fassung vor dem Rauschfilter. Es gibt sie nur, solange der Filter angewendet ist."""
+        return self.ordner / "ohne_filter.wav"
+
+    @property
     def stand(self) -> str:
         """Ändert sich nur mit dem Ton selbst, nicht beim Kopieren oder Zurückspielen."""
         s = self.audio.stat()

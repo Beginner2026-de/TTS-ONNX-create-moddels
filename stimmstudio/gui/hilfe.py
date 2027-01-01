@@ -126,6 +126,10 @@ HILFE: dict[str, list[tuple[str, str]]] = {
         ("Vorlesefehler suchen",
          "Die Spracherkennung hört neue Aufnahmen ab und meldet, wo Text und Gesprochenes nicht "
          "passen. Sie kann sich irren, hör selbst nach."),
+        ("Rauschen prüfen …",
+         "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne "
+         "Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort "
+         "zurücknehmen."),
         ("Aufnahmen sichern …",
          "Speichert alle Aufnahmen und Texte als ZIP-Datei. Am besten auf ein anderes Laufwerk, "
          "denn neu einsprechen dauert lange."),

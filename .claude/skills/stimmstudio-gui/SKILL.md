@@ -24,5 +24,6 @@ description: Die Oberfläche Stimmstudio ändern oder erweitern (PySide6): neue 
 - Mikrofon und Lautsprecher wählt `ton.GeraeteWahl`, gespeichert in `einstellungen.json`.
 - Die Taste für Start und Stopp wählt `taste.Aufnahmetaste`. Sie gilt für beide Seiten mit Aufnahme.
 - `leiste.Pruefleiste` zeigt je Aufnahme ein farbiges Feld. Farben immer zusammen mit der Legende ändern.
+- `rauschen.RauschDialog` misst, vergleicht und filtert. Der Filter läuft immer über `core/rauschen.py`, damit er sich zurücknehmen lässt.
 - `kartenbild.Kartenbild` zeigt OpenStreetMap-Kacheln. Quellenangabe, eigener User-Agent und Zwischenspeicher sind Pflicht, keine Kacheln auf Vorrat laden. In Tests `karte.kachel` ersetzen.
 - Tests: `.venv/bin/python -m pytest`. Sie laufen ohne Bildschirm und nie im echten Ordner `stimmen/`.

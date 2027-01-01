@@ -156,6 +156,16 @@ def gehoert(clip: Clip) -> str | None:
     return _eintrag(clip).get("gehoert")
 
 
+def ergebnis(clip: Clip) -> dict:
+    """Zum Aufheben, bevor sich nur der Klang ändert und nicht die Worte."""
+    return _eintrag(clip)
+
+
+def uebertrage(clip: Clip, eintrag: dict) -> None:
+    if eintrag:
+        merke(clip, clip.stand, eintrag["gehoert"], eintrag["modell"])
+
+
 def _verdacht(clip: Clip, gehoert: str, sprache: str) -> Fund | None:
     wert = aehnlichkeit(clip.text, gehoert, sprache)
     falsch = wert < AEHNLICH_AB or falsche_woerter(clip.text, gehoert, sprache)

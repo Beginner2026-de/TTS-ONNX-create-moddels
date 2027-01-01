@@ -20,12 +20,13 @@ QPushButton[art="haupt"]:hover { background: #3f7dea; }
 QPushButton[art="haupt"]:disabled { background: #26354f; border-color: #26354f; color: #7f8da6; }
 QPushButton[art="aufnahme"] { background: #c23b3b; border-color: #c23b3b; color: #ffffff; font-weight: 600; }
 QPushButton[art="aufnahme"]:hover { background: #d24a4a; }
-QLineEdit, QPlainTextEdit, QComboBox, QSpinBox, QListWidget {
+QLineEdit, QPlainTextEdit, QComboBox, QSpinBox, QListWidget, QTableWidget {
   background: #14161b; border: 1px solid #3a404b; border-radius: 6px; padding: 7px;
   selection-background-color: #2f6fde;
 }
 QListWidget::item { padding: 8px; border-radius: 4px; }
-QListWidget::item:selected { background: #2b4a80; }
+QListWidget::item:selected, QTableWidget::item:selected { background: #2b4a80; }
+QTableWidget::item { padding: 6px 10px; }
 QComboBox QAbstractItemView { background: #14161b; selection-background-color: #2f6fde; }
 QProgressBar { background: #14161b; border: 1px solid #3a404b; border-radius: 6px; height: 20px; text-align: center; }
 QProgressBar::chunk { background: #2f6fde; border-radius: 5px; }

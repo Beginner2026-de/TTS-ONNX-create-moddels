@@ -10,7 +10,7 @@ import pytest
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, sicherung, texte, training,
+    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, texte, training,
 )
 
 
@@ -64,6 +64,38 @@ def test_bearbeiten(sprache):
     sauber = audio.entrausche(laut, rate)
     assert len(sauber) == len(laut)
     assert audio.bewerte(sauber, rate).rauschen_db < audio.bewerte(laut, rate).rauschen_db - 3
+
+
+def test_rauschen_senken_und_zuruecknehmen(stil, sprache):
+    samples, rate = sprache
+    zufall = np.random.default_rng(1)
+    laut = samples + zufall.normal(0, 0.01, len(samples)).astype(np.float32)
+    for satz, ton in (("Leise.", samples), ("Laut.", laut)):
+        audio.schreibe(stil.neuer_clip(satz).audio, ton, rate)
+    leise, clip = stil.clips()
+    erkennung.merke(clip, clip.stand, "Laut.", "test")
+    vorher = clip.audio.read_bytes()
+    a, b = rauschen.miss_alle(stil)
+    assert (a.clip, a.urteil) == (clip, rauschen.NOETIG) and a.mit > a.ohne + 3
+    assert (b.clip, b.urteil, b.mit) == (leise, rauschen.LEISE, None)
+    assert clip.audio.read_bytes() == vorher  # Messen ändert nichts.
+
+    rauschen.senke(clip)
+    nachher = rauschen.miss(clip)
+    assert nachher.urteil == rauschen.GESENKT and nachher.mit == pytest.approx(a.mit, abs=0.5)
+    assert nachher.ohne == a.ohne and clip.ungefiltert.read_bytes() == vorher
+    assert erkennung.gehoert(clip) == "Laut."  # Die Worte sind gleich geblieben.
+    rauschen.senke(clip)  # Auch zweimal gefiltert bleibt die erste Fassung erhalten.
+    rauschen.nimm_zurueck(clip)
+    assert clip.audio.read_bytes() == vorher and not clip.ungefiltert.exists()
+    assert erkennung.gehoert(clip) == "Laut."
+
+
+def test_filter_nur_wo_er_hilft(stil, sprache, monkeypatch):
+    samples, rate = sprache
+    audio.schreibe(stil.neuer_clip("Eins.").audio, samples + 0.01, rate)
+    monkeypatch.setattr(audio, "entrausche", lambda s, r: s)
+    assert rauschen.miss(stil.clips()[0]).urteil == rauschen.HILFT_KAUM
 
 
 def test_vorschlaege_sind_sprechbar():

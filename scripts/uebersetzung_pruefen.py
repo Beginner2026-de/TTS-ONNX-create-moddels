@@ -17,10 +17,11 @@ def schluessel() -> list[str]:
     from stimmstudio.gui.seiten import SEITEN
     from stimmstudio.gui.hilfe import HILFE
     from stimmstudio.gui.leiste import NAMEN
+    from stimmstudio.gui.rauschen import URTEILE
     from stimmstudio.gui.seiten.texte import KEINE
 
     gefunden = [*texte.THEMEN.values(), *(name for name, *_ in texte.LAENGEN.values()), KEINE, *NAMEN,
-                *markierung.HINWEISE.values()]
+                *markierung.HINWEISE.values(), *(name for name, _ in URTEILE.values())]
     gefunden += [m.beschreibung for m in [*grundmodelle.katalog(), *erkennung.katalog()]]
     gefunden += [x for zeilen in HILFE.values() for zeile in zeilen for x in zeile]
     for seite in SEITEN:

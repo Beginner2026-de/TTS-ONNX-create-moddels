@@ -88,6 +88,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] Alle Aufnahmen sind gut, Problemfälle neu aufgenommen oder gelöscht
 - [ ] Orange markierte Stellen angehört (Doppelklick öffnet die Aufnahme)
 - [ ] „Vorlesefehler suchen“ ausgeführt (läuft nur auf dem PC)
+- [ ] „Rauschen prüfen …“ geöffnet, mit und ohne Filter verglichen
 - [ ] „Aufnahmen sichern“ auf ein anderes Laufwerk (`stimmen/` liegt nicht auf GitHub)
 
 ### 10. Training
@@ -139,7 +140,8 @@ stimmen/                     nur lokal, nie auf GitHub
         ├── kategorien.json      Kategorie jedes Satzes
         ├── trainingsdaten/
         │   ├── 0001/        original.wav, audio.wav, text.txt,
-        │   │                pruefung.json (Tonprüfung), verstanden.json (Spracherkennung)
+        │   │                pruefung.json (Tonprüfung), verstanden.json (Spracherkennung),
+        │   │                ohne_filter.wav (nur nach „Rauschen senken“)
         │   └── 0002/
         ├── training/        Checkpoints und Protokoll
         └── export/
@@ -173,6 +175,8 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
   kurzen Probelauf hochgerechnet).
 - **Leiste beim Prüfen:** Blau ist schon früher geprüft und wird übersprungen, Grün gerade geprüft, Orange
   auffällig, Grau noch nicht geprüft, Lila noch zu sprechen. Die Maus auf einem Feld zeigt den Satz.
+- **Rauschen:** Empfohlen wird der Filter, wenn das Rauschen weniger als 40 dB unter der Stimme liegt und
+  er mindestens 2 dB bringt. Schaltet das Headset in Pausen stumm, ist Rauschen unter der Stimme nicht messbar.
 - **Verstanden:** Unter dem Satz steht, was die Spracherkennung gehört hat. Sie kann sich auch irren.
 - **Markierte Wörter:** Abgeschnittene und übersteuerte Stellen werden gemessen. Wo ein
   verlesenes Wort in der Welle liegt, ist nur geschätzt.

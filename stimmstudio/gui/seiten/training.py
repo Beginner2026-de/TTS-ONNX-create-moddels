@@ -12,6 +12,7 @@ from ...core import erkennung, grundmodelle, projekt, sicherung, training
 from ...sprache import t
 from .. import ton
 from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
+from ..rauschen import RauschDialog
 from ..leiste import AUFFAELLIG, BEKANNT, FEHLT, NEU, OFFEN, Pruefleiste
 
 
@@ -46,7 +47,9 @@ class PruefSeite(Seite):
         self.neu = knopf(t("Neu prüfen"), lambda: self._neu.clear() or self._pruefe())
         self.abhoeren = knopf(t("Vorlesefehler suchen"), self._hoere_ab)
         self.sichern = knopf(t("Aufnahmen sichern …"), self._sichere)
-        self.layout_.addLayout(reihe(self.neu, self.abhoeren, self.sichern, None))
+        self.rauschen = knopf(t("Rauschen prüfen …"), self._rauschen)
+        self.layout_.addLayout(reihe(self.neu, self.abhoeren, None))
+        self.layout_.addLayout(reihe(self.rauschen, self.sichern, None))
         self.stand = text()
         self.layout_.addWidget(self.stand)
         self.befehl = Befehl()
@@ -218,6 +221,14 @@ class PruefSeite(Seite):
             self._pruefe()
         melde(self.stand, t("Alle Aufnahmen sind abgehört.") if gut
               else t("Fehlgeschlagen. Die Ausgabe unten zeigt den Grund."), gut)
+
+    def _rauschen(self) -> None:
+        self.spieler.stoppe()
+        dialog = RauschDialog(self, self.zustand.stil)
+        dialog.exec()
+        if dialog.geaendert:
+            self._pruefe()
+        dialog.deleteLater()
 
     def _sichere(self) -> None:
         ordner = QFileDialog.getExistingDirectory(self, t("Wohin sichern?"), str(Path.home()))
