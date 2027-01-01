@@ -104,6 +104,30 @@ AUSFAHRT = [
 KREUZ = ["Am {name} {r} halten Richtung {ort}.", "Am {name} auf die {nr} wechseln."]
 
 
+ZIEL = {  # Das Ziel steht allein, damit jeder Name ohne Beugung passt.
+    "de": ["Neues Ziel: {ziel}.", "{ziel}, noch {min} Minuten.", "Möchten Sie die Route starten, Ziel {ziel}?",
+           "Sie haben Ihr Ziel erreicht: {ziel}.", "{ziel} ist als Favorit gespeichert.",
+           "Zwischenziel {ziel} hinzugefügt."],
+    "en": ["New destination: {ziel}.", "{ziel}, {min} minutes to go.", "Would you like to start the route to {ziel}?",
+           "You have arrived: {ziel}.", "{ziel} has been saved as a favorite.", "Stopover added: {ziel}."],
+    "es": ["Nuevo destino: {ziel}.", "{ziel}, faltan {min} minutos.", "¿Desea iniciar la ruta, destino {ziel}?",
+           "Ha llegado a su destino: {ziel}.", "{ziel} se ha guardado en favoritos.", "Parada añadida: {ziel}."],
+    "fr": ["Nouvelle destination : {ziel}.", "{ziel}, encore {min} minutes.", "Voulez-vous démarrer l'itinéraire, destination {ziel} ?",
+           "Vous êtes arrivé : {ziel}.", "{ziel} est enregistré dans les favoris.", "Étape ajoutée : {ziel}."],
+    "it": ["Nuova destinazione: {ziel}.", "{ziel}, ancora {min} minuti.", "Vuole avviare il percorso, destinazione {ziel}?",
+           "Siete arrivati: {ziel}.", "{ziel} è salvato nei preferiti.", "Tappa aggiunta: {ziel}."],
+    "pt": ["Novo destino: {ziel}.", "{ziel}, faltam {min} minutos.", "Deseja iniciar a rota, destino {ziel}?",
+           "Você chegou: {ziel}.", "{ziel} foi salvo nos favoritos.", "Parada adicionada: {ziel}."],
+}
+
+
+def zielsaetze(ziele: list[str], sprache: str) -> list[str]:
+    zufall = random.Random(1)
+    liste = [v.format(ziel=ziel, min=zahlwort(zufall.randint(3, 59), sprache))
+             for v in ZIEL[sprache[:2]] for ziel in ziele]
+    return [satz[0].upper() + satz[1:] for satz in dict.fromkeys(liste)]
+
+
 def _deutsch(u: dict, zufall: random.Random) -> list[str]:
     from .texte import AUSFAHRTEN, ENTFERNUNGEN, ORTE
     orte = u["orte"] or ORTE

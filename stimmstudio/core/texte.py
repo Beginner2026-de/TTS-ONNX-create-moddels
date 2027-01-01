@@ -17,6 +17,7 @@ WOERTER_PRO_MINUTE = 130
 THEMEN = {
     "navigation": "Navigation",
     "umgebung": "Meine Umgebung",
+    "ziele": "Meine Ziele",
     "allgemein": "Allgemein",
     "dialog": "Gespräch",
     "service": "Service",
@@ -120,6 +121,8 @@ def vorschlaege(thema: str, sprache: str = "de_DE") -> list[str]:
         return navigationssaetze(sprache)
     if thema == "umgebung":
         return ortssaetze.saetze(karte.umgebung(), sprache)
+    if thema == "ziele":
+        return ortssaetze.zielsaetze(karte.ziele(), sprache)
     if thema == "eigene":
         return []
     if thema == "ausdruck":  # Die Stimme soll auch fragen und rufen lernen.
@@ -148,7 +151,7 @@ def passt(satz: str, laenge: str) -> bool:
     return von <= len(satz.split()) <= bis
 
 
-ANTEILE = {"navigation": 4, "umgebung": 6, "allgemein": 6, "dialog": 3, "service": 2,
+ANTEILE = {"navigation": 4, "umgebung": 6, "ziele": 2, "allgemein": 6, "dialog": 3, "service": 2,
            "ausdruck": 3}
 
 

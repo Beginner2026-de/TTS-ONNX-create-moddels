@@ -568,3 +568,15 @@ def test_satzlaenge_waehlen(fenster, stil):
     assert s._zeilen() and all(len(z.split()) >= 12 for z in s._zeilen())
     s.einfuegen.click()
     assert "keine weiteren Vorschläge" in s.meldung.text()
+
+
+def test_ziele_eintragen(fenster, stil, monkeypatch):
+    from stimmstudio.core import projekt
+    from stimmstudio.gui.umgebung import UmgebungDialog
+    monkeypatch.setattr(UmgebungDialog, "exec", lambda d: (d.ziele.setPlainText("Arbeit\nOma"), d.accept()))
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    s.thema.setCurrentIndex(s.thema.findData("ziele"))
+    s.einfuegen.click()
+    assert s.thema.currentData() == "ziele" and "Neues Ziel: Oma." in s._zeilen()

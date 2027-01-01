@@ -1,7 +1,9 @@
 """Fenster, das Straßen und Orte rund um eine Adresse holt."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QFormLayout, QLineEdit, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QDialog, QFormLayout, QLineEdit, QPlainTextEdit, QSpinBox, QVBoxLayout, QWidget,
+)
 
 from ..core import karte
 from ..sprache import t
@@ -36,6 +38,11 @@ class UmgebungDialog(QDialog):
             "Die Eingabe geht zur Suche an OpenStreetMap und wird nicht gespeichert. Die gefundenen "
             "Namen bleiben auf diesem PC und kommen nie auf GitHub.") +
             "<br>© OpenStreetMap contributors", "hinweis"))
+        aufbau.addWidget(text(t("Meine Ziele, eins pro Zeile:")))
+        self.ziele = QPlainTextEdit("\n".join(karte.ziele()))
+        self.ziele.setPlaceholderText(t("Zum Beispiel: Arbeit, Oma, Ostsee"))
+        self.ziele.setFixedHeight(96)
+        aufbau.addWidget(self.ziele)
         self.suchen = knopf(t("Orte suchen"), self._suche, "haupt")
         self.suchen.setDefault(True)
         self.loeschen = knopf(t("Löschen"), self._loesche)
@@ -81,6 +88,10 @@ class UmgebungDialog(QDialog):
     def _loesche(self) -> None:
         karte.vergiss()
         self._zeige()
+
+    def done(self, ergebnis: int) -> None:
+        karte.setze_ziele(self.ziele.toPlainText().splitlines())
+        super().done(ergebnis)
 
     def reject(self) -> None:
         if not self.arbeit:  # Der Abruf endet von selbst nach höchstens wenigen Minuten.

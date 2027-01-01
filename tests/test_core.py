@@ -67,7 +67,7 @@ def test_bearbeiten(sprache):
 
 
 def test_vorschlaege_sind_sprechbar():
-    for thema in set(texte.THEMEN) - {"umgebung", "eigene"}:
+    for thema in set(texte.THEMEN) - {"umgebung", "ziele", "eigene"}:
         zeilen = texte.vorschlaege(thema)
         assert len(zeilen) == len(set(zeilen)) > 200
         assert not [z for z in zeilen if any(c.isdigit() for c in z) or "|" in z]
@@ -304,7 +304,7 @@ def test_oberflaeche_folgt_einstellung_dann_system(monkeypatch):
 
 @pytest.mark.parametrize("sprache", projekt.SPRACHEN)
 def test_vorschlaege_in_jeder_sprache(sprache):
-    for thema in set(texte.THEMEN) - {"umgebung", "eigene"}:
+    for thema in set(texte.THEMEN) - {"umgebung", "ziele", "eigene"}:
         zeilen = texte.vorschlaege(thema, sprache)
         assert len(zeilen) == len(set(zeilen)) or thema != "navigation"
         assert len(set(zeilen)) > 100, thema
@@ -450,3 +450,14 @@ def test_satzlaenge():
     for laenge, von, bis in (("kurz", 1, 6), ("mittel", 7, 11), ("lang", 12, 999)):
         neu = [s for z in texte.mische("de_DE", 80, set(), laenge).values() for s in z]
         assert len(neu) == 80 and all(von <= len(s.split()) <= bis for s in neu)
+
+
+@pytest.mark.parametrize("sprache", projekt.SPRACHEN)
+def test_eigene_ziele(sprache):
+    assert texte.vorschlaege("ziele", sprache) == []
+    karte.setze_ziele(["  Oma ", "Ostsee", "", "Oma"])
+    saetze = texte.vorschlaege("ziele", sprache)
+    assert karte.ziele() == ["Oma", "Ostsee"] and len(saetze) == 12 and "Ostsee" in " ".join(saetze)
+    assert karte.umgebung() == {} and not any(texte.hinweise(s) for s in saetze)
+    karte.vergiss()
+    assert karte.ziele() == ["Oma", "Ostsee"]

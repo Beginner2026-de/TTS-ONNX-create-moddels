@@ -73,13 +73,15 @@ class TexteSeite(Seite):
 
     def _umgebung(self) -> None:
         UmgebungDialog(self).exec()
-        if karte.umgebung():
-            self.thema.setCurrentIndex(self.thema.findData("umgebung"))
+        da = [n for n, daten in (("umgebung", karte.umgebung()), ("ziele", karte.ziele())) if daten]
+        if da and self._offen not in da:
+            self.thema.setCurrentIndex(self.thema.findData(da[0]))
 
     def _vorschlagen(self) -> None:
-        if self._offen == "umgebung" and not karte.umgebung():
+        daten = {"umgebung": karte.umgebung, "ziele": karte.ziele}.get(self._offen)
+        if daten and not daten():
             self._umgebung()
-            if not karte.umgebung():
+            if not daten():
                 return
         vorhanden = set(self._alle()) | self._aufgenommen
         if self._offen == ALLE:

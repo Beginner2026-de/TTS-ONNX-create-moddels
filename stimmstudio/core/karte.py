@@ -106,19 +106,39 @@ def suche(adresse: str, umkreis: int = 25) -> dict:
     a = treffer[0].get("address", {})
     gegend = next((a[k] for k in ("city", "town", "village", "municipality", "county") if k in a),
                   treffer[0].get("name", ""))
-    daten = {"gegend": gegend, "umkreis": umkreis} | werte_aus(antwort["elements"], mitte)
+    daten = {"ziele": ziele(), "gegend": gegend, "umkreis": umkreis} | werte_aus(antwort["elements"], mitte)
     if not daten["strassen"] and not daten["orte"]:
         raise ValueError(t("In diesem Umkreis wurde nichts gefunden. Wähle einen größeren."))
     schreibe_json(pfade.KARTE, daten)
     return daten
 
 
-def umgebung() -> dict:
+def _gemerkt() -> dict:
     try:
         return lies_json(pfade.KARTE)
     except (OSError, ValueError):
         return {}
 
 
+def umgebung() -> dict:
+    """Geladene Straßen und Orte, leer, solange keine geladen sind."""
+    daten = _gemerkt()
+    return daten if "strassen" in daten else {}
+
+
+def ziele() -> list[str]:
+    """Eigene Ziele wie „Arbeit“ oder „Oma“."""
+    return _gemerkt().get("ziele", [])
+
+
+def setze_ziele(namen: list[str]) -> None:
+    sauber = list(dict.fromkeys(" ".join(n.split()) for n in namen if n.strip()))
+    if sauber != ziele():
+        schreibe_json(pfade.KARTE, _gemerkt() | {"ziele": sauber})
+
+
 def vergiss() -> None:
+    """Löscht die Umgebung. Die selbst eingetragenen Ziele bleiben."""
+    eigene = ziele()
     pfade.KARTE.unlink(missing_ok=True)
+    setze_ziele(eigene)

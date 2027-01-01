@@ -277,5 +277,8 @@
  "Kurz": "Short",
  "Mittel": "Medium",
  "Lang": "Long",
- "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "There are no more suggestions here. Choose another category or length."
+ "Hier gibt es keine weiteren Vorschläge. Wähle eine andere Kategorie oder Länge.": "There are no more suggestions here. Choose another category or length.",
+ "Meine Ziele": "My destinations",
+ "Meine Ziele, eins pro Zeile:": "My destinations, one per line:",
+ "Zum Beispiel: Arbeit, Oma, Ostsee": "For example: work, grandma, the seaside"
 }
