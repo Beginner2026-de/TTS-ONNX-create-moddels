@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from ... import pfade
-from ...core import audio, einstellungen, erkennung, markierung
+from ...core import audio, einstellungen, erkennung, markierung, texte
 from ...core.projekt import Clip
 from ...sprache import t
 from .. import ton
@@ -75,6 +75,7 @@ class AufnahmeSeite(Seite):
         self.stellen: list[markierung.Stelle] = []
         self.clip: Clip | None = None  # None: neuer Satz ohne Aufnahme
         self.satz = ""
+        self.auffaellige: list[Clip] | None = None  # None: normal aufnehmen, sonst Liste aus „Prüfen“
         self._wartet = False  # Springt weiter, sobald die Erkennung den Satz bestätigt.
         self.auswahl = QComboBox()
         self.auswahl.activated.connect(self._gewaehlt)
@@ -89,7 +90,7 @@ class AufnahmeSeite(Seite):
         self.layout_.addWidget(self.pegel)
         self.aufnehmen = knopf(t("Aufnehmen"), self._umschalten, "aufnahme")
         self.anhoeren = knopf(t("Anhören"), self._spiele)
-        self.naechster = knopf(t("Nächster Satz"), self._naechster, "haupt")
+        self.naechster = knopf(t("Nächster Satz"), self._weiter, "haupt")
         self.layout_.addLayout(reihe(self.aufnehmen, self.anhoeren, None, self.naechster))
         self.automatisch = QCheckBox(t("Nach einer guten Aufnahme gleich zum nächsten Satz"))
         self.automatisch.setChecked(einstellungen.lies("automatisch_weiter", False))
@@ -134,7 +135,10 @@ class AufnahmeSeite(Seite):
         self.taste.lade()
         self.zuhoerer.starte(self.zustand.stil.sprache)
         clip, self.zustand.clip = self.zustand.clip, None
+        rest, self.zustand.auffaellige = self.zustand.auffaellige, []
+        self.auffaellige = None
         if clip and clip.ordner.exists() and clip.stil == self.zustand.stil:
+            self.auffaellige = rest
             self._oeffne(clip, clip.text)
         else:
             self._naechster()
@@ -154,7 +158,20 @@ class AufnahmeSeite(Seite):
         stelle = clips[::-1].index(self.clip) + 1 if self.clip in clips else 0
         self.auswahl.setCurrentIndex(stelle)
 
+    def _weiter(self) -> None:
+        """Zum nächsten offenen Satz, oder beim Prüfen zur nächsten auffälligen Aufnahme."""
+        if self.auffaellige is None:
+            self._naechster()
+            return
+        while self.auffaellige:
+            clip = self.auffaellige.pop(0)
+            if clip.audio.exists():
+                self._oeffne(clip, clip.text)
+                return
+        self.gehe_zu.emit("Prüfen")
+
     def _gewaehlt(self, stelle: int) -> None:
+        self.auffaellige = None  # Wer selbst auswählt, verlässt die Liste aus „Prüfen“.
         clip = self.auswahl.itemData(stelle)
         self._naechster() if clip is None else self._oeffne(clip, clip.text)
 
@@ -179,6 +196,10 @@ class AufnahmeSeite(Seite):
         self.verstanden.setVisible(False)
         self.anhoeren.setEnabled(da)
         self.naechster.setEnabled(da)
+        self.naechster.setText(
+            t("Nächster Satz") if self.auffaellige is None
+            else t("Nächste auffällige ({anzahl})", anzahl=len(self.auffaellige)) if self.auffaellige
+            else t("Zurück zu „Prüfen“"))
         self.aufnehmen.setEnabled(bool(self.satz))
         self.aufnehmen.setText(t("Neu aufnehmen") if da else t("Aufnehmen"))
         if da:
@@ -187,6 +208,7 @@ class AufnahmeSeite(Seite):
             self._zeige_fehler()
             if erkennung.gehoert(self.clip) is None:
                 self.zuhoerer.frage(self.clip)
+            self._melde_behoben()
         self.stand_geaendert.emit()
 
     def _zeige_fehler(self) -> None:
@@ -199,6 +221,14 @@ class AufnahmeSeite(Seite):
         self._zeige_verstanden()
         funde = list(dict.fromkeys(b.probleme + [s.hinweis for s in self.stellen]))
         melde(self.meldung, " ".join(funde) or t("Gut, {dauer} Sekunden. Zum Zuschneiden einen Bereich in der Wellenform markieren.", dauer=komma(b.dauer)), not funde)
+
+    def _melde_behoben(self) -> None:
+        """Streicht die Aufnahme aus der Liste in „Prüfen“, sobald nichts mehr auffällt."""
+        geprueft = erkennung.aktiv() is None or erkennung.gehoert(self.clip) is not None
+        if (self.auffaellige is not None and geprueft and not self.stellen
+                and not texte.hinweise(self.clip.text)
+                and not audio.bewerte_datei(self.clip.audio).probleme):
+            self.zustand.clip_gut.emit(self.clip)
 
     def _zeige_verstanden(self) -> None:
         """Was die Erkennung gehört hat. Markiert ist, was so nicht im Text steht."""
@@ -220,11 +250,13 @@ class AufnahmeSeite(Seite):
             if not clip.audio.exists() or erkennung.gehoert(clip) is None:
                 return  # Ergebnis einer älteren Fassung, die neue wird noch geprüft
             self._zeige_fehler()
+            self._melde_behoben()
             if self._wartet:
                 self._wartet = False
                 if self.stellen:
                     melde(self.meldung, self.meldung.text() + " " + t(
-                        "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter."), False)
+                        "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.",
+                        knopf=self.naechster.text()), False)
                 else:
                     self._springe()
         elif any(s.art == "wort" for s in markierung.finde(clip)):
@@ -239,7 +271,9 @@ class AufnahmeSeite(Seite):
 
     def _springe(self) -> None:
         nummer = self.clip.nummer
-        self._naechster()
+        self._weiter()
+        if self.auffaellige is not None:
+            return  # Dort steht schon, was an der nächsten Aufnahme auffällt.
         melde(self.meldung, t(
             "Aufnahme {nummer} ist gut. Weiter mit: {taste}", nummer=nummer, taste=self.taste.name), True)
 
@@ -276,7 +310,8 @@ class AufnahmeSeite(Seite):
             melde(self.meldung, " ".join(b.probleme), False)
         elif self.stellen:
             pass  # _zeige_fehler hat sie schon gemeldet
-        elif self.automatisch.isChecked() and self.zustand.stil.offene_texte():
+        elif self.automatisch.isChecked() and (
+                self.auffaellige is not None or self.zustand.stil.offene_texte()):
             if erkennung.aktiv():
                 self._wartet = True
                 melde(self.meldung, t("Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …"))
@@ -312,7 +347,7 @@ class AufnahmeSeite(Seite):
         if QMessageBox.question(self, "Stimmstudio", frage) == QMessageBox.StandardButton.Yes:
             self.spieler.stoppe()
             shutil.rmtree(self.clip.ordner)
-            self._naechster()
+            self._weiter()
 
     def verlasse(self) -> None:
         if self.rekorder.laeuft:

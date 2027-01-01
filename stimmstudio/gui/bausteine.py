@@ -16,12 +16,14 @@ class Zustand(QObject):
     """Gewählte Person und gewählter Sprechstil, gemeinsam für alle Seiten."""
 
     geaendert = Signal()
+    clip_gut = Signal(object)  # eine auffällige Aufnahme ist jetzt fehlerfrei
 
     def __init__(self) -> None:
         super().__init__()
         self.person: Person | None = None
         self.stil: Stil | None = None
         self.clip: Clip | None = None  # soll als Nächstes zum Bearbeiten geöffnet werden
+        self.auffaellige: list[Clip] = []  # kommen danach an die Reihe
 
     def waehle(self, person: Person | None, stil: Stil | None = None) -> None:
         if (person, stil) != (self.person, self.stil):

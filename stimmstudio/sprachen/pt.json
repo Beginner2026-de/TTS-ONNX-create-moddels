@@ -245,12 +245,14 @@
  "Taste: {taste}": "Tecla: {taste}",
  "Taste drücken …": "Pressione uma tecla …",
  "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "A gravação {nummer} está boa. Continue com: {taste}",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter.": "Grave a frase de novo. Se estiver certa, continue com “Próxima frase”.",
  "Der Text konnte nicht geprüft werden. Bitte selbst anhören.": "Não foi possível verificar o texto. Ouça você mesmo a gravação.",
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "O áudio está bom. Agora verificando se o texto confere …",
  "Verstanden:": "Entendido:",
  "wird geprüft …": "verificando …",
  "nichts": "nada",
  "Neu prüfen": "Verificar de novo",
- "Seit der letzten Prüfung hat sich etwas geändert.": "Algo mudou desde a última verificação."
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Algo mudou desde a última verificação.",
+ "Nächste auffällige ({anzahl})": "Próxima a verificar ({anzahl})",
+ "Zurück zu „Prüfen“": "Voltar para “Verificar”",
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Grave a frase de novo. Se estiver certa, continue com “{knopf}”."
 }

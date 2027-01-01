@@ -245,12 +245,14 @@
  "Taste: {taste}": "Tasto: {taste}",
  "Taste drücken …": "Premi un tasto …",
  "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "La registrazione {nummer} è buona. Continua con: {taste}",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter.": "Registra di nuovo la frase. Se suona bene, continua con «Frase successiva».",
  "Der Text konnte nicht geprüft werden. Bitte selbst anhören.": "Non è stato possibile controllare il testo. Ascolta tu.",
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "L'audio è buono. Ora si controlla se il testo corrisponde …",
  "Verstanden:": "Capito:",
  "wird geprüft …": "controllo in corso …",
  "nichts": "niente",
  "Neu prüfen": "Controlla di nuovo",
- "Seit der letzten Prüfung hat sich etwas geändert.": "Qualcosa è cambiato dall'ultimo controllo."
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Qualcosa è cambiato dall'ultimo controllo.",
+ "Nächste auffällige ({anzahl})": "Prossima da controllare ({anzahl})",
+ "Zurück zu „Prüfen“": "Torna a «Controllo»",
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Registra di nuovo la frase. Se suona bene, continua con «{knopf}»."
 }

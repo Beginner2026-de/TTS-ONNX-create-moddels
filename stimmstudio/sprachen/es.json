@@ -245,12 +245,14 @@
  "Taste: {taste}": "Tecla: {taste}",
  "Taste drücken …": "Pulsa una tecla …",
  "Aufnahme {nummer} ist gut. Weiter mit: {taste}": "La grabación {nummer} es buena. Continúa con: {taste}",
- "Nimm den Satz neu auf. Klingt er richtig, geht es mit „Nächster Satz“ weiter.": "Graba la frase de nuevo. Si suena bien, continúa con «Frase siguiente».",
  "Der Text konnte nicht geprüft werden. Bitte selbst anhören.": "No se ha podido comprobar el texto. Escúchalo tú.",
  "Der Ton ist gut. Jetzt wird geprüft, ob der Text stimmt …": "El audio es bueno. Ahora se comprueba si el texto coincide …",
  "Verstanden:": "Entendido:",
  "wird geprüft …": "comprobando …",
  "nichts": "nada",
  "Neu prüfen": "Revisar de nuevo",
- "Seit der letzten Prüfung hat sich etwas geändert.": "Algo ha cambiado desde la última revisión."
+ "Seit der letzten Prüfung hat sich etwas geändert.": "Algo ha cambiado desde la última revisión.",
+ "Nächste auffällige ({anzahl})": "Siguiente por revisar ({anzahl})",
+ "Zurück zu „Prüfen“": "Volver a «Revisar»",
+ "Nimm den Satz neu auf. Klingt er richtig, geht es mit „{knopf}“ weiter.": "Graba la frase de nuevo. Si suena bien, continúa con «{knopf}»."
 }

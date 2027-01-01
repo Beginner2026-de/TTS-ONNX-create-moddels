@@ -425,3 +425,44 @@ def test_pruefen_startet_nur_einmal_von_selbst(app, fenster, stil, sprache, monk
     fenster.zustand.waehle(person, person.neuer_stil("Anders", "de_DE"))  # anderer Stil: neu prüfen
     fenster.oeffne(nummer)
     fertig(3)
+
+
+def test_auffaellige_nacheinander_verbessern(app, fenster, stil, sprache, monkeypatch):
+    from stimmstudio.core import projekt
+    samples, rate = sprache
+    hart = samples.copy()
+    hart[: rate // 2] = 0
+    neu, aktiv = [], []
+    monkeypatch.setattr(ton.Rekorder, "laeuft", property(lambda self: bool(aktiv)))
+    monkeypatch.setattr(ton.Rekorder, "starte", lambda self: aktiv.append(1) or True)
+    monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or neu.pop(0))
+    for satz, ton_ in (("Eins.", hart), ("Zwei.", samples), ("Drei.", hart), ("Vier.", hart)):
+        clip = stil.neuer_clip(satz)
+        audio.schreibe(clip.original, ton_, rate)
+        audio.schreibe(clip.audio, ton_, rate)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    p, a = seite(fenster, "Prüfen"), seite(fenster, "Aufnahme")
+    a.automatisch.setChecked(True)
+    fenster.oeffne(fenster.seiten.index(p))
+    warte_auf(app, lambda: p.liste.count() == 3 and p.neu.isEnabled())
+
+    p.liste.itemDoubleClicked.emit(p.liste.item(1))  # in der Mitte anfangen
+    assert a.clip.nummer == "0003" and a.naechster.text() == "Nächste auffällige (2)"
+    neu += [hart, samples]
+    a._umschalten()
+    a._umschalten()
+    assert a.clip.nummer == "0003"  # noch abgeschnitten: hierbleiben
+    a._umschalten()
+    a._umschalten()
+    assert a.clip.nummer == "0004" and "abgeschnitten" in a.meldung.text()
+    a.naechster.click()  # so lassen und weiter
+    assert a.clip.nummer == "0001" and a.naechster.text() == "Zurück zu „Prüfen“"
+    neu += [samples]
+    a._umschalten()
+    a._umschalten()
+    assert fenster.stapel.currentWidget() is p
+    assert [p.liste.item(i).text()[:4] for i in range(p.liste.count())] == ["0004"]
+    assert p.meldung.text().startswith("3 von 4") and not p.stand.text()
+
+    fenster.oeffne(fenster.seiten.index(a))  # über die Leiste: wieder normal aufnehmen
+    assert a.auffaellige is None and a.clip is None and a.naechster.text() == "Nächster Satz"

@@ -54,6 +54,9 @@ class PruefSeite(Seite):
         self.arbeit: Arbeit | None = None
         self.sicherung: Arbeit | None = None
         self.genug = False
+        self.hinweise: dict[projekt.Clip, list[str]] = {}
+        self.daten: training.Datenpruefung | None = None
+        self.zustand.clip_gut.connect(self._behoben)
         self.geprueft: tuple[projekt.Stil, dict] | None = None  # Stil und Stand der letzten Prüfung
 
     def zeige(self) -> None:
@@ -85,32 +88,15 @@ class PruefSeite(Seite):
         if stil != self.zustand.stil:
             QTimer.singleShot(0, self._pruefe)
             return
-        self.geprueft = stil, stand
-        self.liste.clear()
-        hinweise: dict[projekt.Clip, list[str]] = {}
+        self.geprueft, self.daten = (stil, stand), p
+        self.hinweise = hinweise = {}
         for clip, funde in p.probleme + p.warnungen:
             hinweise.setdefault(clip, []).extend(funde)
         for fund in verlesen:
             hinweise.setdefault(fund.clip, []).append(
                 t("Vielleicht verlesen. Text: „{text}“ Verstanden: „{gehoert}“",
                   text=fund.clip.text, gehoert=fund.gehoert))
-        for clip in sorted(hinweise, key=lambda c: c.nummer):
-            self._eintrag(clip, " ".join(hinweise[clip]))
-        self.liste.setVisible(self.liste.count() > 0)
-        gesamt = len(p.gut) + len(p.probleme)
-        self.genug = gesamt >= training.MIN_CLIPS
-        auffaellig = len(hinweise)
-        saetze = [t("{gut} von {gesamt} Aufnahmen sind ohne Auffälligkeit.",
-                    gut=gesamt - auffaellig, gesamt=gesamt)]
-        if auffaellig:
-            saetze.append(t("{anzahl} bitte anhören.", anzahl=auffaellig))
-        saetze.append(t("Zusammen {minuten} Minuten.", minuten=komma(p.minuten)))
-        if not self.genug:
-            saetze.append(t("Zum Starten braucht es mindestens {anzahl}, für eine gute Stimme "
-                            "etwa 60 Minuten.", anzahl=training.MIN_CLIPS))
-        elif p.minuten < 30:
-            saetze.append(t("Für einen Probelauf reicht das. Eine gute Stimme braucht etwa 60 Minuten."))
-        melde(self.meldung, " ".join(saetze), p.startklar and not auffaellig)
+        self._fuelle()
         if not self.befehl.laeuft:
             self.abhoeren.setEnabled(offen > 0)
             modell = erkennung.aktiv()
@@ -123,6 +109,33 @@ class PruefSeite(Seite):
                 self.abhoeren.setText(t("Vorlesefehler suchen (lädt einmalig {mb} MB)", mb=mb))
         self.stand_geaendert.emit()
 
+    def _behoben(self, clip: projekt.Clip) -> None:
+        """Nimmt eine verbesserte Aufnahme ohne neue Prüfung aus der Liste."""
+        if self.geprueft and self.hinweise.pop(clip, None):
+            self.geprueft[1][clip] = _stand(clip.stil)[clip]
+            self._fuelle()
+
+    def _fuelle(self) -> None:
+        p = self.daten
+        self.liste.clear()
+        for clip in sorted(self.hinweise, key=lambda c: c.nummer):
+            self._eintrag(clip, " ".join(self.hinweise[clip]))
+        self.liste.setVisible(self.liste.count() > 0)
+        gesamt = len(p.gut) + len(p.probleme)
+        self.genug = gesamt >= training.MIN_CLIPS
+        auffaellig = len(self.hinweise)
+        saetze = [t("{gut} von {gesamt} Aufnahmen sind ohne Auffälligkeit.",
+                    gut=gesamt - auffaellig, gesamt=gesamt)]
+        if auffaellig:
+            saetze.append(t("{anzahl} bitte anhören.", anzahl=auffaellig))
+        saetze.append(t("Zusammen {minuten} Minuten.", minuten=komma(p.minuten)))
+        if not self.genug:
+            saetze.append(t("Zum Starten braucht es mindestens {anzahl}, für eine gute Stimme "
+                            "etwa 60 Minuten.", anzahl=training.MIN_CLIPS))
+        elif p.minuten < 30:
+            saetze.append(t("Für einen Probelauf reicht das. Eine gute Stimme braucht etwa 60 Minuten."))
+        melde(self.meldung, " ".join(saetze), self.genug and not auffaellig)
+
     def _eintrag(self, clip, inhalt: str) -> None:
         eintrag = QListWidgetItem(f"{clip.nummer}  {inhalt}")
         eintrag.setData(Qt.ItemDataRole.UserRole, clip)
@@ -134,7 +147,11 @@ class PruefSeite(Seite):
             self.spieler.spiele(clip.audio)
 
     def _bearbeite(self, eintrag: QListWidgetItem) -> None:
-        self.zustand.clip = eintrag.data(Qt.ItemDataRole.UserRole)
+        """Öffnet die Aufnahme. Die übrigen Auffälligen folgen, zuerst die darunter."""
+        stelle = self.liste.row(eintrag)
+        clips = [self.liste.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.liste.count())]
+        self.zustand.clip = clips[stelle]
+        self.zustand.auffaellige = clips[stelle + 1:] + clips[:stelle]
         self.gehe_zu.emit("Aufnahme")
 
     def _hoere_ab(self) -> None:
