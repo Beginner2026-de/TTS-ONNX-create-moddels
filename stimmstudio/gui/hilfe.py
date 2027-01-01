@@ -119,7 +119,8 @@ HILFE: dict[str, list[tuple[str, str]]] = {
     "Prüfen": [
         ("Farben der Leiste",
          "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und "
-         "übersprungen. Orange: bitte anhören. Grau: noch offen."),
+         "übersprungen. Orange: bitte anhören. Grau: noch nicht geprüft. Lila: geplanter Satz, den "
+         "du noch sprechen musst. Halte die Maus auf ein Feld, dann siehst du den Satz."),
         ("Neu prüfen",
          "Prüft Länge, Lautstärke und Rauschen. Unveränderte Aufnahmen werden übersprungen."),
         ("Vorlesefehler suchen",

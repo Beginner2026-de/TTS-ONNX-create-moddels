@@ -289,7 +289,6 @@
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frases muy parecidas, solo una palabra distinta de otras tres: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Carpetas vacías sin grabación: {anzahl}",
  "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "¿Eliminarlas? Todas tus grabaciones se conservan.",
- "noch offen": "pendientes",
  "schon früher geprüft, übersprungen": "ya revisadas, omitidas",
  "gerade geprüft": "recién revisadas",
  "auffällig": "llamativas",
@@ -341,7 +340,6 @@
  "Macht gleichmäßiges Rauschen leiser. Ein ruhiger Raum ist besser als nachträgliches Filtern.": "Reduce el ruido constante. Una habitación tranquila es mejor que filtrar después.",
  "Bringt eine zu leise oder zu laute Aufnahme auf die passende Lautstärke.": "Ajusta al volumen adecuado una grabación demasiado baja o alta.",
  "Macht alle Bearbeitungen rückgängig. Die erste Fassung bleibt immer gespeichert.": "Deshace todos los cambios. La primera versión siempre se conserva.",
- "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch offen.": "Cada casilla es una grabación. Verde: recién revisada. Azul: ya revisada antes y omitida. Naranja: escúchala. Gris: pendiente.",
  "Prüft Länge, Lautstärke und Rauschen. Unveränderte Aufnahmen werden übersprungen.": "Revisa duración, volumen y ruido. Las grabaciones sin cambios se omiten.",
  "Die Spracherkennung hört neue Aufnahmen ab und meldet, wo Text und Gesprochenes nicht passen. Sie kann sich irren, hör selbst nach.": "El reconocimiento escucha las grabaciones nuevas e indica dónde no coinciden texto y voz. Puede equivocarse, compruébalo tú.",
  "Speichert alle Aufnahmen und Texte als ZIP-Datei. Am besten auf ein anderes Laufwerk, denn neu einsprechen dauert lange.": "Guarda todas las grabaciones y textos en un archivo ZIP. Mejor en otra unidad, porque volver a grabar lleva mucho tiempo.",
@@ -384,5 +382,8 @@
  "Das Training ist fertig. Soll die Stimme noch weiter lernen? Wähle oben „Mein Modell weiter trainieren“ und starte.": "El entrenamiento ha terminado. ¿Debe seguir aprendiendo la voz? Elige arriba «Seguir entrenando mi modelo» e inicia.",
  "Es gibt schon ein Training. Wieder beim Grundmodell beginnen? Die alten Speicherstände bleiben erhalten.": "Ya hay un entrenamiento. ¿Empezar otra vez desde el modelo base? Los puntos guardados anteriores se conservan.",
  "Mein Modell weiter trainieren": "Seguir entrenando mi modelo",
- "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Aparece en la misma lista después del primer entrenamiento. La voz sigue aprendiendo desde su último estado, también con grabaciones nuevas. Las épocas vuelven a contar desde cero y se suman."
+ "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Aparece en la misma lista después del primer entrenamiento. La voz sigue aprendiendo desde su último estado, también con grabaciones nuevas. Las épocas vuelven a contar desde cero y se suman.",
+ "noch nicht geprüft": "sin revisar",
+ "noch zu sprechen": "por grabar",
+ "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch nicht geprüft. Lila: geplanter Satz, den du noch sprechen musst. Halte die Maus auf ein Feld, dann siehst du den Satz.": "Cada casilla es una grabación. Verde: recién revisada. Azul: ya revisada antes y omitida. Naranja: escúchala. Gris: sin revisar. Lila: frase prevista que aún debes grabar. Pasa el ratón por una casilla para ver su frase."
 }

@@ -289,7 +289,6 @@
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Very similar sentences, only one word different from three others: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Empty folders without a recording: {anzahl}",
  "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remove these? All your recordings are kept.",
- "noch offen": "still open",
  "schon früher geprüft, übersprungen": "checked earlier, skipped",
  "gerade geprüft": "just checked",
  "auffällig": "to review",
@@ -341,7 +340,6 @@
  "Macht gleichmäßiges Rauschen leiser. Ein ruhiger Raum ist besser als nachträgliches Filtern.": "Makes steady noise quieter. A quiet room is better than filtering afterwards.",
  "Bringt eine zu leise oder zu laute Aufnahme auf die passende Lautstärke.": "Brings a recording that is too quiet or too loud to the right volume.",
  "Macht alle Bearbeitungen rückgängig. Die erste Fassung bleibt immer gespeichert.": "Undoes all edits. The first version is always kept.",
- "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch offen.": "Each box is one recording. Green: just checked. Blue: checked earlier and skipped. Orange: please listen. Grey: still open.",
  "Prüft Länge, Lautstärke und Rauschen. Unveränderte Aufnahmen werden übersprungen.": "Checks length, volume and noise. Unchanged recordings are skipped.",
  "Die Spracherkennung hört neue Aufnahmen ab und meldet, wo Text und Gesprochenes nicht passen. Sie kann sich irren, hör selbst nach.": "Speech recognition listens to new recordings and reports where text and speech differ. It can be wrong, so listen yourself.",
  "Speichert alle Aufnahmen und Texte als ZIP-Datei. Am besten auf ein anderes Laufwerk, denn neu einsprechen dauert lange.": "Saves all recordings and texts as a ZIP file. Use another drive if you can, because recording again takes long.",
@@ -384,5 +382,8 @@
  "Das Training ist fertig. Soll die Stimme noch weiter lernen? Wähle oben „Mein Modell weiter trainieren“ und starte.": "Training is finished. Should the voice learn more? Choose “Train my model further” above and start.",
  "Es gibt schon ein Training. Wieder beim Grundmodell beginnen? Die alten Speicherstände bleiben erhalten.": "There is already a training. Start from the base model again? The old save points are kept.",
  "Mein Modell weiter trainieren": "Train my model further",
- "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Appears in the same list once you have trained. The voice then keeps learning from its latest state, also with new recordings. Epochs count from zero again and are added on top."
+ "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Appears in the same list once you have trained. The voice then keeps learning from its latest state, also with new recordings. Epochs count from zero again and are added on top.",
+ "noch nicht geprüft": "not checked yet",
+ "noch zu sprechen": "still to record",
+ "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch nicht geprüft. Lila: geplanter Satz, den du noch sprechen musst. Halte die Maus auf ein Feld, dann siehst du den Satz.": "Each box is one recording. Green: just checked. Blue: checked earlier and skipped. Orange: please listen. Grey: not checked yet. Purple: planned sentence you still have to record. Hover over a box to see its sentence."
 }

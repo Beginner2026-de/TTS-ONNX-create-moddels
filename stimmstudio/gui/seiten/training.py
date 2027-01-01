@@ -12,7 +12,7 @@ from ...core import erkennung, grundmodelle, projekt, sicherung, training
 from ...sprache import t
 from .. import ton
 from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
-from ..leiste import AUFFAELLIG, BEKANNT, NEU, OFFEN, Pruefleiste
+from ..leiste import AUFFAELLIG, BEKANNT, FEHLT, NEU, OFFEN, Pruefleiste
 
 
 def _stand(stil: projekt.Stil) -> dict[projekt.Clip, tuple]:
@@ -68,8 +68,19 @@ class PruefSeite(Seite):
         """Prüft nur beim ersten Öffnen von selbst, danach auf Knopfdruck."""
         if self.geprueft is None or self.geprueft[0] != self.zustand.stil:
             self._pruefe()
-        elif self.geprueft[1] != _stand(self.zustand.stil):
+            return
+        if self.geprueft[1] != _stand(self.zustand.stil):
             melde(self.stand, t("Seit der letzten Prüfung hat sich etwas geändert."))
+        if self.neu.isEnabled() and not self.befehl.laeuft:  # sonst zeigt sie den Fortschritt
+            self._zeige_leiste()  # Der Textplan kann gewachsen sein.
+
+    def _setze_leiste(self, stand: dict[projekt.Clip, int]) -> None:
+        """Ein Feld je Aufnahme, dahinter die geplanten Sätze ohne Aufnahme."""
+        texte = {clip: clip.text for clip in stand}
+        vorhanden = set(texte.values())
+        fehlt = [satz for satz in self.zustand.stil.offene_texte() if satz not in vorhanden]
+        self.leiste.setze([*stand.values(), *[FEHLT] * len(fehlt)],
+                          [f"{clip.nummer}  {satz}" for clip, satz in texte.items()] + fehlt)
 
     def _pruefe(self) -> None:
         if self.arbeit and self.arbeit.isRunning():
@@ -80,7 +91,7 @@ class PruefSeite(Seite):
         self.genug = False
         melde(self.meldung, t("Prüfe …"))
         stil = self.zustand.stil
-        self.leiste.setze([OFFEN] * len(stil.clips()))
+        self._setze_leiste(dict.fromkeys(stil.clips(), OFFEN))
 
         def pruefe() -> tuple:
             stand = _stand(stil)
@@ -133,11 +144,14 @@ class PruefSeite(Seite):
             self._neu.add(clip)
             self._fuelle()
 
+    def _zeige_leiste(self) -> None:
+        self._setze_leiste({
+            clip: AUFFAELLIG if clip in self.hinweise else NEU if clip in self._neu else BEKANNT
+            for clip in self.geprueft[1]})
+
     def _fuelle(self) -> None:
         p = self.daten
-        self.leiste.setze([
-            AUFFAELLIG if clip in self.hinweise else NEU if clip in self._neu else BEKANNT
-            for clip in self.geprueft[1]])
+        self._zeige_leiste()
         self.liste.clear()
         for clip in sorted(self.hinweise, key=lambda c: c.nummer):
             self._eintrag(clip, " ".join(self.hinweise[clip]))
@@ -182,7 +196,7 @@ class PruefSeite(Seite):
         self._neu.clear()
         offen = set(erkennung.offene(stil)) if erkennung.aktiv() else set(stil.clips())
         self._abgehoerte = stil.clips()
-        self.leiste.setze([OFFEN if clip in offen else BEKANNT for clip in self._abgehoerte])
+        self._setze_leiste({clip: OFFEN if clip in offen else BEKANNT for clip in self._abgehoerte})
         melde(self.stand, t("Spracherkennung startet …"))
         self.befehl.cli("pruefe-texte", stil.ordner.parent.name, stil.ordner.name)
 

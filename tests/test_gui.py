@@ -718,6 +718,24 @@ def test_leiste_zeigt_geprueft_und_uebersprungen(app, fenster, stil, sprache, mo
     warte_auf(app, lambda: p.leiste.stand == [NEU, AUFFAELLIG, NEU] and p.neu.isEnabled())
 
 
+def test_leiste_zeigt_was_noch_zu_sprechen_ist(app, fenster, stil, sprache):
+    from stimmstudio.core import projekt
+    from stimmstudio.gui.leiste import FEHLT, NEU, OFFEN
+    audio.schreibe(stil.neuer_clip("Eins.").audio, *sprache)
+    stil.setze_textplan(["Eins.", "Zwei.", "Drei."])
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    p = seite(fenster, "Prüfen")
+    fenster.oeffne(fenster.seiten.index(p))
+    assert p.leiste.stand == [OFFEN, FEHLT, FEHLT]
+    warte_auf(app, lambda: p.geprueft and p.neu.isEnabled())
+    assert p.leiste.stand == [NEU, FEHLT, FEHLT]
+    assert p.leiste._felder.texte == ["0001  Eins.", "Zwei.", "Drei."]
+    assert "2 noch zu sprechen" in p.leiste._legende.text()
+    stil.setze_textplan(["Eins.", "Zwei.", "Drei.", "Vier."])  # ohne neue Prüfung
+    p.zeige()
+    assert p.leiste.stand == [NEU, FEHLT, FEHLT, FEHLT]
+
+
 def test_hilfe_erklaert_jede_seite(app, fenster, stil):
     from stimmstudio.core import projekt
     from stimmstudio.gui.hilfe import HILFE

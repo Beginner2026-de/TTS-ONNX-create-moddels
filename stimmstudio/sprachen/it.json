@@ -289,7 +289,6 @@
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frasi molto simili, solo una parola diversa da altre tre: {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Cartelle vuote senza registrazione: {anzahl}",
  "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Rimuoverle? Tutte le tue registrazioni restano.",
- "noch offen": "da fare",
  "schon früher geprüft, übersprungen": "già controllate, saltate",
  "gerade geprüft": "appena controllate",
  "auffällig": "da rivedere",
@@ -341,7 +340,6 @@
  "Macht gleichmäßiges Rauschen leiser. Ein ruhiger Raum ist besser als nachträgliches Filtern.": "Attenua il rumore costante. Una stanza silenziosa è meglio di un filtro successivo.",
  "Bringt eine zu leise oder zu laute Aufnahme auf die passende Lautstärke.": "Porta al volume giusto una registrazione troppo bassa o troppo alta.",
  "Macht alle Bearbeitungen rückgängig. Die erste Fassung bleibt immer gespeichert.": "Annulla tutte le modifiche. La prima versione resta sempre salvata.",
- "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch offen.": "Ogni casella è una registrazione. Verde: appena controllata. Blu: già controllata e saltata. Arancione: da ascoltare. Grigio: ancora aperta.",
  "Prüft Länge, Lautstärke und Rauschen. Unveränderte Aufnahmen werden übersprungen.": "Controlla durata, volume e rumore. Le registrazioni invariate vengono saltate.",
  "Die Spracherkennung hört neue Aufnahmen ab und meldet, wo Text und Gesprochenes nicht passen. Sie kann sich irren, hör selbst nach.": "Il riconoscimento ascolta le nuove registrazioni e segnala dove testo e voce non coincidono. Può sbagliare, ascolta tu stesso.",
  "Speichert alle Aufnahmen und Texte als ZIP-Datei. Am besten auf ein anderes Laufwerk, denn neu einsprechen dauert lange.": "Salva tutte le registrazioni e i testi in un file ZIP. Meglio su un’altra unità, perché registrare di nuovo richiede molto tempo.",
@@ -384,5 +382,8 @@
  "Das Training ist fertig. Soll die Stimme noch weiter lernen? Wähle oben „Mein Modell weiter trainieren“ und starte.": "L’addestramento è finito. La voce deve imparare ancora? Scegli in alto «Continua ad addestrare il mio modello» e avvia.",
  "Es gibt schon ein Training. Wieder beim Grundmodell beginnen? Die alten Speicherstände bleiben erhalten.": "C’è già un addestramento. Ripartire dal modello di base? I vecchi salvataggi restano.",
  "Mein Modell weiter trainieren": "Continua ad addestrare il mio modello",
- "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Compare nello stesso elenco dopo il primo addestramento. La voce continua a imparare dal suo ultimo stato, anche con nuove registrazioni. Le epoche ripartono da zero e si aggiungono."
+ "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Compare nello stesso elenco dopo il primo addestramento. La voce continua a imparare dal suo ultimo stato, anche con nuove registrazioni. Le epoche ripartono da zero e si aggiungono.",
+ "noch nicht geprüft": "non ancora controllate",
+ "noch zu sprechen": "da registrare",
+ "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch nicht geprüft. Lila: geplanter Satz, den du noch sprechen musst. Halte die Maus auf ein Feld, dann siehst du den Satz.": "Ogni casella è una registrazione. Verde: appena controllata. Blu: già controllata e saltata. Arancione: da ascoltare. Grigio: non ancora controllata. Viola: frase prevista ancora da registrare. Passa il mouse su una casella per vedere la frase."
 }

@@ -289,7 +289,6 @@
  "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Phrases très proches, un seul mot différent de trois autres : {anzahl}",
  "Leere Ordner ohne Aufnahme: {anzahl}": "Dossiers vides sans enregistrement : {anzahl}",
  "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Les supprimer ? Tous tes enregistrements sont conservés.",
- "noch offen": "à faire",
  "schon früher geprüft, übersprungen": "déjà vérifiés, ignorés",
  "gerade geprüft": "vérifiés à l'instant",
  "auffällig": "à revoir",
@@ -341,7 +340,6 @@
  "Macht gleichmäßiges Rauschen leiser. Ein ruhiger Raum ist besser als nachträgliches Filtern.": "Atténue le bruit constant. Une pièce calme vaut mieux qu’un filtrage après coup.",
  "Bringt eine zu leise oder zu laute Aufnahme auf die passende Lautstärke.": "Ramène au bon volume un enregistrement trop faible ou trop fort.",
  "Macht alle Bearbeitungen rückgängig. Die erste Fassung bleibt immer gespeichert.": "Annule toutes les modifications. La première version est toujours conservée.",
- "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch offen.": "Chaque case est un enregistrement. Vert : vérifié à l’instant. Bleu : déjà vérifié et ignoré. Orange : à écouter. Gris : pas encore fait.",
  "Prüft Länge, Lautstärke und Rauschen. Unveränderte Aufnahmen werden übersprungen.": "Vérifie la durée, le volume et le bruit. Les enregistrements inchangés sont ignorés.",
  "Die Spracherkennung hört neue Aufnahmen ab und meldet, wo Text und Gesprochenes nicht passen. Sie kann sich irren, hör selbst nach.": "La reconnaissance écoute les nouveaux enregistrements et signale les écarts entre texte et parole. Elle peut se tromper, écoute toi-même.",
  "Speichert alle Aufnahmen und Texte als ZIP-Datei. Am besten auf ein anderes Laufwerk, denn neu einsprechen dauert lange.": "Enregistre tous les sons et textes dans un fichier ZIP. De préférence sur un autre disque, car tout réenregistrer est long.",
@@ -384,5 +382,8 @@
  "Das Training ist fertig. Soll die Stimme noch weiter lernen? Wähle oben „Mein Modell weiter trainieren“ und starte.": "L’entraînement est terminé. La voix doit-elle encore apprendre ? Choisis « Continuer d’entraîner mon modèle » en haut et démarre.",
  "Es gibt schon ein Training. Wieder beim Grundmodell beginnen? Die alten Speicherstände bleiben erhalten.": "Il y a déjà un entraînement. Repartir du modèle de base ? Les anciennes sauvegardes sont conservées.",
  "Mein Modell weiter trainieren": "Continuer d’entraîner mon modèle",
- "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Apparaît dans la même liste après un premier entraînement. La voix continue d’apprendre depuis son dernier état, aussi avec de nouveaux enregistrements. Les époques repartent de zéro et s’ajoutent."
+ "Steht in derselben Liste, sobald du einmal trainiert hast. Die Stimme lernt dann von ihrem letzten Stand weiter, auch mit neuen Aufnahmen. Die Epochen zählen dabei wieder ab null und kommen dazu.": "Apparaît dans la même liste après un premier entraînement. La voix continue d’apprendre depuis son dernier état, aussi avec de nouveaux enregistrements. Les époques repartent de zéro et s’ajoutent.",
+ "noch nicht geprüft": "pas encore vérifiés",
+ "noch zu sprechen": "à enregistrer",
+ "Jedes Feld ist eine Aufnahme. Grün: gerade geprüft. Blau: schon früher geprüft und übersprungen. Orange: bitte anhören. Grau: noch nicht geprüft. Lila: geplanter Satz, den du noch sprechen musst. Halte die Maus auf ein Feld, dann siehst du den Satz.": "Chaque case est un enregistrement. Vert : vérifié à l’instant. Bleu : déjà vérifié et ignoré. Orange : à écouter. Gris : pas encore vérifié. Violet : phrase prévue, encore à enregistrer. Survolez une case avec la souris pour voir sa phrase."
 }
