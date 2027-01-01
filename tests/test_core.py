@@ -213,7 +213,8 @@ def lege_modell(datei):
     return datei
 
 
-def test_modelle_finden(stil, tmp_path):
+def test_modelle_finden(stil, tmp_path, monkeypatch):
+    monkeypatch.setattr(modelle, "fertige_stimmen", lambda: [])  # hängt davon ab, was geladen ist
     ordner = stil.export / "staende/2027-01-02_18-30-00"
     for epoche in (100, 1000, 200):
         lege_modell(ordner / f"epoche-{epoche:05d}.onnx")
