@@ -3,6 +3,7 @@
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
+from functools import cache
 
 from ..sprache import t
 from . import texte
@@ -50,10 +51,16 @@ class Zerleger:
         return laute
 
 
-def pruefe(saetze: list[str], sprache: str, hoechstens: int = 60) -> Ergebnis:
+@cache
+def _vorrat(sprache: str) -> dict[str, tuple[str, Counter]]:
+    """Alle mitgelieferten Sätze mit Kategorie und Lauten."""
     zerlege = Zerleger(sprache)
-    vorrat = {satz: (quelle, Counter(zerlege(satz)))
-              for quelle in QUELLEN for satz in texte.vorschlaege(quelle, sprache)}
+    return {satz: (quelle, Counter(zerlege(satz)))
+            for quelle in QUELLEN for satz in texte.vorschlaege(quelle, sprache)}
+
+
+def pruefe(saetze: list[str], sprache: str, hoechstens: int = 60) -> Ergebnis:
+    zerlege, vorrat = Zerleger(sprache), _vorrat(sprache)
     ueblich: Counter = Counter()
     for _, laute in vorrat.values():
         ueblich.update(laute)

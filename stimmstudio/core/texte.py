@@ -4,13 +4,14 @@ import json
 import random
 import re
 from collections import Counter
+from dataclasses import dataclass
 from itertools import zip_longest
 from pathlib import Path
 
 from .. import pfade
 from ..sprache import t
 from . import karte, ortssaetze
-from .projekt import Stil, lies_json, schreibe_json
+from .projekt import Clip, Stil, lies_json, schreibe_json
 
 WOERTER_PRO_MINUTE = 130
 
@@ -207,6 +208,72 @@ def speichere(stil: Stil, teile: dict[str, list[str]]) -> None:
         gezaehlt[thema] += 1
     stil.setze_textplan(sorted(themen, key=platz.get))
     schreibe_json(_kategoriedatei(stil), themen)
+
+
+@dataclass(frozen=True)
+class Ueberfluessig:
+    doppelt: list[str]  # gleicher Satz, nur anders geschrieben oder schon aufgenommen
+    aehnlich: list[str]  # nur ein Wort anders als drei andere
+    leere: list[Clip]  # Ordner ohne Aufnahme
+    mehrfach: int  # Aufnahmen desselben Satzes, sie bleiben
+
+    def __bool__(self) -> bool:
+        return bool(self.doppelt or self.aehnlich or self.leere)
+
+
+AEHNLICHE_BEHALTEN = 3
+NAMEN = ("umgebung", "ziele", "eigene")  # Hier macht gerade der eine andere Name den Wert aus.
+
+
+def _kern(satz: str) -> tuple[str, ...]:
+    return tuple(re.findall(r"\w+", satz.lower()))
+
+
+def finde_ueberfluessige(stil: Stil) -> Ueberfluessig:
+    """Nur Sätze ohne Aufnahme. Was gesprochen ist, geht nie verloren."""
+    clips = stil.clips()
+    fertig = [c.text for c in clips if c.audio.exists()]
+    gesehen = {_kern(satz) for satz in fertig}
+    muster: Counter = Counter()
+
+    def luecken(kern: tuple[str, ...]) -> list[tuple]:
+        return [kern[:i] + ("*",) + kern[i + 1:] for i in range(len(kern))]
+
+    for kern in gesehen:
+        muster.update(luecken(kern))
+    doppelt, aehnlich = [], []
+    for thema, saetze in nach_thema(stil).items():
+        for satz in saetze:
+            if satz in fertig:
+                continue
+            kern = _kern(satz)
+            if kern in gesehen:
+                doppelt.append(satz)
+                continue
+            if (thema not in NAMEN and len(kern) > 2
+                    and max(muster[m] for m in luecken(kern)) >= AEHNLICHE_BEHALTEN):
+                aehnlich.append(satz)
+                continue
+            gesehen.add(kern)
+            muster.update(luecken(kern))
+    leere = [c for c in clips if not c.audio.exists() and not c.original.exists()
+             and {d.name for d in c.ordner.iterdir()} <= {"text.txt", "pruefung.json"}]
+    return Ueberfluessig(doppelt, aehnlich, leere, len(fertig) - len({_kern(s) for s in fertig}))
+
+
+def raeume_auf(stil: Stil, weg: Ueberfluessig) -> None:
+    teile, streichen = nach_thema(stil), {*weg.doppelt, *weg.aehnlich}
+    geplant = set(stil.textplan())
+    for clip in weg.leere:
+        if clip.audio.exists():
+            continue  # inzwischen aufgenommen
+        if clip.text and clip.text not in geplant:  # Der Satz selbst bleibt im Plan.
+            teile["eigene"].append(clip.text)
+        for datei in clip.ordner.iterdir():
+            datei.unlink()
+        clip.ordner.rmdir()
+    speichere(stil, {thema: [s for s in saetze if s not in streichen]
+                     for thema, saetze in teile.items()})
 
 
 def minuten(zeilen: list[str]) -> float:

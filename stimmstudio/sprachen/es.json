@@ -285,5 +285,12 @@
  "Laute werden gezählt …": "Contando sonidos …",
  "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Muy bien: los {anzahl} sonidos aparecen al menos {genug} veces.",
  "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} de {anzahl} sonidos aparecen menos de {genug} veces. Palabras de ejemplo y cantidad actual:",
- "{saetze} passende Sätze einfügen?": "¿Insertar {saetze} frases adecuadas?"
+ "{saetze} passende Sätze einfügen?": "¿Insertar {saetze} frases adecuadas?",
+ "Aufräumen …": "Limpiar …",
+ "Mehrfach aufgenommene Sätze: {anzahl}. Sie bleiben, sie schaden dem Training nicht.": "Frases grabadas varias veces: {anzahl}. Se quedan, no perjudican el entrenamiento.",
+ "Nichts aufzuräumen.": "No hay nada que limpiar.",
+ "Doppelte Sätze: {anzahl}": "Frases duplicadas: {anzahl}",
+ "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frases muy parecidas, solo una palabra distinta de otras tres: {anzahl}",
+ "Leere Ordner ohne Aufnahme: {anzahl}": "Carpetas vacías sin grabación: {anzahl}",
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "¿Eliminarlas? Todas tus grabaciones se conservan."
 }

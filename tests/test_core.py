@@ -479,3 +479,25 @@ def test_zerleger_kennt_doppellaute_und_ich_laut():
     pytest.importorskip("piper_tts")
     zerlege = laute.Zerleger("de_DE")
     assert "aɪ" in zerlege("weiter") and "aʊ" in zerlege("Ausfahrt") and "c\u0327" in zerlege("ich")
+
+
+def test_aufraeumen_schont_aufnahmen(stil, sprache):
+    for satz in ("Fahren Sie nach Köln.", "Fahren Sie nach Köln.", "Fahren Sie nach Bonn."):
+        audio.schreibe(stil.neuer_clip(satz).audio, *sprache)
+    leer = stil.neuer_clip("Nur geplant.")
+    halb = stil.neuer_clip("Halb fertig.")
+    audio.schreibe(halb.original, *sprache)
+    texte.speichere(stil, {"service": [
+        "Fahren Sie nach Köln.", "Fahren Sie nach Bonn.", "fahren sie nach Köln!",
+        "Fahren Sie nach Mainz.", "Fahren Sie nach Trier.", "Etwas ganz anderes."],
+        "umgebung": ["Fahren Sie nach Essen."]})
+    weg = texte.finde_ueberfluessige(stil)
+    assert weg.doppelt == ["fahren sie nach Köln!"] and weg.aehnlich == [
+        "Fahren Sie nach Mainz.", "Fahren Sie nach Trier."]
+    assert weg.leere == [leer] and weg.mehrfach == 1
+    texte.raeume_auf(stil, weg)
+    assert not leer.ordner.exists() and halb.original.exists() and len(stil.clips()) == 4
+    teile = texte.nach_thema(stil)
+    assert teile["eigene"] == ["Nur geplant."] and teile["umgebung"] == ["Fahren Sie nach Essen."]
+    assert "Fahren Sie nach Köln." in teile["service"] and len(teile["service"]) == 3
+    assert not texte.finde_ueberfluessige(stil)

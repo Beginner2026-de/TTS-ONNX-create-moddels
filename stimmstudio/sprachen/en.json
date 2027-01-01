@@ -285,5 +285,12 @@
  "Laute werden gezählt …": "Counting sounds …",
  "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Very good: all {anzahl} sounds occur at least {genug} times.",
  "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} of {anzahl} sounds occur fewer than {genug} times. Example words and count so far:",
- "{saetze} passende Sätze einfügen?": "Insert {saetze} matching sentences?"
+ "{saetze} passende Sätze einfügen?": "Insert {saetze} matching sentences?",
+ "Aufräumen …": "Clean up …",
+ "Mehrfach aufgenommene Sätze: {anzahl}. Sie bleiben, sie schaden dem Training nicht.": "Sentences recorded more than once: {anzahl}. They stay, they do not harm the training.",
+ "Nichts aufzuräumen.": "Nothing to clean up.",
+ "Doppelte Sätze: {anzahl}": "Duplicate sentences: {anzahl}",
+ "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Very similar sentences, only one word different from three others: {anzahl}",
+ "Leere Ordner ohne Aufnahme: {anzahl}": "Empty folders without a recording: {anzahl}",
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remove these? All your recordings are kept."
 }

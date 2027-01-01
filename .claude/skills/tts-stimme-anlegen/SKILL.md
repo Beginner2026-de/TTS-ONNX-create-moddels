@@ -26,6 +26,7 @@ Zu welcher Kategorie ein Satz gehört, steht in `<stil>/kategorien.json`. Der Te
 - `meine_orte.json` verrät den Wohnort: nie committen, nie ausgeben. Zum Testen eine öffentliche Adresse und einen anderen `pfade.KARTE` nehmen.
 - Satzvorlagen für die Umgebung stehen in `core/ortssaetze.py`, für andere Sprachen in `prompts/<sprache>/navigation.json`.
 - `--einverstanden` nur setzen, wenn der Nutzer die Zustimmung der Person bestätigt hat.
+- Aufräumen nur mit `raeume-auf anna ruhig` (zeigt erst, `--entfernen` löscht). Aufnahmen werden dabei nie gelöscht.
 - `stimmen/` niemals committen. Die Aufnahmen sind persönliche Daten.
 - Ein Stil ergibt ein Modell in einer Sprache. Stile und Sprachen nicht mischen.
 - Der Text muss genau dem Gesprochenen entsprechen, daraus lernt Piper die Laute.

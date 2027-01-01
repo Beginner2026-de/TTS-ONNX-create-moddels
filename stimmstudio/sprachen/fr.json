@@ -285,5 +285,12 @@
  "Laute werden gezählt …": "Comptage des sons …",
  "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Très bien : les {anzahl} sons apparaissent au moins {genug} fois.",
  "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} sons sur {anzahl} apparaissent moins de {genug} fois. Mots d'exemple et nombre actuel :",
- "{saetze} passende Sätze einfügen?": "Insérer {saetze} phrases adaptées ?"
+ "{saetze} passende Sätze einfügen?": "Insérer {saetze} phrases adaptées ?",
+ "Aufräumen …": "Nettoyer …",
+ "Mehrfach aufgenommene Sätze: {anzahl}. Sie bleiben, sie schaden dem Training nicht.": "Phrases enregistrées plusieurs fois : {anzahl}. Elles restent, elles ne nuisent pas à l'entraînement.",
+ "Nichts aufzuräumen.": "Rien à nettoyer.",
+ "Doppelte Sätze: {anzahl}": "Phrases en double : {anzahl}",
+ "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Phrases très proches, un seul mot différent de trois autres : {anzahl}",
+ "Leere Ordner ohne Aufnahme: {anzahl}": "Dossiers vides sans enregistrement : {anzahl}",
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Les supprimer ? Tous tes enregistrements sont conservés."
 }

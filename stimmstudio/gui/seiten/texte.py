@@ -41,7 +41,8 @@ class TexteSeite(Seite):
         self.arbeit: Arbeit | None = None
         self.layout_.addLayout(reihe(self.thema, self.laenge, self.anzahl, self.einfuegen, None))
         self.layout_.addLayout(reihe(
-            knopf(t("Meine Umgebung …"), self._umgebung), self.lautknopf, None))
+            knopf(t("Meine Umgebung …"), self._umgebung), self.lautknopf,
+            knopf(t("Aufräumen …"), self._raeume_auf), None))
         self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
         self.layout_.addWidget(self.feld, 1)
@@ -102,6 +103,25 @@ class TexteSeite(Seite):
         self.feld.setPlainText("\n".join(self._zeilen() + neu[: self.anzahl.value()]))
         if not neu:
             melde(self.meldung, t(KEINE), False)
+
+    def _raeume_auf(self) -> None:
+        stil = self.zustand.stil
+        texte.speichere(stil, self.teile)
+        weg = texte.finde_ueberfluessige(stil)
+        mehrfach = t("Mehrfach aufgenommene Sätze: {anzahl}. Sie bleiben, sie schaden dem Training nicht.",
+                     anzahl=weg.mehrfach) if weg.mehrfach else ""
+        if not weg:
+            melde(self.meldung, (t("Nichts aufzuräumen.") + " " + mehrfach).strip(), True)
+            return
+        frage = "<br>".join(filter(None, (
+            t("Doppelte Sätze: {anzahl}", anzahl=len(weg.doppelt)),
+            t("Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}",
+              anzahl=len(weg.aehnlich)),
+            t("Leere Ordner ohne Aufnahme: {anzahl}", anzahl=len(weg.leere)), mehrfach,
+            "<br>" + t("Diese entfernen? Deine Aufnahmen bleiben alle erhalten."))))
+        if QMessageBox.question(self, "Stimmstudio", frage) == QMessageBox.StandardButton.Yes:
+            texte.raeume_auf(stil, weg)
+            self.zeige()
 
     def _pruefe_laute(self) -> None:
         if self.arbeit:

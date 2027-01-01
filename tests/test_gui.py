@@ -600,3 +600,20 @@ def test_laute_pruefen_fuegt_saetze_ein(app, fenster, stil, monkeypatch):
     s.lautknopf.click()
     warte_auf(app, lambda: s.arbeit is None)
     assert "Alle 40 Laute" in s.meldung.text() and len(fragen) == 1
+
+
+def test_aufraeumen_fragt_vorher(fenster, stil, monkeypatch):
+    from stimmstudio.core import projekt
+    antwort = [QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes]
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: antwort.pop(0))
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    s.thema.setCurrentIndex(s.thema.findData("eigene"))
+    s.feld.setPlainText("Eins zwei.\neins, zwei!")
+    s._raeume_auf()
+    assert len(stil.textplan()) == 2
+    s._raeume_auf()
+    assert s._zeilen() == ["Eins zwei."] and stil.textplan() == ["Eins zwei."]
+    s._raeume_auf()
+    assert "Nichts aufzuräumen" in s.meldung.text()

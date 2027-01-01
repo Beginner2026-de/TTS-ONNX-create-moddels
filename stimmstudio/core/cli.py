@@ -56,6 +56,8 @@ def main(argumente: list[str] | None = None) -> int:
     b.add_argument("thema", choices=["alle", *texte.THEMEN])
     b.add_argument("--anzahl", type=int, default=50)
     b.add_argument("--laenge", default="", choices=texte.LAENGEN)
+    b = stilbefehl("raeume-auf", "Doppelte Sätze und leere Ordner zeigen, Aufnahmen bleiben")
+    b.add_argument("--entfernen", action="store_true")
     stilbefehl("pruefe-laute", "Zeigen, welche Laute in Plan und Aufnahmen selten sind")
     stilbefehl("pruefe-daten", "Aufnahmen und Texte prüfen")
     stilbefehl("pruefe-texte", "Vorlesefehler mit Spracherkennung suchen")
@@ -192,6 +194,12 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         erkennung.pruefe(stil, lambda n: print(f"Abhören {n} %", flush=True))
         for fund in erkennung.funde(stil)[0]:
             print(f"{fund.clip.nummer}: „{fund.gehoert}“ statt „{fund.clip.text}“")
+    elif a.befehl == "raeume-auf":
+        weg = texte.finde_ueberfluessige(stil)
+        print(*weg.doppelt, *weg.aehnlich, *(c.ordner for c in weg.leere), sep="\n")
+        print(f"{len(weg.doppelt)} doppelt, {len(weg.aehnlich)} sehr ähnlich, {len(weg.leere)} leer")
+        if a.entfernen:
+            texte.raeume_auf(stil, weg)
     elif a.befehl == "pruefe-laute":
         e = laute.pruefe(stil.textplan(), stil.sprache)
         for laut, anzahl in e.fehlend.items():

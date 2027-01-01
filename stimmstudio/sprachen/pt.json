@@ -285,5 +285,12 @@
  "Laute werden gezählt …": "Contando os sons …",
  "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Muito bem: todos os {anzahl} sons aparecem pelo menos {genug} vezes.",
  "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} de {anzahl} sons aparecem menos de {genug} vezes. Palavras de exemplo e quantidade atual:",
- "{saetze} passende Sätze einfügen?": "Inserir {saetze} frases adequadas?"
+ "{saetze} passende Sätze einfügen?": "Inserir {saetze} frases adequadas?",
+ "Aufräumen …": "Limpar …",
+ "Mehrfach aufgenommene Sätze: {anzahl}. Sie bleiben, sie schaden dem Training nicht.": "Frases gravadas mais de uma vez: {anzahl}. Elas ficam, não prejudicam o treinamento.",
+ "Nichts aufzuräumen.": "Nada para limpar.",
+ "Doppelte Sätze: {anzahl}": "Frases duplicadas: {anzahl}",
+ "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frases muito parecidas, só uma palavra diferente de outras três: {anzahl}",
+ "Leere Ordner ohne Aufnahme: {anzahl}": "Pastas vazias sem gravação: {anzahl}",
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Remover? Todas as suas gravações são mantidas."
 }

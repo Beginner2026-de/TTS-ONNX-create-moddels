@@ -285,5 +285,12 @@
  "Laute werden gezählt …": "Conteggio dei suoni …",
  "Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.": "Molto bene: tutti i {anzahl} suoni compaiono almeno {genug} volte.",
  "{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. Beispielwörter und bisherige Anzahl:": "{fehlend} suoni su {anzahl} compaiono meno di {genug} volte. Parole di esempio e numero attuale:",
- "{saetze} passende Sätze einfügen?": "Inserire {saetze} frasi adatte?"
+ "{saetze} passende Sätze einfügen?": "Inserire {saetze} frasi adatte?",
+ "Aufräumen …": "Riordina …",
+ "Mehrfach aufgenommene Sätze: {anzahl}. Sie bleiben, sie schaden dem Training nicht.": "Frasi registrate più volte: {anzahl}. Restano, non danneggiano l'addestramento.",
+ "Nichts aufzuräumen.": "Niente da riordinare.",
+ "Doppelte Sätze: {anzahl}": "Frasi doppie: {anzahl}",
+ "Sehr ähnliche Sätze, nur ein Wort anders als drei andere: {anzahl}": "Frasi molto simili, solo una parola diversa da altre tre: {anzahl}",
+ "Leere Ordner ohne Aufnahme: {anzahl}": "Cartelle vuote senza registrazione: {anzahl}",
+ "Diese entfernen? Deine Aufnahmen bleiben alle erhalten.": "Rimuoverle? Tutte le tue registrazioni restano."
 }
