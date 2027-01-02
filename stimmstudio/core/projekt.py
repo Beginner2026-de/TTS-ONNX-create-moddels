@@ -41,6 +41,14 @@ def ordnername(name: str) -> str:
     return text
 
 
+def freier_ordner(wunsch: Path) -> Path:
+    """Hängt eine Zahl an, wenn der Ordner schon belegt ist, etwa von jemandem mit neuem Namen."""
+    ordner, nummer = wunsch, 2
+    while ordner.exists():
+        ordner, nummer = wunsch.with_name(f"{wunsch.name}-{nummer}"), nummer + 1
+    return ordner
+
+
 def lies_json(pfad: Path) -> dict:
     return json.loads(pfad.read_text(encoding="utf-8")) if pfad.exists() else {}
 
@@ -127,6 +135,11 @@ class Stil:
         return f"{self.sprache}-{stimme}-medium"
 
     @property
+    def handyname(self) -> str:
+        """Anfang des Dateinamens fürs Handy, aus den angezeigten Namen."""
+        return f"{ordnername(Person(self.ordner.parent).name)}-{ordnername(self.name)}"
+
+    @property
     def daten(self) -> Path:
         return self.ordner / "trainingsdaten"
 
@@ -183,9 +196,10 @@ class Person:
     def neuer_stil(self, name: str, sprache: str = "de_DE") -> Stil:
         if sprache not in SPRACHEN:
             raise ValueError(t("Unbekannte Sprache: {sprache}", sprache=sprache))
-        stil = Stil(self.ordner / ordnername(name))
-        if stil.ordner.exists():
+        kurz = ordnername(name)
+        if any(ordnername(s.name) == kurz for s in self.stile()):
             raise ValueError(t("Den Sprechstil „{name}“ gibt es schon.", name=name))
+        stil = Stil(freier_ordner(self.ordner / kurz))
         for unterordner in (stil.daten, stil.training, stil.export):
             unterordner.mkdir(parents=True)
         schreibe_json(
@@ -202,9 +216,10 @@ def personen() -> list[Person]:
 def neue_person(name: str, einverstanden: bool) -> Person:
     if not einverstanden:
         raise ValueError(t("Ohne Einverständnis der Person darf keine Stimme angelegt werden."))
-    person = Person(pfade.STIMMEN / ordnername(name))
-    if person.ordner.exists():
+    kurz = ordnername(name)
+    if any(ordnername(p.name) == kurz for p in personen()):
         raise ValueError(t("Die Person „{name}“ gibt es schon.", name=name))
+    person = Person(freier_ordner(pfade.STIMMEN / kurz))
     person.ordner.mkdir(parents=True)
     schreibe_json(
         person.ordner / "person.json",
@@ -213,8 +228,20 @@ def neue_person(name: str, einverstanden: bool) -> Person:
     return person
 
 
+def _finde(auswahl: list, name: str):
+    """Nach Ordner, sonst nach angezeigtem Namen. Nach dem Umbenennen sind sie verschieden."""
+    kurz = ordnername(name)
+    return next((a for a in auswahl if a.ordner.name == kurz), None) or next(
+        (a for a in auswahl if ordnername(a.name) == kurz), None)
+
+
+def finde_person(name: str) -> Person:
+    if gefunden := _finde(personen(), name):
+        return gefunden
+    raise ValueError(t("Person nicht gefunden: {name}", name=name))
+
+
 def finde_stil(person: str, stil: str) -> Stil:
-    gefunden = Stil(pfade.STIMMEN / ordnername(person) / ordnername(stil))
-    if not (gefunden.ordner / "stil.json").exists():
-        raise ValueError(t("Nicht gefunden: {person} / {stil}", person=person, stil=stil))
-    return gefunden
+    if gefunden := _finde(finde_person(person).stile(), stil):
+        return gefunden
+    raise ValueError(t("Nicht gefunden: {person} / {stil}", person=person, stil=stil))

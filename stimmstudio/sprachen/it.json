@@ -478,5 +478,22 @@
  "vor {sekunden} s: {wert}": "{sekunden} s fa: {wert}",
  "{zahl} MB": "{zahl} MB",
  "{zahl} GB": "{zahl} GB",
- "GB": "GB"
+ "GB": "GB",
+ "Umbenennen …": "Rinomina …",
+ "Ändert den Namen der angeklickten Person oder des Sprechstils. Aufnahmen, Modelle und ein laufendes Training bleiben unberührt. Der Ordner auf der Festplatte behält seinen alten Namen.": "Cambia il nome della persona o dello stile selezionato. Registrazioni, modelli e un addestramento in corso restano intatti. La cartella sul disco mantiene il vecchio nome.",
+ "Löschen …": "Elimina …",
+ "Legt die angeklickte Person oder den Sprechstil nach Rückfrage in den Papierkorb, mit allen Aufnahmen und Modellen. Endgültig weg ist es erst, wenn du den Papierkorb leerst.": "Sposta nel cestino, dopo conferma, la persona o lo stile selezionato con tutte le registrazioni e i modelli. Sparisce davvero solo quando svuoti il cestino.",
+ "Löschen rückgängig": "Annulla eliminazione",
+ "Erscheint nach dem Löschen und holt alles zurück. Nach einem Neustart des Programms geht das nur noch direkt im Papierkorb.": "Appare dopo l’eliminazione e recupera tutto. Dopo il riavvio del programma si può fare solo dal cestino.",
+ "Das liegt nicht mehr im Papierkorb oder der Ordner darüber fehlt.": "Non è più nel cestino o manca la cartella superiore.",
+ "Person nicht gefunden: {name}": "Persona non trovata: {name}",
+ "Hier läuft gerade ein Training. Halte es zuerst an.": "Qui è in corso un addestramento. Prima fermalo.",
+ "Neuer Name für „{name}“:": "Nuovo nome per «{name}»:",
+ "Heißt jetzt „{name}“. Alle Daten sind unverändert, auch der Ordner auf der Festplatte heißt noch {ordner}.": "Ora si chiama «{name}». Tutti i dati sono invariati e la cartella sul disco si chiama ancora {ordner}.",
+ "Die Person „{name}“ mit allen Sprechstilen löschen?": "Eliminare la persona «{name}» con tutti gli stili?",
+ "Den Sprechstil „{name}“ löschen?": "Eliminare lo stile «{name}»?",
+ "Dazu gehören alle Aufnahmen ({anzahl}) und Modelle, zusammen {platz}.": "Comprende tutte le registrazioni ({anzahl}) e i modelli, {platz} in totale.",
+ "Alles kommt in den Papierkorb und lässt sich zurückholen, bis du ihn leerst. Sichern kannst du die Aufnahmen vorher im Schritt „Prüfen“.": "Tutto va nel cestino e si può recuperare finché non lo svuoti. Prima puoi salvare le registrazioni nel passaggio «Controllo».",
+ "„{name}“ liegt im Papierkorb.": "«{name}» è nel cestino.",
+ "„{name}“ ist wieder da.": "«{name}» è tornato."
 }

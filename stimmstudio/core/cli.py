@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    erkennung, export, grafik, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, speicher, texte, training, umgebung,
+    erkennung, export, grafik, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, speicher, texte, training, umgebung, verwaltung,
 )
 
 
@@ -30,6 +30,15 @@ def main(argumente: list[str] | None = None) -> int:
     b.add_argument("person")
     b.add_argument("name")
     b.add_argument("--sprache", default="de_DE", choices=projekt.SPRACHEN)
+
+    b = sub.add_parser("benenne-um", help="Person oder mit --stil einen Sprechstil umbenennen")
+    b.add_argument("person")
+    b.add_argument("name", help="neuer Name")
+    b.add_argument("--stil")
+    b = sub.add_parser("loesche", help="Person oder mit --stil einen Sprechstil in den Papierkorb legen")
+    b.add_argument("person")
+    b.add_argument("--stil")
+    b.add_argument("--ja", action="store_true", help="ohne diese Angabe wird nur gezeigt, was weg käme")
 
     b = sub.add_parser("hoere-zu", help="intern: liest Aufnahmeordner von der Eingabe und hört sie ab")
     b.add_argument("--sprache", default="de_DE")
@@ -115,18 +124,26 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         return 0
     if a.befehl == "liste":
         for person in projekt.personen():
-            print(person.name)
+            print(f"{person.name}  ({person.ordner.name})")
             for stil in person.stile():
-                print(f"  {stil.name}: {len(stil.clips())} Aufnahmen")
+                print(f"  {stil.name}  ({stil.ordner.name}): {len(stil.clips())} Aufnahmen")
         return 0
     if a.befehl == "neue-person":
         print(projekt.neue_person(a.name, a.einverstanden).ordner)
         return 0
     if a.befehl == "neuer-stil":
-        person = projekt.Person(projekt.pfade.STIMMEN / projekt.ordnername(a.person))
-        if not (person.ordner / "person.json").exists():
-            raise ValueError(f"Person nicht gefunden: {a.person}")
-        print(person.neuer_stil(a.name, a.sprache).ordner)
+        print(projekt.finde_person(a.person).neuer_stil(a.name, a.sprache).ordner)
+        return 0
+    if a.befehl in ("benenne-um", "loesche"):
+        ziel = projekt.finde_stil(a.person, a.stil) if a.stil else projekt.finde_person(a.person)
+        if a.befehl == "benenne-um":
+            verwaltung.benenne_um(ziel, a.name)
+            print(f"Heißt jetzt {ziel.name}, der Ordner bleibt {ziel.ordner}")
+        elif a.ja:
+            print(f"Im Papierkorb: {verwaltung.loesche(ziel).papierkorb}")
+        else:
+            anzahl = sum(len(s.clips()) for s in verwaltung.stile(ziel))
+            print(f"{ziel.ordner}: {anzahl} Aufnahmen. Mit --ja in den Papierkorb legen.")
         return 0
     if a.befehl == "hoere-zu":
         erkenner = erkennung.Erkenner(a.sprache)

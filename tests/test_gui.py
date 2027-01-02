@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 import shiboken6
 from PySide6.QtCore import QByteArray, QEvent, Qt
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 
 from stimmstudio.core import audio, training
 from stimmstudio.gui import ton
@@ -49,6 +49,35 @@ def seite(fenster, name):
 def test_gesperrt_ohne_person(fenster):
     fenster.oeffne(1)
     assert fenster.stapel.currentIndex() == 0
+
+
+def test_stimme_umbenennen_loeschen_zurueckholen(fenster, stil, monkeypatch):
+    clip, s, fragen = stil.neuer_clip("Hallo."), seite(fenster, "Stimme"), []
+    fenster.oeffne(0)
+    assert not s.loeschen.isEnabled()
+    s.baum.setCurrentItem(s.baum.topLevelItem(0))  # die Person, auch wenn ihr einziger Stil gewählt ist
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("Anna", True))
+    s._benenne_um()
+    assert fenster.kontext.text() == "Anna  ›  Ruhig" and s._angeklickt().name == "Anna"
+
+    antwort = QMessageBox.StandardButton.No
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: fragen.append(a[2]) or antwort)
+    s._loesche()
+    assert clip.text and "Person „Anna“" in fragen[0] and "Aufnahmen (1)" in fragen[0]
+    antwort = QMessageBox.StandardButton.Yes
+    fenster.zustand.beschaeftigt = lambda: True
+    s._loesche()
+    assert clip.text and len(fragen) == 1
+    fenster.zustand.beschaeftigt = lambda: False
+    s._loesche()
+    assert not clip.text and fenster.zustand.person is None and s.baum.topLevelItemCount() == 0
+    assert not fenster.weiter.isEnabled() and not s.zurueckholen.isHidden()
+    s._hole_zurueck()
+    assert clip.text == "Hallo." and s.zurueckholen.isHidden()
+    s.baum.setCurrentItem(s.baum.topLevelItem(0).child(0))
+    s._loesche()
+    assert "Sprechstil „Ruhig“" in fragen[-1] and fenster.zustand.stil is None
+    assert fenster.zustand.person.name == "Anna"
 
 
 def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkeypatch):

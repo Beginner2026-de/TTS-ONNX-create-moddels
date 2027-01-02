@@ -478,5 +478,22 @@
  "vor {sekunden} s: {wert}": "há {sekunden} s: {wert}",
  "{zahl} MB": "{zahl} MB",
  "{zahl} GB": "{zahl} GB",
- "GB": "GB"
+ "GB": "GB",
+ "Umbenennen …": "Renomear …",
+ "Ändert den Namen der angeklickten Person oder des Sprechstils. Aufnahmen, Modelle und ein laufendes Training bleiben unberührt. Der Ordner auf der Festplatte behält seinen alten Namen.": "Muda o nome da pessoa ou do estilo selecionado. Gravações, modelos e um treinamento em andamento não são afetados. A pasta no disco mantém o nome antigo.",
+ "Löschen …": "Excluir …",
+ "Legt die angeklickte Person oder den Sprechstil nach Rückfrage in den Papierkorb, mit allen Aufnahmen und Modellen. Endgültig weg ist es erst, wenn du den Papierkorb leerst.": "Move a pessoa ou o estilo selecionado para a lixeira, após confirmação, com todas as gravações e modelos. Só some de vez quando você esvazia a lixeira.",
+ "Löschen rückgängig": "Desfazer exclusão",
+ "Erscheint nach dem Löschen und holt alles zurück. Nach einem Neustart des Programms geht das nur noch direkt im Papierkorb.": "Aparece depois de excluir e traz tudo de volta. Depois de reiniciar o programa, isso só é possível direto na lixeira.",
+ "Das liegt nicht mehr im Papierkorb oder der Ordner darüber fehlt.": "Isso não está mais na lixeira ou falta a pasta acima.",
+ "Person nicht gefunden: {name}": "Pessoa não encontrada: {name}",
+ "Hier läuft gerade ein Training. Halte es zuerst an.": "Há um treinamento em andamento aqui. Pare-o primeiro.",
+ "Neuer Name für „{name}“:": "Novo nome para “{name}”:",
+ "Heißt jetzt „{name}“. Alle Daten sind unverändert, auch der Ordner auf der Festplatte heißt noch {ordner}.": "Agora se chama “{name}”. Todos os dados continuam iguais e a pasta no disco ainda se chama {ordner}.",
+ "Die Person „{name}“ mit allen Sprechstilen löschen?": "Excluir a pessoa “{name}” com todos os estilos?",
+ "Den Sprechstil „{name}“ löschen?": "Excluir o estilo “{name}”?",
+ "Dazu gehören alle Aufnahmen ({anzahl}) und Modelle, zusammen {platz}.": "Inclui todas as gravações ({anzahl}) e os modelos, {platz} no total.",
+ "Alles kommt in den Papierkorb und lässt sich zurückholen, bis du ihn leerst. Sichern kannst du die Aufnahmen vorher im Schritt „Prüfen“.": "Tudo vai para a lixeira e pode ser recuperado até você esvaziá-la. Antes, você pode fazer backup das gravações na etapa “Verificar”.",
+ "„{name}“ liegt im Papierkorb.": "“{name}” está na lixeira.",
+ "„{name}“ ist wieder da.": "“{name}” está de volta."
 }

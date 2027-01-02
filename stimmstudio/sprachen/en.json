@@ -478,5 +478,22 @@
  "vor {sekunden} s: {wert}": "{sekunden} s ago: {wert}",
  "{zahl} MB": "{zahl} MB",
  "{zahl} GB": "{zahl} GB",
- "GB": "GB"
+ "GB": "GB",
+ "Umbenennen …": "Rename …",
+ "Ändert den Namen der angeklickten Person oder des Sprechstils. Aufnahmen, Modelle und ein laufendes Training bleiben unberührt. Der Ordner auf der Festplatte behält seinen alten Namen.": "Changes the name of the selected person or speaking style. Recordings, models and a running training stay untouched. The folder on the disk keeps its old name.",
+ "Löschen …": "Delete …",
+ "Legt die angeklickte Person oder den Sprechstil nach Rückfrage in den Papierkorb, mit allen Aufnahmen und Modellen. Endgültig weg ist es erst, wenn du den Papierkorb leerst.": "Moves the selected person or speaking style to the trash after asking, with all recordings and models. It is only gone for good once you empty the trash.",
+ "Löschen rückgängig": "Undo delete",
+ "Erscheint nach dem Löschen und holt alles zurück. Nach einem Neustart des Programms geht das nur noch direkt im Papierkorb.": "Appears after deleting and brings everything back. After restarting the program, this only works directly in the trash.",
+ "Das liegt nicht mehr im Papierkorb oder der Ordner darüber fehlt.": "This is no longer in the trash, or the folder above it is missing.",
+ "Person nicht gefunden: {name}": "Person not found: {name}",
+ "Hier läuft gerade ein Training. Halte es zuerst an.": "A training is running here. Stop it first.",
+ "Neuer Name für „{name}“:": "New name for “{name}”:",
+ "Heißt jetzt „{name}“. Alle Daten sind unverändert, auch der Ordner auf der Festplatte heißt noch {ordner}.": "Now called “{name}”. All data is unchanged, and the folder on the disk is still called {ordner}.",
+ "Die Person „{name}“ mit allen Sprechstilen löschen?": "Delete the person “{name}” with all speaking styles?",
+ "Den Sprechstil „{name}“ löschen?": "Delete the speaking style “{name}”?",
+ "Dazu gehören alle Aufnahmen ({anzahl}) und Modelle, zusammen {platz}.": "This includes all recordings ({anzahl}) and models, {platz} in total.",
+ "Alles kommt in den Papierkorb und lässt sich zurückholen, bis du ihn leerst. Sichern kannst du die Aufnahmen vorher im Schritt „Prüfen“.": "Everything goes to the trash and can be brought back until you empty it. You can back up the recordings first in the “Check” step.",
+ "„{name}“ liegt im Papierkorb.": "“{name}” is in the trash.",
+ "„{name}“ ist wieder da.": "“{name}” is back."
 }

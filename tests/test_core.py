@@ -12,7 +12,7 @@ import pytest
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, einstellungen, erkennung, grafik, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, speicher, texte, training,
+    audio, einstellungen, erkennung, grafik, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, speicher, texte, training, verwaltung,
 )
 
 
@@ -31,6 +31,47 @@ def test_person_nur_mit_zustimmung_und_einmal():
     projekt.neue_person("Anna", True)
     with pytest.raises(ValueError, match="schon"):
         projekt.neue_person("anna", True)
+
+
+def test_umbenennen_laesst_daten_und_ordner_in_ruhe(stil):
+    person = projekt.personen()[0]
+    clip = stil.neuer_clip("Hallo.")
+    handy = stil.export / "android" / "joerg-weiss-ruhig_epoche-10_2027-01-01_22-01.onnx"
+    handy.parent.mkdir()
+    handy.write_text("modell")
+    verwaltung.benenne_um(person, " Anna  Groß ")
+    verwaltung.benenne_um(stil, "Navigation")
+    assert (person.name, stil.name, stil.sprache) == ("Anna Groß", "Navigation", "de_DE")
+    assert projekt.lies_json(person.ordner / "person.json")["einverstanden_am"]
+    assert clip.text == "Hallo." and projekt.personen() == [person] and person.stile() == [stil]
+    assert export.android_datei(stil).name == "anna-gross-navigation_epoche-10_2027-01-01_22-01.onnx"
+    assert projekt.finde_stil("Anna Groß", "navigation") == projekt.finde_stil("joerg-weiss", "ruhig") == stil
+    # Der alte Name ist wieder frei und landet in einem eigenen Ordner.
+    neu = projekt.neue_person("Jörg Weiß", True)
+    assert neu.ordner.name == "joerg-weiss-2"
+    for name in ("anna gross", ""):
+        with pytest.raises(ValueError):
+            verwaltung.benenne_um(neu, name)
+    assert neu.name == "Jörg Weiß"
+
+
+def test_loeschen_und_zurueckholen(stil, monkeypatch):
+    person, clip = projekt.personen()[0], stil.neuer_clip("Hallo.")
+    with monkeypatch.context() as m:
+        m.setattr(training, "status", lambda s: training.Status(laeuft=True))
+        with pytest.raises(RuntimeError, match="Training"):
+            verwaltung.loesche(person)
+    assert clip.text == "Hallo."
+    erst = verwaltung.loesche(stil)
+    assert person.stile() == []
+    dann = verwaltung.loesche(person)
+    assert projekt.personen() == []
+    with pytest.raises(OSError):
+        verwaltung.hole_zurueck(erst)  # die Person fehlt noch
+    neu = projekt.neue_person("Jörg Weiß", True)
+    zurueck = verwaltung.hole_zurueck(dann)
+    assert zurueck.ordner.name == "joerg-weiss-2" and neu.stile() == []
+    verwaltung.benenne_um(neu, "Anna")
 
 
 @pytest.mark.parametrize("name", ["", "../..", "   "])

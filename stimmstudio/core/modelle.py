@@ -131,7 +131,7 @@ def uebernimm(modell: Modell) -> Path:
     shutil.copyfile(f"{modell.datei}.json", f"{ziel}.json")
     stil, epoche, lauf = modell.stil, epoche_von(modell.datei), modell.datei.parent.name
     # Eindeutig, denn VoxSherpa lehnt ein zweites Modell mit gleichem Namen ab.
-    name = f"{stil.ordner.parent.name}-{stil.ordner.name}_epoche-{epoche}_{lauf[:16]}.onnx"
+    name = f"{stil.handyname}_epoche-{epoche}_{lauf[:16]}.onnx"
     neu = export.android_ordner(stil) / name
     export.wandle_fuer_android(ziel, neu, stil.sprache)
     for alt in export.android_ordner(stil).glob("*.onnx"):

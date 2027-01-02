@@ -478,5 +478,22 @@
  "vor {sekunden} s: {wert}": "il y a {sekunden} s : {wert}",
  "{zahl} MB": "{zahl} Mo",
  "{zahl} GB": "{zahl} Go",
- "GB": "Go"
+ "GB": "Go",
+ "Umbenennen …": "Renommer …",
+ "Ändert den Namen der angeklickten Person oder des Sprechstils. Aufnahmen, Modelle und ein laufendes Training bleiben unberührt. Der Ordner auf der Festplatte behält seinen alten Namen.": "Change le nom de la personne ou du style sélectionné. Les enregistrements, les modèles et un entraînement en cours ne sont pas touchés. Le dossier sur le disque garde son ancien nom.",
+ "Löschen …": "Supprimer …",
+ "Legt die angeklickte Person oder den Sprechstil nach Rückfrage in den Papierkorb, mit allen Aufnahmen und Modellen. Endgültig weg ist es erst, wenn du den Papierkorb leerst.": "Met la personne ou le style sélectionné à la corbeille, après confirmation, avec tous les enregistrements et modèles. Tout ne disparaît que lorsque tu vides la corbeille.",
+ "Löschen rückgängig": "Annuler la suppression",
+ "Erscheint nach dem Löschen und holt alles zurück. Nach einem Neustart des Programms geht das nur noch direkt im Papierkorb.": "Apparaît après une suppression et récupère tout. Après un redémarrage du programme, cela n’est possible que depuis la corbeille.",
+ "Das liegt nicht mehr im Papierkorb oder der Ordner darüber fehlt.": "Ce n’est plus dans la corbeille ou le dossier parent manque.",
+ "Person nicht gefunden: {name}": "Personne introuvable : {name}",
+ "Hier läuft gerade ein Training. Halte es zuerst an.": "Un entraînement est en cours ici. Arrête-le d’abord.",
+ "Neuer Name für „{name}“:": "Nouveau nom pour « {name} » :",
+ "Heißt jetzt „{name}“. Alle Daten sind unverändert, auch der Ordner auf der Festplatte heißt noch {ordner}.": "S’appelle maintenant « {name} ». Toutes les données sont inchangées et le dossier sur le disque s’appelle toujours {ordner}.",
+ "Die Person „{name}“ mit allen Sprechstilen löschen?": "Supprimer la personne « {name} » avec tous ses styles ?",
+ "Den Sprechstil „{name}“ löschen?": "Supprimer le style « {name} » ?",
+ "Dazu gehören alle Aufnahmen ({anzahl}) und Modelle, zusammen {platz}.": "Cela comprend tous les enregistrements ({anzahl}) et les modèles, {platz} au total.",
+ "Alles kommt in den Papierkorb und lässt sich zurückholen, bis du ihn leerst. Sichern kannst du die Aufnahmen vorher im Schritt „Prüfen“.": "Tout va à la corbeille et peut être récupéré tant que tu ne la vides pas. Tu peux d’abord sauvegarder les enregistrements à l’étape « Vérifier ».",
+ "„{name}“ liegt im Papierkorb.": "« {name} » est dans la corbeille.",
+ "„{name}“ ist wieder da.": "« {name} » est de retour."
 }

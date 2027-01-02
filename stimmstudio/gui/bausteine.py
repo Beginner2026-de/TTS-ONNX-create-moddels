@@ -26,10 +26,12 @@ class Zustand(QObject):
         self.stil: Stil | None = None
         self.clip: Clip | None = None  # soll als Nächstes zum Bearbeiten geöffnet werden
         self.auffaellige: list[Clip] = []  # kommen danach an die Reihe
+        self.beschaeftigt: Callable[[], bool] = lambda: False  # läuft auf irgendeiner Seite etwas?
 
     def waehle(self, person: Person | None, stil: Stil | None = None) -> None:
         if (person, stil) != (self.person, self.stil):
             self.person, self.stil = person, stil
+            self.clip, self.auffaellige = None, []
             einstellungen.setze("auswahl", [d.ordner.name for d in (person, stil) if d])
             self.geaendert.emit()
 

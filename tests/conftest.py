@@ -24,8 +24,8 @@ def daten(tmp_path, monkeypatch):
     monkeypatch.setattr(erkennung, "aktiv", lambda: None)
     monkeypatch.setattr(karte, "_hole", kein_netz)
     # Nie in den echten Papierkorb: hier verschwindet es einfach.
-    monkeypatch.setattr(papierkorb, "_verschiebe", lambda pfad: bool(
-        pfad.rename(tmp_path / f"weg-{len(list(tmp_path.iterdir()))}")))
+    monkeypatch.setattr(papierkorb, "_verschiebe", lambda pfad:
+        pfad.rename(tmp_path / f"weg-{len(list(tmp_path.iterdir()))}"))
     monkeypatch.setattr(grafik, "miss", lambda pid=None: None)
     oberflaeche.setze("de")
     return tmp_path / "stimmen"

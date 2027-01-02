@@ -478,5 +478,22 @@
  "vor {sekunden} s: {wert}": "hace {sekunden} s: {wert}",
  "{zahl} MB": "{zahl} MB",
  "{zahl} GB": "{zahl} GB",
- "GB": "GB"
+ "GB": "GB",
+ "Umbenennen …": "Cambiar nombre …",
+ "Ändert den Namen der angeklickten Person oder des Sprechstils. Aufnahmen, Modelle und ein laufendes Training bleiben unberührt. Der Ordner auf der Festplatte behält seinen alten Namen.": "Cambia el nombre de la persona o del estilo seleccionado. Las grabaciones, los modelos y un entrenamiento en marcha no se tocan. La carpeta del disco conserva su nombre anterior.",
+ "Löschen …": "Eliminar …",
+ "Legt die angeklickte Person oder den Sprechstil nach Rückfrage in den Papierkorb, mit allen Aufnahmen und Modellen. Endgültig weg ist es erst, wenn du den Papierkorb leerst.": "Mueve la persona o el estilo seleccionado a la papelera, tras preguntar, con todas las grabaciones y modelos. Solo desaparece del todo cuando vacías la papelera.",
+ "Löschen rückgängig": "Deshacer eliminación",
+ "Erscheint nach dem Löschen und holt alles zurück. Nach einem Neustart des Programms geht das nur noch direkt im Papierkorb.": "Aparece después de eliminar y lo recupera todo. Tras reiniciar el programa, solo se puede hacer desde la papelera.",
+ "Das liegt nicht mehr im Papierkorb oder der Ordner darüber fehlt.": "Ya no está en la papelera o falta la carpeta superior.",
+ "Person nicht gefunden: {name}": "Persona no encontrada: {name}",
+ "Hier läuft gerade ein Training. Halte es zuerst an.": "Aquí hay un entrenamiento en marcha. Detenlo primero.",
+ "Neuer Name für „{name}“:": "Nuevo nombre para «{name}»:",
+ "Heißt jetzt „{name}“. Alle Daten sind unverändert, auch der Ordner auf der Festplatte heißt noch {ordner}.": "Ahora se llama «{name}». Todos los datos siguen igual y la carpeta del disco aún se llama {ordner}.",
+ "Die Person „{name}“ mit allen Sprechstilen löschen?": "¿Eliminar a la persona «{name}» con todos sus estilos?",
+ "Den Sprechstil „{name}“ löschen?": "¿Eliminar el estilo «{name}»?",
+ "Dazu gehören alle Aufnahmen ({anzahl}) und Modelle, zusammen {platz}.": "Incluye todas las grabaciones ({anzahl}) y los modelos, {platz} en total.",
+ "Alles kommt in den Papierkorb und lässt sich zurückholen, bis du ihn leerst. Sichern kannst du die Aufnahmen vorher im Schritt „Prüfen“.": "Todo va a la papelera y se puede recuperar hasta que la vacíes. Antes puedes guardar una copia de las grabaciones en el paso «Revisar».",
+ "„{name}“ liegt im Papierkorb.": "«{name}» está en la papelera.",
+ "„{name}“ ist wieder da.": "«{name}» ha vuelto."
 }

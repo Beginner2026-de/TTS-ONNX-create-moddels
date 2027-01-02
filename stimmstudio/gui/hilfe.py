@@ -76,6 +76,16 @@ HILFE: dict[str, list[tuple[str, str]]] = {
         ("Gesprochene Sprache",
          "Bestimmt die Vorlesetexte, die Aussprache und die passenden Grundmodelle. Wähle sie "
          "vor dem Anlegen."),
+        ("Umbenennen …",
+         "Ändert den Namen der angeklickten Person oder des Sprechstils. Aufnahmen, Modelle und "
+         "ein laufendes Training bleiben unberührt. Der Ordner auf der Festplatte behält seinen "
+         "alten Namen."),
+        ("Löschen …",
+         "Legt die angeklickte Person oder den Sprechstil nach Rückfrage in den Papierkorb, mit "
+         "allen Aufnahmen und Modellen. Endgültig weg ist es erst, wenn du den Papierkorb leerst."),
+        ("Löschen rückgängig",
+         "Erscheint nach dem Löschen und holt alles zurück. Nach einem Neustart des Programms "
+         "geht das nur noch direkt im Papierkorb."),
     ],
     "Mikrofon": [
         ("Aufnehmen mit",

@@ -169,6 +169,8 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 ## Gut zu wissen
 
 - **Auswahl:** Person, Sprechstil und letzter Schritt sind beim nächsten Start wieder da.
+- **Umbenennen und löschen:** Beides geht auf der Seite „Stimme“, auch mit F2 und Entf. Umbenennen ändert nur den
+  angezeigten Namen, der Ordner behält seinen alten. Gelöschtes liegt im Papierkorb, bis du ihn leerst.
 - **Hilfe:** Der Knopf oben rechts (oder F1) erklärt auf jeder Seite alle Einstellungen, zum Beispiel Epochen und Batch.
 - **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
   Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB. Unter „Einstellungen“, „Speicher“ siehst du alles als Ordnerbaum und

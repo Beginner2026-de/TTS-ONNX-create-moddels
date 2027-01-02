@@ -37,6 +37,7 @@ class Fenster(QMainWindow):
         self.resize(1120, 780)
         self.zustand = Zustand()
         self.zustand.lade()
+        self.zustand.beschaeftigt = self._beschaeftigt
         self.leiste = Leiste(objectName="leiste")
         self.stapel = QStackedWidget()
         self.seiten: list[Seite] = [klasse(self.zustand) for klasse in SEITEN]
@@ -171,11 +172,14 @@ class Fenster(QMainWindow):
         teile = [t.name for t in (self.zustand.person, self.zustand.stil) if t]
         self.kontext.setText("  ›  ".join(teile))
 
+    def _beschaeftigt(self) -> bool:
+        return any(getattr(s, "beschaeftigt", lambda: False)() for s in self.seiten)
+
     def _wechsle(self, kuerzel: str) -> None:
         """Baut das Fenster in der neuen Sprache neu auf, an derselben Stelle im Ablauf."""
         if kuerzel == sprache.aktuell():
             return
-        if any(getattr(s, "beschaeftigt", lambda: False)() for s in self.seiten):
+        if self._beschaeftigt():
             self.sprachwahl.setCurrentIndex(self.sprachwahl.findData(sprache.aktuell()))
             QMessageBox.information(
                 self, "Stimmstudio", t("Warte, bis der laufende Vorgang fertig ist."))
