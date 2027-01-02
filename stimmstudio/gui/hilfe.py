@@ -145,6 +145,9 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "Bringt eine zu leise oder zu laute Aufnahme auf die passende Lautstärke."),
         ("Original zurückholen",
          "Macht alle Bearbeitungen rückgängig. Die erste Fassung bleibt immer gespeichert."),
+        ("Löschen",
+         "Legt diese Aufnahme mit ihrem Text in den Papierkorb. Von dort kannst du sie "
+         "zurückholen, bis du ihn leerst."),
     ],
     "Prüfen": [
         ("Farben der Leiste",

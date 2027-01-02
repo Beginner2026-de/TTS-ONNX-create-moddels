@@ -6,7 +6,7 @@ import shiboken6
 from PySide6.QtCore import QByteArray, QEvent, Qt
 from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 
-from stimmstudio.core import audio, training
+from stimmstudio.core import audio, papierkorb, training
 from stimmstudio.gui import ton
 from stimmstudio.gui.fenster import Fenster
 from stimmstudio.gui.vorschau import VorschauDialog
@@ -122,8 +122,16 @@ def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkey
     assert aufnahme.anzeige.text() == "Zweiter Satz."
     aufnahme._gewaehlt(1)
     monkeypatch.setattr(QMessageBox, "question", lambda *a: QMessageBox.StandardButton.Yes)
+    with monkeypatch.context() as m:  # Ohne Papierkorb bleibt die Aufnahme da.
+        m.setattr(papierkorb, "_verschiebe", lambda pfad: None)
+        aufnahme._loesche()
+        assert (ordner / "audio.wav").exists() and "Papierkorb" in aufnahme.meldung.text()
+    weg = []
+    verschiebe = papierkorb._verschiebe
+    monkeypatch.setattr(papierkorb, "_verschiebe", lambda pfad: weg.append(verschiebe(pfad)) or weg[-1])
     aufnahme._loesche()
     assert not ordner.exists() and aufnahme.anzeige.text() == "Erster Satz."
+    assert (weg[0] / "original.wav").exists() and (weg[0] / "text.txt").exists()
 
 
 def test_alle_seiten_oeffnen(fenster, stil):

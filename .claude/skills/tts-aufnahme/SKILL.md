@@ -26,6 +26,7 @@ Warnung ohne Sperre: Ton springt aus digitaler Stille in 30 ms auf Sprechlautst�
 
 ## Regeln
 
+- Eine einzelne Aufnahme nur über `core/papierkorb.py` löschen, nie mit `rmtree`.
 - `original.wav` nie verändern. Bearbeitet wird nur `audio.wav`.
 - Besser neu aufnehmen als stark entrauschen: Das Modell lernt Filterartefakte mit.
 - `text.txt` muss Wort für Wort zur Aufnahme passen.

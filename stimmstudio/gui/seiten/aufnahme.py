@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from ... import pfade
-from ...core import audio, einstellungen, erkennung, markierung, rauschen, texte
+from ...core import audio, einstellungen, erkennung, markierung, papierkorb, rauschen, texte
 from ...core.projekt import Clip
 from ...sprache import t
 from .. import ton
@@ -360,10 +360,14 @@ class AufnahmeSeite(Seite):
         self._zeige_ton()
 
     def _loesche(self) -> None:
-        frage = t("Aufnahme {nummer} endgültig löschen?", nummer=self.clip.nummer)
+        frage = t("Aufnahme {nummer} in den Papierkorb legen?", nummer=self.clip.nummer)
         if QMessageBox.question(self, "Stimmstudio", frage) == QMessageBox.StandardButton.Yes:
             self.spieler.stoppe()
-            shutil.rmtree(self.clip.ordner)
+            try:
+                papierkorb.wirf_weg([self.clip.ordner])
+            except OSError as fehler:
+                melde(self.meldung, str(fehler), False)
+                return
             self._weiter()
 
     def verlasse(self) -> None:
