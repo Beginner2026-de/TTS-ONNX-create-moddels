@@ -100,6 +100,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 
 - [ ] Kurzer Probelauf mit 10 Epochen läuft durch
 - [ ] Danach „Mein Modell weiter trainieren“ oder wieder ein Grundmodell gewählt
+- [ ] Verlauf von Grafikspeicher und Auslastung angesehen: Reicht der Speicher auch für einen größeren Batch?
 - [ ] Volles Training mit 2.000 Epochen abgeschlossen
 
 ### 6. Modelle
@@ -147,7 +148,7 @@ stimmen/                     nur lokal, nie auf GitHub
         │   │                pruefung.json (Tonprüfung), verstanden.json (Spracherkennung),
         │   │                ohne_filter.wav (nur nach „Rauschen senken“)
         │   └── 0002/
-        ├── training/        Checkpoints und Protokoll
+        ├── training/        Checkpoints, Protokoll, batchspeicher.json (Speicher je Batch-Größe)
         └── export/
             ├── staende/     Zwischenstände aus dem Training als ONNX
             ├── piper/       das fürs Handy gewählte Modell als .onnx und .onnx.json für den PC

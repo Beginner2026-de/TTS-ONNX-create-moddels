@@ -12,7 +12,7 @@ import pytest
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, speicher, texte, training,
+    audio, einstellungen, erkennung, grafik, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, speicher, texte, training,
 )
 
 
@@ -353,6 +353,24 @@ def test_speicher_zeigt_und_loescht(stil, sprache, tmp_path, monkeypatch):
     speicher.loesche([*alt.kinder, finde("Thorsten")])
     assert len(finde("Speicherstände").kinder) == 1 and finde("Thorsten") is None
     assert stil.clips()[0].audio.exists()
+
+
+def test_speicher_je_batch(stil, monkeypatch):
+    assert grafik.batchwerte(stil) == {}
+    assert grafik.merke_batch(stil, 16, 6.4) and grafik.merke_batch(stil, 8, 4.0)
+    assert not grafik.merke_batch(stil, 16, 6.0)  # nur der Höchstwert zählt
+    assert grafik.merke_batch(stil, 16, 6.8)
+    assert grafik.batchwerte(stil) == {8: 4.0, 16: 6.8}
+
+
+def test_grafikkarte_lesen(monkeypatch):
+    monkeypatch.undo()  # die Attrappe aus conftest
+    antwort = {"gpu": [["91", "10240", "11264"]], "apps": [["12", "512"], ["77", "7168"]]}
+    monkeypatch.setattr(grafik, "_frage", lambda a: antwort["gpu" if "query-gpu" in a else "apps"])
+    assert grafik.miss(77) == grafik.Messung(91, 10.0, 11.0, 7.0)
+    assert grafik.miss(5).training is None
+    antwort["gpu"] = []
+    assert grafik.miss(77) is None
 
 
 def test_abstand_der_zwischenstaende():

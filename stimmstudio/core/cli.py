@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    erkennung, export, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, speicher, texte, training, umgebung,
+    erkennung, export, grafik, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, speicher, texte, training, umgebung,
 )
 
 
@@ -233,6 +233,8 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
             m.id for m in grundmodelle.katalog() if m.sprache == stil.sprache), a.epochen, a.batch, a.fortsetzen))
     elif a.befehl == "status":
         print(training.status(stil))
+        print(grafik.miss(projekt.lies_json(stil.training / "lauf.json").get("pid")))
+        print({f"Batch {b}": f"{gb} GB" for b, gb in grafik.batchwerte(stil).items()})
     elif a.befehl == "stoppe":
         training.stoppe(stil)
     elif a.befehl in ("hole-stand", "exportiere"):

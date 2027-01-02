@@ -463,5 +463,20 @@
  "{anzahl} Sätze hinzufügen": "Add {anzahl} sentences",
  "Links steht, was du schon hast, rechts, was dazukommt. Nimm den Haken weg, wenn du einen Satz nicht möchtest.": "On the left is what you already have, on the right what will be added. Untick a sentence you do not want.",
  "Abbrechen": "Cancel",
- "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Already there: {anzahl}, {fertig} of them recorded (green)"
+ "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Already there: {anzahl}, {fertig} of them recorded (green)",
+ "Grafikspeicher in GB": "Graphics memory in GB",
+ "Der Speicher der Grafikkarte. Ist er voll, bricht das Training ab. Ein größerer Batch braucht mehr davon. Auch der Desktop und der Browser belegen einen Teil.": "The memory of the graphics card. If it is full, training stops. A larger batch needs more of it. The desktop and the browser use some too.",
+ "Auslastung der Grafikkarte in %": "Graphics card load in %",
+ "Wie stark die Karte rechnet. Beim Training ist ein hoher Wert gut. Kurze Einbrüche sind normal, zum Beispiel beim Speichern.": "How hard the card is working. During training a high value is good. Short dips are normal, for example while saving.",
+ "Speicher je Batch-Größe": "Memory per batch size",
+ "Jede Batch-Größe, mit der du trainierst, bekommt einen Balken, sobald diese Seite dabei offen ist. Der dunkle Rest zeigt, wie viel die Karte insgesamt hat.": "Every batch size you train with gets a bar once this page is open during training. The dark remainder shows how much the card has in total.",
+ "Frei: {frei} GB.": "Free: {frei} GB.",
+ "So viel Speicher hat das Training je Batch-Größe gebraucht:": "Memory the training needed for each batch size:",
+ "Dein Training mit Batch {batch} belegt {training} GB, andere Programme {andere} GB.": "Your training with batch {batch} uses {training} GB, other programs {andere} GB.",
+ "vor {minuten} min": "{minuten} min ago",
+ "jetzt": "now",
+ "vor {sekunden} s: {wert}": "{sekunden} s ago: {wert}",
+ "{zahl} MB": "{zahl} MB",
+ "{zahl} GB": "{zahl} GB",
+ "GB": "GB"
 }

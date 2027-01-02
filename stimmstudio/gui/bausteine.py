@@ -104,7 +104,9 @@ def komma(zahl: float) -> str:
 
 def platz(anzahl: int) -> str:
     """Dateigröße in MB oder GB."""
-    return f"{komma(anzahl / 1e9)} GB" if anzahl >= 1e9 else f"{anzahl / 1e6:.0f} MB"
+    if anzahl >= 1e9:
+        return t("{zahl} GB", zahl=komma(anzahl / 1e9))
+    return t("{zahl} MB", zahl=f"{anzahl / 1e6:.0f}")
 
 
 def reihe(*teile: QWidget | None) -> QHBoxLayout:

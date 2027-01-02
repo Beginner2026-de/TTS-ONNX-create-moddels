@@ -463,5 +463,20 @@
  "{anzahl} Sätze hinzufügen": "Aggiungi {anzahl} frasi",
  "Links steht, was du schon hast, rechts, was dazukommt. Nimm den Haken weg, wenn du einen Satz nicht möchtest.": "A sinistra c’è ciò che hai già, a destra ciò che si aggiunge. Togli la spunta se non vuoi una frase.",
  "Abbrechen": "Annulla",
- "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Già presenti: {anzahl}, di cui {fertig} registrate (verde)"
+ "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Già presenti: {anzahl}, di cui {fertig} registrate (verde)",
+ "Grafikspeicher in GB": "Memoria grafica in GB",
+ "Der Speicher der Grafikkarte. Ist er voll, bricht das Training ab. Ein größerer Batch braucht mehr davon. Auch der Desktop und der Browser belegen einen Teil.": "La memoria della scheda grafica. Se è piena, l’addestramento si interrompe. Un batch più grande ne richiede di più. Anche il desktop e il browser ne occupano una parte.",
+ "Auslastung der Grafikkarte in %": "Carico della scheda grafica in %",
+ "Wie stark die Karte rechnet. Beim Training ist ein hoher Wert gut. Kurze Einbrüche sind normal, zum Beispiel beim Speichern.": "Quanto lavora la scheda. Durante l’addestramento un valore alto va bene. Brevi cali sono normali, per esempio durante il salvataggio.",
+ "Speicher je Batch-Größe": "Memoria per dimensione del batch",
+ "Jede Batch-Größe, mit der du trainierst, bekommt einen Balken, sobald diese Seite dabei offen ist. Der dunkle Rest zeigt, wie viel die Karte insgesamt hat.": "Ogni dimensione di batch con cui addestri riceve una barra se questa pagina è aperta nel frattempo. Il resto scuro mostra quanta ne ha la scheda in totale.",
+ "Frei: {frei} GB.": "Libera: {frei} GB.",
+ "So viel Speicher hat das Training je Batch-Größe gebraucht:": "Memoria usata dall’addestramento per ogni dimensione del batch:",
+ "Dein Training mit Batch {batch} belegt {training} GB, andere Programme {andere} GB.": "Il tuo addestramento con batch {batch} occupa {training} GB, altri programmi {andere} GB.",
+ "vor {minuten} min": "{minuten} min fa",
+ "jetzt": "adesso",
+ "vor {sekunden} s: {wert}": "{sekunden} s fa: {wert}",
+ "{zahl} MB": "{zahl} MB",
+ "{zahl} GB": "{zahl} GB",
+ "GB": "GB"
 }

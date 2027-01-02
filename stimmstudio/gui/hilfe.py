@@ -181,6 +181,15 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "Speichern geht verloren."),
         ("Fortsetzen",
          "Macht ein angehaltenes Training weiter. Es gilt die Epochenzahl vom ersten Start."),
+        ("Grafikspeicher in GB",
+         "Der Speicher der Grafikkarte. Ist er voll, bricht das Training ab. Ein größerer Batch "
+         "braucht mehr davon. Auch der Desktop und der Browser belegen einen Teil."),
+        ("Auslastung der Grafikkarte in %",
+         "Wie stark die Karte rechnet. Beim Training ist ein hoher Wert gut. Kurze Einbrüche sind "
+         "normal, zum Beispiel beim Speichern."),
+        ("Speicher je Batch-Größe",
+         "Jede Batch-Größe, mit der du trainierst, bekommt einen Balken, sobald diese Seite dabei "
+         "offen ist. Der dunkle Rest zeigt, wie viel die Karte insgesamt hat."),
     ],
     "Modelle": [
         ("Name des Modells",

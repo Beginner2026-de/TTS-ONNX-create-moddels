@@ -25,5 +25,9 @@ description: Die Oberfläche Stimmstudio ändern oder erweitern (PySide6): neue 
 - Die Taste für Start und Stopp wählt `taste.Aufnahmetaste`. Sie gilt für beide Seiten mit Aufnahme.
 - `leiste.Pruefleiste` zeigt je Aufnahme ein farbiges Feld. Farben immer zusammen mit der Legende ändern.
 - `rauschen.RauschDialog` misst, vergleicht und filtert. Der Filter läuft immer über `core/rauschen.py`, damit er sich zurücknehmen lässt.
+- `verlauf.Verlauf` zeichnet genau eine Linie mit eigener Achse. Zwei Größen sind zwei Schaubilder, nie zwei Achsen in einem.
+- `vorschau.VorschauDialog` zeigt neue Sätze vor dem Einfügen. Nie Sätze ohne diese Vorschau hinzufügen.
+- Größen mit `bausteine.platz`, Modellnamen mit `modelle.name_des_stands` schreiben.
+- Zum Ausprobieren `STIMMSTUDIO_DATEN=<Kopie>` setzen. Dann bleiben auch die echten Einstellungen unberührt.
 - `kartenbild.Kartenbild` zeigt OpenStreetMap-Kacheln. Quellenangabe, eigener User-Agent und Zwischenspeicher sind Pflicht, keine Kacheln auf Vorrat laden. In Tests `karte.kachel` ersetzen.
 - Tests: `.venv/bin/python -m pytest`. Sie laufen ohne Bildschirm und nie im echten Ordner `stimmen/`.

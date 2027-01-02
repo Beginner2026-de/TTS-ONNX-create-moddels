@@ -929,6 +929,31 @@ def test_hilfe_erklaert_jede_seite(app, fenster, stil):
     assert not fenster.hilfe.isVisible()
 
 
+def test_verlauf_der_grafikkarte(app, fenster, stil, monkeypatch):
+    from stimmstudio.core import grafik, projekt
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Training")
+    fenster.show()
+    fenster.oeffne(fenster.seiten.index(s))
+    warte_auf(app, lambda: s.messung is None)
+    assert not s.karte.isVisible()  # ohne NVIDIA-Karte kein leeres Schaubild
+    monkeypatch.setattr(grafik, "miss", lambda pid=None: grafik.Messung(90, 9.0, 11.0, 7.5 if pid else None))
+    monkeypatch.setattr(training, "status", lambda _: training.Status(laeuft=True, epoche=3, epochen=10))
+    projekt.schreibe_json(stil.training / "lauf.json", {"pid": 1, "batch": 20, "gestartet": 0, "epochen": 10})
+    for _ in range(2):
+        s._miss()
+        warte_auf(app, lambda: s.messung is None)
+    assert s.karte.isVisible() and [w for _, w in s.speicher.werte] == [9.0, 9.0]
+    assert s.batches.werte == {20: 7.5} == grafik.batchwerte(stil)
+    assert "Batch 20 belegt 7,5 GB, andere Programme 1,5 GB. Frei: 2,0 GB" in s.kartentext.text()
+    s.speicher.werte[0] = (s.speicher.werte[0][0] - 60, 5.0)
+    assert len(s.speicher._strecken()) == 2  # Eine Pause wird nicht als Linie überbrückt.
+    fenster.oeffne(0)
+    assert not s.messtakt.isActive()
+    fenster.oeffne(fenster.seiten.index(s))
+    assert (s.batch.value(), s.epochen.value()) == (20, 10) and not s.batch.isEnabled()
+
+
 def test_eigenes_modell_weiter_trainieren(fenster, stil, monkeypatch):
     from stimmstudio.core import projekt
     gestartet, fragen = [], []

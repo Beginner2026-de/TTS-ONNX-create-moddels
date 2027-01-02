@@ -22,5 +22,5 @@ Das Training läuft losgelöst und überlebt das Schließen der Oberfläche.
 - Pipers Cache hängt nur an Zeile und Text. `schreibe_metadaten` legt deshalb für jeden Stand der Aufnahmen einen eigenen Cache an. Das nicht umgehen.
 - `piper_start.py` speichert nur alle 10 Epochen (je Checkpoint rund 850 MB). Epochen müssen ein Vielfaches von 10 sein.
 - 2.000 Epochen sind der Richtwert unter 5 Stunden Audio. Die Lernrate richtet sich nach diesem Wert, deshalb vorher festlegen.
-- Bei zu wenig Grafikspeicher Batch halbieren.
+- Bei zu wenig Grafikspeicher Batch halbieren. Gemessene Höchstwerte je Batch stehen in `training/batchspeicher.json` und bei `status`. Gemessen wird, solange die Trainingsseite offen ist.
 - Vor einem langen Training nach dem Start fragen: Es belegt die Grafikkarte über Stunden.

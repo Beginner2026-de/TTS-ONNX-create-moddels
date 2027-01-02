@@ -463,5 +463,20 @@
  "{anzahl} Sätze hinzufügen": "Adicionar {anzahl} frases",
  "Links steht, was du schon hast, rechts, was dazukommt. Nimm den Haken weg, wenn du einen Satz nicht möchtest.": "À esquerda está o que você já tem, à direita o que será adicionado. Desmarque uma frase se não a quiser.",
  "Abbrechen": "Cancelar",
- "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Já existem: {anzahl}, das quais {fertig} gravadas (verde)"
+ "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Já existem: {anzahl}, das quais {fertig} gravadas (verde)",
+ "Grafikspeicher in GB": "Memória gráfica em GB",
+ "Der Speicher der Grafikkarte. Ist er voll, bricht das Training ab. Ein größerer Batch braucht mehr davon. Auch der Desktop und der Browser belegen einen Teil.": "A memória da placa de vídeo. Se ela encher, o treinamento para. Um batch maior precisa de mais. A área de trabalho e o navegador também usam uma parte.",
+ "Auslastung der Grafikkarte in %": "Uso da placa de vídeo em %",
+ "Wie stark die Karte rechnet. Beim Training ist ein hoher Wert gut. Kurze Einbrüche sind normal, zum Beispiel beim Speichern.": "O quanto a placa está trabalhando. No treinamento, um valor alto é bom. Quedas curtas são normais, por exemplo ao salvar.",
+ "Speicher je Batch-Größe": "Memória por tamanho de batch",
+ "Jede Batch-Größe, mit der du trainierst, bekommt einen Balken, sobald diese Seite dabei offen ist. Der dunkle Rest zeigt, wie viel die Karte insgesamt hat.": "Cada tamanho de batch com que você treina ganha uma barra se esta página estiver aberta durante o treino. O resto escuro mostra quanto a placa tem no total.",
+ "Frei: {frei} GB.": "Livre: {frei} GB.",
+ "So viel Speicher hat das Training je Batch-Größe gebraucht:": "Memória que o treinamento precisou por tamanho de batch:",
+ "Dein Training mit Batch {batch} belegt {training} GB, andere Programme {andere} GB.": "Seu treinamento com batch {batch} usa {training} GB, outros programas {andere} GB.",
+ "vor {minuten} min": "há {minuten} min",
+ "jetzt": "agora",
+ "vor {sekunden} s: {wert}": "há {sekunden} s: {wert}",
+ "{zahl} MB": "{zahl} MB",
+ "{zahl} GB": "{zahl} GB",
+ "GB": "GB"
 }

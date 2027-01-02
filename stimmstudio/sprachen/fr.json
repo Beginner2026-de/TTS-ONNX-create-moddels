@@ -463,5 +463,20 @@
  "{anzahl} Sätze hinzufügen": "Ajouter {anzahl} phrases",
  "Links steht, was du schon hast, rechts, was dazukommt. Nimm den Haken weg, wenn du einen Satz nicht möchtest.": "À gauche, ce que tu as déjà, à droite, ce qui s’ajoute. Décoche une phrase si tu n’en veux pas.",
  "Abbrechen": "Annuler",
- "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Déjà là : {anzahl}, dont {fertig} enregistrées (vert)"
+ "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Déjà là : {anzahl}, dont {fertig} enregistrées (vert)",
+ "Grafikspeicher in GB": "Mémoire graphique en Go",
+ "Der Speicher der Grafikkarte. Ist er voll, bricht das Training ab. Ein größerer Batch braucht mehr davon. Auch der Desktop und der Browser belegen einen Teil.": "La mémoire de la carte graphique. Si elle est pleine, l’entraînement s’arrête. Un batch plus grand en demande davantage. Le bureau et le navigateur en occupent aussi une partie.",
+ "Auslastung der Grafikkarte in %": "Charge de la carte graphique en %",
+ "Wie stark die Karte rechnet. Beim Training ist ein hoher Wert gut. Kurze Einbrüche sind normal, zum Beispiel beim Speichern.": "À quel point la carte travaille. Pendant l’entraînement, une valeur élevée est bonne. De courtes baisses sont normales, par exemple lors de l’enregistrement.",
+ "Speicher je Batch-Größe": "Mémoire par taille de batch",
+ "Jede Batch-Größe, mit der du trainierst, bekommt einen Balken, sobald diese Seite dabei offen ist. Der dunkle Rest zeigt, wie viel die Karte insgesamt hat.": "Chaque taille de batch utilisée reçoit une barre si cette page est ouverte pendant l’entraînement. Le reste sombre montre la capacité totale de la carte.",
+ "Frei: {frei} GB.": "Libre : {frei} Go.",
+ "So viel Speicher hat das Training je Batch-Größe gebraucht:": "Mémoire utilisée par l’entraînement selon la taille de batch :",
+ "Dein Training mit Batch {batch} belegt {training} GB, andere Programme {andere} GB.": "Ton entraînement avec batch {batch} occupe {training} Go, les autres programmes {andere} Go.",
+ "vor {minuten} min": "il y a {minuten} min",
+ "jetzt": "maintenant",
+ "vor {sekunden} s: {wert}": "il y a {sekunden} s : {wert}",
+ "{zahl} MB": "{zahl} Mo",
+ "{zahl} GB": "{zahl} Go",
+ "GB": "Go"
 }

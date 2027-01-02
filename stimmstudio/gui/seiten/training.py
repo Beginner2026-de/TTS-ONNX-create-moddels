@@ -6,13 +6,15 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QListWidget, QListWidgetItem, QMessageBox, QProgressBar, QSpinBox,
+    QVBoxLayout, QWidget,
 )
 
-from ...core import erkennung, grundmodelle, projekt, sicherung, training
+from ...core import erkennung, grafik, grundmodelle, projekt, sicherung, training
 from ...sprache import t
 from .. import ton
 from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
 from ..rauschen import RauschDialog
+from ..verlauf import Batchbalken, Verlauf
 from ..leiste import AUFFAELLIG, BEKANNT, FEHLT, NEU, OFFEN, Pruefleiste
 
 
@@ -283,15 +285,41 @@ class TrainingSeite(Seite):
         self.layout_.addWidget(self.balken)
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
+        self.speicher = Verlauf(t("Grafikspeicher in GB"), t("GB"), 8)
+        self.auslastung = Verlauf(t("Auslastung der Grafikkarte in %"), "%", 100)
+        self.karte = QWidget()
+        bilder = QVBoxLayout(self.karte)
+        bilder.setContentsMargins(0, 0, 0, 0)
+        bilder.setSpacing(10)
+        bilder.addLayout(reihe(self.speicher, self.auslastung))
+        self.kartentext = text("", "hinweis")
+        bilder.addWidget(self.kartentext)
+        self.batchtitel = text(t("So viel Speicher hat das Training je Batch-Größe gebraucht:"))
+        bilder.addWidget(self.batchtitel)
+        self.batches = Batchbalken()
+        bilder.addWidget(self.batches)
+        self.karte.hide()
+        self.layout_.addWidget(self.karte)
         self.layout_.addStretch()
+        self.messung: Arbeit | None = None
+        self.messtakt = QTimer(self)
+        self.messtakt.setInterval(2000)
+        self.messtakt.timeout.connect(self._miss)
         self.takt = QTimer(self)
         self.takt.setInterval(3000)
         self.takt.timeout.connect(self._stand)
 
     def zeige(self) -> None:
-        self._fuelle(training.status(self.zustand.stil).laeuft)
+        laeuft = training.status(self.zustand.stil).laeuft
+        self._fuelle(laeuft)
+        if laeuft:  # Die gesperrten Felder zeigen, womit gerade trainiert wird.
+            lauf = projekt.lies_json(self.zustand.stil.training / "lauf.json")
+            self.epochen.setValue(lauf["epochen"])
+            self.batch.setValue(lauf["batch"])
         self._stand()
         self.takt.start()
+        self._miss()
+        self.messtakt.start()
 
     def _eigener_stand(self) -> tuple | None:
         datei = training.letzter_checkpoint(self.zustand.stil)
@@ -314,6 +342,45 @@ class TrainingSeite(Seite):
 
     def verlasse(self) -> None:
         self.takt.stop()
+        self.messtakt.stop()
+        if self.messung:
+            self.messung.wait(12000)
+
+    def _miss(self) -> None:
+        if self.messung:
+            return  # Die Karte antwortet gerade langsam.
+        stil = self.zustand.stil
+        lauf = projekt.lies_json(stil.training / "lauf.json") if training.status(stil).laeuft else {}
+
+        def miss() -> tuple:
+            return stil, lauf, grafik.miss(lauf.get("pid"))
+
+        self.messung = Arbeit(miss, self)
+        self.messung.ergebnis.connect(self._gemessen)
+        self.messung.finished.connect(self._messung_fertig)
+        self.messung.start()
+
+    def _messung_fertig(self) -> None:
+        self.messung.deleteLater()
+        self.messung = None
+
+    def _gemessen(self, teile: tuple) -> None:
+        stil, lauf, m = teile
+        self.karte.setVisible(m is not None)
+        if m is None or stil != self.zustand.stil:
+            return
+        self.speicher.fuege_an(m.belegt, m.gesamt)
+        self.auslastung.fuege_an(m.auslastung)
+        frei = t("Frei: {frei} GB.", frei=komma(m.gesamt - m.belegt))
+        if m.training:
+            grafik.merke_batch(stil, lauf["batch"], m.training)
+            frei = t("Dein Training mit Batch {batch} belegt {training} GB, andere Programme {andere} GB.",
+                     batch=lauf["batch"], training=komma(m.training),
+                     andere=komma(max(0, m.belegt - m.training))) + " " + frei
+        self.kartentext.setText(frei)
+        werte = grafik.batchwerte(stil)
+        self.batches.setze(werte, m.gesamt)
+        self.batchtitel.setVisible(bool(werte))
 
     def _stand(self) -> None:
         stil = self.zustand.stil

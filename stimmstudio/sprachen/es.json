@@ -463,5 +463,20 @@
  "{anzahl} Sätze hinzufügen": "Añadir {anzahl} frases",
  "Links steht, was du schon hast, rechts, was dazukommt. Nimm den Haken weg, wenn du einen Satz nicht möchtest.": "A la izquierda está lo que ya tienes, a la derecha lo que se añade. Quita la marca si no quieres una frase.",
  "Abbrechen": "Cancelar",
- "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Ya están: {anzahl}, de ellas {fertig} grabadas (verde)"
+ "Schon da: {anzahl}, davon {fertig} aufgenommen (grün)": "Ya están: {anzahl}, de ellas {fertig} grabadas (verde)",
+ "Grafikspeicher in GB": "Memoria gráfica en GB",
+ "Der Speicher der Grafikkarte. Ist er voll, bricht das Training ab. Ein größerer Batch braucht mehr davon. Auch der Desktop und der Browser belegen einen Teil.": "La memoria de la tarjeta gráfica. Si se llena, el entrenamiento se interrumpe. Un batch mayor necesita más. El escritorio y el navegador también ocupan una parte.",
+ "Auslastung der Grafikkarte in %": "Carga de la tarjeta gráfica en %",
+ "Wie stark die Karte rechnet. Beim Training ist ein hoher Wert gut. Kurze Einbrüche sind normal, zum Beispiel beim Speichern.": "Cuánto trabaja la tarjeta. Durante el entrenamiento un valor alto es bueno. Las bajadas breves son normales, por ejemplo al guardar.",
+ "Speicher je Batch-Größe": "Memoria por tamaño de batch",
+ "Jede Batch-Größe, mit der du trainierst, bekommt einen Balken, sobald diese Seite dabei offen ist. Der dunkle Rest zeigt, wie viel die Karte insgesamt hat.": "Cada tamaño de batch con el que entrenas recibe una barra si esta página está abierta mientras tanto. El resto oscuro muestra cuánto tiene la tarjeta en total.",
+ "Frei: {frei} GB.": "Libre: {frei} GB.",
+ "So viel Speicher hat das Training je Batch-Größe gebraucht:": "Memoria que ha necesitado el entrenamiento por tamaño de batch:",
+ "Dein Training mit Batch {batch} belegt {training} GB, andere Programme {andere} GB.": "Tu entrenamiento con batch {batch} ocupa {training} GB, otros programas {andere} GB.",
+ "vor {minuten} min": "hace {minuten} min",
+ "jetzt": "ahora",
+ "vor {sekunden} s: {wert}": "hace {sekunden} s: {wert}",
+ "{zahl} MB": "{zahl} MB",
+ "{zahl} GB": "{zahl} GB",
+ "GB": "GB"
 }
