@@ -44,7 +44,7 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "Größere Modelle verstehen meist genauer, brauchen aber mehr Platz und Zeit. Eins "
          "genügt."),
     ],
-    "Person": [
+    "Stimme": [
         ("Person",
          "Die Person, deren Stimme gelernt wird. Jede Person bekommt einen eigenen Ordner auf "
          "deinem PC."),
@@ -52,10 +52,8 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "Der Haken ist Pflicht. Eine fremde Stimme darfst du nur nachbilden, wenn die Person es "
          "erlaubt hat."),
         ("Anlegen",
-         "Erstellt die Person mit dem eingetippten Namen. Ein Doppelklick in der Liste öffnet "
-         "sie."),
-    ],
-    "Sprechstil": [
+         "Erstellt den Ordner mit dem eingetippten Namen. Ein Sprechstil kommt immer zur "
+         "ausgewählten Person."),
         ("Sprechstil",
          "Die Art, wie du sprichst, zum Beispiel ruhig oder fröhlich. Jeder Stil hat eigene "
          "Aufnahmen und wird ein eigenes Modell. Für den Anfang reicht einer."),

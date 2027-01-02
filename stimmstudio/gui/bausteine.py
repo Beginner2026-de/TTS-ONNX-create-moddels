@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 
 from .. import pfade
 from .. import sprache
+from ..core import einstellungen, projekt
 from ..core.projekt import Clip, Person, Stil
 from ..sprache import t
 
@@ -29,7 +30,16 @@ class Zustand(QObject):
     def waehle(self, person: Person | None, stil: Stil | None = None) -> None:
         if (person, stil) != (self.person, self.stil):
             self.person, self.stil = person, stil
+            einstellungen.setze("auswahl", [d.ordner.name for d in (person, stil) if d])
             self.geaendert.emit()
+
+    def lade(self) -> None:
+        """Die Auswahl vom letzten Mal, soweit es sie noch gibt."""
+        namen = einstellungen.lies("auswahl", [])
+        person = next((p for p in projekt.personen() if [p.ordner.name] == namen[:1]), None)
+        if person:
+            self.waehle(person, next(
+                (s for s in person.stile() if [s.ordner.name] == namen[1:]), None))
 
 
 class Seite(QWidget):

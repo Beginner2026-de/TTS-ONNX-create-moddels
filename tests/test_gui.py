@@ -37,7 +37,7 @@ def seite(fenster, name):
 
 
 def test_gesperrt_ohne_person(fenster):
-    fenster.oeffne(2)
+    fenster.oeffne(1)
     assert fenster.stapel.currentIndex() == 0
 
 
@@ -49,16 +49,15 @@ def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkey
     monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or samples)
 
     fenster.oeffne(0)
-    person = seite(fenster, "Person")
-    person.name.setText("Anna")
-    person._anlegen()
-    assert not fenster.weiter.isEnabled()  # ohne Zustimmung nicht
-    person.zustimmung.setChecked(True)
-    person._anlegen()
-    fenster.weiter.click()
-    stil = seite(fenster, "Sprechstil")
-    stil.name.setText("Fröhlich")
-    stil._anlegen()
+    s = seite(fenster, "Stimme")
+    s.name.setText("Anna")
+    s._person_anlegen()
+    assert not s.stilknopf.isEnabled()  # ohne Zustimmung nicht
+    s.zustimmung.setChecked(True)
+    s._person_anlegen()
+    assert not fenster.weiter.isEnabled()
+    s.stilname.setText("Fröhlich")
+    s._stil_anlegen()
     fenster.weiter.click()
     texte = seite(fenster, "Texte")
     texte.thema.setCurrentIndex(texte.thema.findData("eigene"))
@@ -228,13 +227,34 @@ def test_warnung_bleibt_beim_oeffnen_sichtbar(fenster, stil, sprache):
 
 def test_doppelklick_geht_weiter(fenster, stil):
     fenster.oeffne(0)
-    person = seite(fenster, "Person")
-    person.liste.itemDoubleClicked.emit(person.liste.item(0))
-    assert fenster.stapel.currentWidget() is seite(fenster, "Sprechstil")
-    stile = seite(fenster, "Sprechstil")
-    stile.liste.itemDoubleClicked.emit(stile.liste.item(0))
+    baum = seite(fenster, "Stimme").baum
+    ast = baum.topLevelItem(0)
+    baum.itemDoubleClicked.emit(ast, 0)  # klappt nur auf und zu
+    assert fenster.stapel.currentIndex() == 0
+    baum.itemDoubleClicked.emit(ast.child(0), 0)
     assert fenster.stapel.currentWidget() is seite(fenster, "Texte")
     assert fenster.zustand.stil == stil
+
+
+def test_auswahl_ist_beim_naechsten_start_wieder_da(app, fenster, stil):
+    from stimmstudio.core import einstellungen, projekt
+    person = projekt.Person(stil.ordner.parent)
+    zweiter = person.neuer_stil("Navigation")
+    fenster.zustand.waehle(person, zweiter)
+    fenster.oeffne(fenster.seiten.index(seite(fenster, "Texte")))
+    fenster.close()
+    neu = Fenster()
+    neu.gehe_zum_letzten_schritt()
+    assert neu.zustand.person == person and neu.zustand.stil == zweiter
+    assert neu.stapel.currentWidget() is seite(neu, "Texte")
+    baum = seite(neu, "Stimme").baum
+    neu.oeffne(0)
+    assert baum.currentItem().text(0) == "Navigation"
+    raeume_weg(app, neu)
+    einstellungen.setze("auswahl", ["joerg-weiss", "gibt-es-nicht"])  # inzwischen gelöscht
+    neu = Fenster()
+    assert neu.zustand.person == person and neu.zustand.stil is None
+    raeume_weg(app, neu)
 
 
 def test_doppelklick_beim_pruefen_oeffnet_die_aufnahme(fenster, stil, sprache):

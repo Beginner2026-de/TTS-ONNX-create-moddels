@@ -36,6 +36,7 @@ class Fenster(QMainWindow):
         self.setWindowTitle("Stimmstudio")
         self.resize(1120, 780)
         self.zustand = Zustand()
+        self.zustand.lade()
         self.leiste = Leiste(objectName="leiste")
         self.stapel = QStackedWidget()
         self.seiten: list[Seite] = [klasse(self.zustand) for klasse in SEITEN]
@@ -131,6 +132,11 @@ class Fenster(QMainWindow):
         self.seiten[nummer].zeige()
         self._aktualisiere()
 
+    def gehe_zum_letzten_schritt(self) -> None:
+        namen = [s.kurz for s in self.seiten[: len(SCHRITTE)]]
+        letzter = einstellungen.lies("schritt")
+        self.oeffne(namen.index(letzter) if letzter in namen else 0)
+
     def _weiter(self) -> None:
         nummer = self.stapel.currentIndex()
         self.oeffne(nummer + 1 if nummer < len(SCHRITTE) else self._schritt)
@@ -204,6 +210,7 @@ class Fenster(QMainWindow):
                     return
                 seite.brich_ab()
         self.seiten[self.stapel.currentIndex()].verlasse()
+        einstellungen.setze("schritt", self.seiten[self._schritt].kurz)
         self.hilfe.close()  # Sonst läuft das Programm unsichtbar weiter.
         ereignis.accept()
 
@@ -261,5 +268,7 @@ def starte() -> int:
     Fenster.offen = Fenster()
     if not projekt.personen() and not umgebung.training_bereit():
         Fenster.offen._gehe_zu("Einrichten")  # der allererste Start
+    elif Fenster.offen.zustand.stil:
+        Fenster.offen.gehe_zum_letzten_schritt()
     Fenster.offen.show()
     return app.exec()

@@ -58,7 +58,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] Ein Modell geladen, empfohlen ist Whisper small (375 MB)
 - [ ] Das gewünschte Modell ist ausgewählt
 
-### 1. und 2. Person und Sprechstil
+### 1. Stimme
 
 - [ ] Person angelegt, Einverständnis liegt vor
 - [ ] Sprechstil angelegt, zum Beispiel `Navigation`, mit der richtigen gesprochenen Sprache
@@ -69,21 +69,21 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] Aufnahmetaste geprüft: Leertaste, oder über „Taste: …“ eine eigene gewählt
 - [ ] Testaufnahme wird als gut bewertet und klingt beim Anhören sauber
 
-### 3. Texte
+### 2. Texte
 
 - [ ] Etwa 60 Minuten geplant, Navigation und allgemeine Sätze gemischt
 - [ ] Über „Meine Umgebung …“ echte Straßen, Autobahnen und Orte geholt und auf der Karte geprüft, ob die Stelle stimmt
 - [ ] Wichtige eigene Ziele von Hand ergänzt
 - [ ] Zahlen und Abkürzungen ausgeschrieben
 
-### 4. Aufnahme
+### 3. Aufnahme
 
 - [ ] Ein Satz pro Aufnahme, gleichmäßig gesprochen
 - [ ] „Nach einer guten Aufnahme gleich zum nächsten Satz“ eingeschaltet: Mit geladener
   Spracherkennung geht es erst weiter, wenn auch der Text stimmt
 - [ ] Mehrere kurze Sitzungen statt einer langen
 
-### 5. Prüfen
+### 4. Prüfen
 
 - [ ] Alle Aufnahmen sind gut, Problemfälle neu aufgenommen oder gelöscht
 - [ ] Orange markierte Stellen angehört (Doppelklick öffnet die Aufnahme)
@@ -91,23 +91,23 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] „Rauschen prüfen …“ geöffnet, mit und ohne Filter verglichen
 - [ ] „Aufnahmen sichern“ auf ein anderes Laufwerk (`stimmen/` liegt nicht auf GitHub)
 
-### 6. Training
+### 5. Training
 
 - [ ] Kurzer Probelauf mit 10 Epochen läuft durch
 - [ ] Danach „Mein Modell weiter trainieren“ oder wieder ein Grundmodell gewählt
 - [ ] Volles Training mit 2.000 Epochen abgeschlossen
 
-### 7. Vergleichen
+### 6. Vergleichen
 
 - [ ] Zwischenstände mit eigenem Text verglichen, auch schon während des Trainings
 - [ ] Besten Stand mit „Fürs Handy nehmen“ übernommen
 
-### 8. Export
+### 7. Export
 
 - [ ] Nur wenn beim Vergleichen nichts übernommen wurde: „Modell erzeugen“
 - [ ] „Wie am Handy“ klingt gut, auch bei „weiter“, „Ausfahrt“ und „Kreuzung“
 
-### 9. Handy
+### 8. Handy
 
 - [ ] Modell in VoxSherpa importiert (Anleitung unten)
 - [ ] Echte Route mit HERE WeGo getestet, als Beifahrer oder zu Fuß
@@ -162,6 +162,7 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 
 ## Gut zu wissen
 
+- **Auswahl:** Person, Sprechstil und letzter Schritt sind beim nächsten Start wieder da.
 - **Hilfe:** Der Knopf oben rechts (oder F1) erklärt auf jeder Seite alle Einstellungen, zum Beispiel Epochen und Batch.
 - **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
   Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB.

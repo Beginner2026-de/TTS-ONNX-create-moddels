@@ -12,6 +12,7 @@ ERKENNUNG = GRUNDMODELLE / "erkennung.json"
 TEXTE = WURZEL / "prompts"
 PIPER = WURZEL / "tools" / "piper1-gpl"
 PYTHON = WURZEL / ".venv" / "bin" / "python"
-EINSTELLUNGEN = WURZEL / "einstellungen.json"
+# Mit umgelenkten Daten bleiben auch die echten Einstellungen unberührt.
+EINSTELLUNGEN = (STIMMEN if "STIMMSTUDIO_DATEN" in os.environ else WURZEL) / "einstellungen.json"
 KARTE = WURZEL / "meine_orte.json"  # Straßen und Orte der Umgebung, nie auf GitHub
 EINRICHTEN = WURZEL / "scripts" / "training_einrichten.sh"
