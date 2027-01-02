@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from stimmstudio.core import audio, training
 from stimmstudio.gui import ton
 from stimmstudio.gui.fenster import Fenster
+from stimmstudio.gui.vorschau import VorschauDialog
 
 
 @pytest.fixture(scope="session")
@@ -30,6 +31,15 @@ def fenster(app):
     f = Fenster()
     yield f
     raeume_weg(app, f)
+
+
+@pytest.fixture(autouse=True)
+def vorschau(monkeypatch):
+    """Bestätigt die Vorschau neuer Sätze sofort und merkt sich die Fenster."""
+    gezeigt = []
+    monkeypatch.setattr(VorschauDialog, "exec", lambda d: gezeigt.append(
+        d.layout().itemAt(0).widget().text()) or d.DialogCode.Accepted)
+    return gezeigt
 
 
 def seite(fenster, name):
@@ -707,6 +717,39 @@ def test_bunt_gemischt_verteilt_auf_die_kategorien(fenster, stil):
     assert not s.feld.isReadOnly() and 0 < len(s._zeilen()) < 30
 
 
+def test_vorschau_zeigt_was_dazukommt(app, fenster, stil, sprache, monkeypatch):
+    from stimmstudio.core import projekt, texte
+    navi = texte.vorschlaege("navigation")
+    stil.setze_textplan(navi[:2])
+    audio.schreibe(stil.neuer_clip(navi[0]).audio, *sprache)
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    s = seite(fenster, "Texte")
+    fenster.oeffne(fenster.seiten.index(s))
+    s.thema.setCurrentIndex(s.thema.findData("navigation"))
+    s.anzahl.setValue(5)
+    assert len(s.feld.extraSelections()) == 1  # aufgenommen: grün
+    gesehen = []
+
+    def bediene(d):
+        assert d.da.toPlainText().splitlines() == navi[:2]
+        erste = d.auswahl()["navigation"]
+        assert len(erste) == 5 and not set(erste) & set(navi[:2])
+        d.andere.click()
+        zweite = d.auswahl()["navigation"]
+        assert len(zweite) == 5 and not set(zweite) & set(erste)
+        d.neu.item(0).setCheckState(Qt.CheckState.Unchecked)
+        assert d.dazu.text() == "4 Sätze hinzufügen"
+        gesehen.append(zweite[1:])
+        return d.DialogCode.Accepted if len(gesehen) > 1 else d.DialogCode.Rejected
+
+    monkeypatch.setattr(VorschauDialog, "exec", bediene)
+    s.einfuegen.click()
+    assert s._zeilen() == navi[:2]  # Abbrechen ändert nichts.
+    s.einfuegen.click()
+    assert s._zeilen() == navi[:2] + gesehen[1] and s.meldung.text().startswith("4 Sätze hinzugefügt")
+    assert len(s.feld.extraSelections()) == 5
+
+
 def test_satzlaenge_waehlen(fenster, stil):
     from stimmstudio.core import projekt
     fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
@@ -733,24 +776,21 @@ def test_ziele_eintragen(fenster, stil, monkeypatch):
     assert s.thema.currentData() == "ziele" and "Neues Ziel: Oma." in s._zeilen()
 
 
-def test_laute_pruefen_fuegt_saetze_ein(app, fenster, stil, monkeypatch):
+def test_laute_pruefen_fuegt_saetze_ein(app, fenster, stil, monkeypatch, vorschau):
     from stimmstudio.core import laute, projekt
     ergebnisse = [laute.Ergebnis({"ʏ": 1}, {"ʏ": "fünf"}, {"dialog": ["Fünf Hütten."]}, 40),
                   laute.Ergebnis({}, {}, {}, 40)]
-    fragen = []
     monkeypatch.setattr(laute, "pruefe", lambda *_: ergebnisse.pop(0))
-    monkeypatch.setattr(QMessageBox, "question",
-                        lambda *a: fragen.append(a[2]) or QMessageBox.StandardButton.Yes)
     fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
     s = seite(fenster, "Texte")
     fenster.show()
     fenster.oeffne(fenster.seiten.index(s))
     s.lautknopf.click()
     warte_auf(app, lambda: s.arbeit is None)
-    assert "fünf: 1" in fragen[0] and s.teile["dialog"] == ["Fünf Hütten."]
+    assert "fünf: 1" in vorschau[0] and s.teile["dialog"] == ["Fünf Hütten."]
     s.lautknopf.click()
     warte_auf(app, lambda: s.arbeit is None)
-    assert "Alle 40 Laute" in s.meldung.text() and len(fragen) == 1
+    assert "Alle 40 Laute" in s.meldung.text() and len(vorschau) == 1
 
 
 def test_aufraeumen_fragt_vorher(fenster, stil, monkeypatch):

@@ -75,6 +75,7 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 
 ### 2. Texte
 
+- [ ] Über „Vorschläge ansehen …“ neue Sätze ausgesucht: links steht, was schon da ist, rechts, was dazukommt
 - [ ] Etwa 60 Minuten geplant, Navigation und allgemeine Sätze gemischt
 - [ ] Über „Meine Umgebung …“ echte Straßen, Autobahnen und Orte geholt und auf der Karte geprüft, ob die Stelle stimmt
 - [ ] Wichtige eigene Ziele von Hand ergänzt

@@ -27,7 +27,7 @@ QPushButton[art="haupt"]:hover { background: #3f7dea; }
 QPushButton[art="haupt"]:disabled { background: #26354f; border-color: #26354f; color: #7f8da6; }
 QPushButton[art="aufnahme"] { background: #c23b3b; border-color: #c23b3b; color: #ffffff; font-weight: 600; }
 QPushButton[art="aufnahme"]:hover { background: #d24a4a; }
-QLineEdit, QPlainTextEdit, QComboBox, QSpinBox, QListWidget, QTableWidget, QTreeWidget {
+QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox, QListWidget, QTableWidget, QTreeWidget {
   background: #14161b; border: 1px solid #3a404b; border-radius: 6px; padding: 7px;
   selection-background-color: #2f6fde;
 }
@@ -42,9 +42,9 @@ QLabel[stand="gut"] { color: #6fd08c; }
 QLabel[stand="schlecht"] { color: #ffb26b; }
 #log { font-family: monospace; font-size: 12px; color: #b9bfc9; }
 QCheckBox { spacing: 10px; }
-QTreeWidget::indicator { width: 16px; height: 16px; background: #14161b; border: 2px solid #7d8694; border-radius: 4px; }
-QTreeWidget::indicator:hover { border-color: #6ea8fe; }
-QTreeWidget::indicator:checked { background: #2f6fde; border-color: #6ea8fe; image: url(BILDER/haken.svg); }
+QTreeWidget::indicator, QListWidget::indicator { width: 16px; height: 16px; background: #14161b; border: 2px solid #7d8694; border-radius: 4px; }
+QTreeWidget::indicator:hover, QListWidget::indicator:hover { border-color: #6ea8fe; }
+QTreeWidget::indicator:checked, QListWidget::indicator:checked { background: #2f6fde; border-color: #6ea8fe; image: url(BILDER/haken.svg); }
 QTreeWidget::indicator:indeterminate { background: #2f6fde; border-color: #6ea8fe; image: url(BILDER/minus.svg); }
 QCheckBox::indicator { width: 20px; height: 20px; background: #14161b; border: 2px solid #7d8694; border-radius: 5px; }
 QCheckBox::indicator:hover, QCheckBox::indicator:focus { border-color: #6ea8fe; }

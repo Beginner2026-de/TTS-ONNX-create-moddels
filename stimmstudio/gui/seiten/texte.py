@@ -1,12 +1,14 @@
 """Festlegen, was gesprochen wird."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QMessageBox, QPlainTextEdit, QSpinBox
+from PySide6.QtGui import QTextCursor
+from PySide6.QtWidgets import QComboBox, QMessageBox, QPlainTextEdit, QSpinBox, QTextEdit
 
 from ...core import karte, laute, texte
 from ...sprache import t
 from ..bausteine import Arbeit, Seite, knopf, melde, reihe, text
 from ..umgebung import UmgebungDialog
+from ..vorschau import AUFGENOMMEN, FRISCH, VorschauDialog, Vorschlag
 
 
 ALLE = "alle"
@@ -26,6 +28,7 @@ class TexteSeite(Seite):
         self.teile: dict[str, list[str]] = {}
         self._offen = ""  # Kategorie, deren Sätze gerade im Feld stehen
         self._aufgenommen: set[str] = set()
+        self._frisch: set[str] = set()  # seit dem Öffnen der Seite hinzugefügt
         self.thema = QComboBox()
         self.thema.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         for schluessel in (ALLE, *texte.THEMEN):
@@ -36,22 +39,27 @@ class TexteSeite(Seite):
         self.laenge = QComboBox()
         for schluessel, (name, *_) in texte.LAENGEN.items():
             self.laenge.addItem(t(name), schluessel)
-        self.einfuegen = knopf(t("Vorschläge einfügen"), self._vorschlagen)
+        self.einfuegen = knopf(t("Vorschläge ansehen …"), self._vorschlagen)
         self.lautknopf = knopf(t("Laute prüfen"), self._pruefe_laute)
         self.arbeit: Arbeit | None = None
-        self.layout_.addLayout(reihe(self.thema, self.laenge, self.anzahl, self.einfuegen, None))
+        self.layout_.addLayout(reihe(self.thema, self.laenge, self.anzahl, None))
         self.layout_.addLayout(reihe(
-            knopf(t("Meine Umgebung …"), self._umgebung), self.lautknopf,
-            knopf(t("Aufräumen …"), self._raeume_auf), None))
+            self.einfuegen, knopf(t("Meine Umgebung …"), self._umgebung),
+            self.lautknopf, knopf(t("Aufräumen …"), self._raeume_auf), None))
         self.feld = QPlainTextEdit(placeholderText=t("Eigene Sätze hier eingeben …"))
         self.feld.textChanged.connect(self._zaehle)
         self.layout_.addWidget(self.feld, 1)
+        self.layout_.addWidget(text(
+            f'<span style="color:{AUFGENOMMEN.name()}">■</span> {t("schon aufgenommen")} &nbsp; '
+            f'<span style="color:#e8eaed">■</span> {t("noch zu sprechen")} &nbsp; '
+            f'<span style="color:#4f7fd1">■</span> {t("gerade hinzugefügt")}', "hinweis"))
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
 
     def zeige(self) -> None:
         stil = self.zustand.stil
         self.teile = texte.nach_thema(stil)
+        self._frisch = set()
         self._aufgenommen = {c.text for c in stil.clips() if c.audio.exists()}
         self._oeffne()
 
@@ -87,22 +95,51 @@ class TexteSeite(Seite):
             self._umgebung()
             if not daten():
                 return
-        vorhanden = set(self._alle()) | self._aufgenommen
-        if self._offen == ALLE:
-            gemischt = texte.mische(self.zustand.stil.sprache, self.anzahl.value(), vorhanden,
-                                    self.laenge.currentData())
-            for thema, zeilen in gemischt.items():
-                self.teile[thema] = self.teile[thema] + zeilen
-            self._oeffne()
-            if not any(gemischt.values()):
-                melde(self.meldung, t(KEINE), False)
-            return
-        alle = texte.vorschlaege(self._offen, self.zustand.stil.sprache)
-        neu = [satz for satz in alle
-               if satz not in vorhanden and texte.passt(satz, self.laenge.currentData())]
-        self.feld.setPlainText("\n".join(self._zeilen() + neu[: self.anzahl.value()]))
-        if not neu:
+        if any(self._hole(set()).values()):
+            self._vorschau(self._hole)
+        else:
             melde(self.meldung, t(KEINE), False)
+
+    def _hole(self, gezeigt: set[str]) -> Vorschlag:
+        """Neue Sätze zur gewählten Kategorie und Länge, ohne Vorhandenes und schon Gezeigtes."""
+        weg = set(self._alle()) | self._aufgenommen | gezeigt
+        sprache, anzahl, laenge = self.zustand.stil.sprache, self.anzahl.value(), self.laenge.currentData()
+        if self._offen == ALLE:
+            return texte.mische(sprache, anzahl, weg, laenge)
+        return {self._offen: [
+            satz for satz in texte.vorschlaege(self._offen, sprache)
+            if satz not in weg and texte.passt(satz, laenge)][:anzahl]}
+
+    def _vorschau(self, vorschlag, einleitung: str = "") -> None:
+        dialog = VorschauDialog(self, self._zeilen(), self._aufgenommen, vorschlag, einleitung)
+        if dialog.exec() == VorschauDialog.DialogCode.Accepted:
+            neu = dialog.auswahl()
+            for thema, zeilen in neu.items():
+                self.teile[thema] = self.teile[thema] + zeilen
+                self._frisch |= set(zeilen)
+            self._oeffne()
+            self.feld.moveCursor(QTextCursor.MoveOperation.End)
+            melde(self.meldung, t("{anzahl} Sätze hinzugefügt.", anzahl=sum(map(len, neu.values())))
+                  + " " + self.meldung.text(), True)
+        dialog.deleteLater()
+
+    def _faerbe(self) -> None:
+        """Grün: schon aufgenommen. Blau hinterlegt: gerade hinzugefügt."""
+        farben = []
+        block = self.feld.document().begin()
+        while block.isValid():
+            satz = " ".join(block.text().split())
+            if satz in self._aufgenommen or satz in self._frisch:
+                f = QTextEdit.ExtraSelection()
+                f.cursor = QTextCursor(block)
+                f.cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+                if satz in self._aufgenommen:
+                    f.format.setForeground(AUFGENOMMEN)
+                else:
+                    f.format.setBackground(FRISCH)
+                farben.append(f)
+            block = block.next()
+        self.feld.setExtraSelections(farben)
 
     def _raeume_auf(self) -> None:
         stil = self.zustand.stil
@@ -147,22 +184,22 @@ class TexteSeite(Seite):
             melde(self.meldung, t("Sehr gut: Alle {anzahl} Laute kommen mindestens {genug}-mal vor.",
                                   anzahl=e.geprueft, genug=laute.GENUG), True)
             return
-        liste = "<br>".join(
-            f"• {wort}: {e.fehlend[laut]}" + (f" ({laut})" if laut != wort else "")
+        liste = ", ".join(
+            f"{wort}: {e.fehlend[laut]}" + (f" ({laut})" if laut != wort else "")
             for laut, wort in list(e.beispiele.items())[:12])
         anzahl = sum(map(len, e.saetze.values()))
         frage = t("{fehlend} von {anzahl} Lauten kommen seltener als {genug}-mal vor. "
                   "Beispielwörter und bisherige Anzahl:", fehlend=len(e.fehlend),
-                  anzahl=e.geprueft, genug=laute.GENUG) + f"<br><br>{liste}<br><br>" + t(
-                  "{saetze} passende Sätze einfügen?", saetze=anzahl)
-        if anzahl and QMessageBox.question(self, "Stimmstudio", frage) == QMessageBox.StandardButton.Yes:
-            for thema, zeilen in e.saetze.items():
-                self.teile[thema] = self.teile[thema] + zeilen
-            self._oeffne()
+                  anzahl=e.geprueft, genug=laute.GENUG) + f"<br><br>{liste}"
+        if anzahl:
+            self._vorschau(e.saetze, frage)
+        else:
+            melde(self.meldung, frage, False)
 
     def _zaehle(self) -> None:
         if not self._offen:
             return
+        self._faerbe()
         zeilen = self._zeilen()
         if self._offen != ALLE:
             self.teile[self._offen] = zeilen

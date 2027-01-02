@@ -97,9 +97,12 @@ HILFE: dict[str, list[tuple[str, str]]] = {
         ("Jede Länge",
          "Kurze Sätze haben bis 6 Wörter, mittlere 7 bis 11, lange ab 12. Eine Mischung ist am "
          "besten."),
-        ("Vorschläge einfügen",
-         "Fügt so viele fertige Sätze hinzu, wie links eingestellt sind. Du kannst sie danach "
-         "ändern oder löschen."),
+        ("Vorschläge ansehen …",
+         "Zeigt so viele neue Sätze, wie links eingestellt sind, und daneben, was du schon hast. "
+         "Erst wenn du bestätigst, kommen sie dazu."),
+        ("Farben im Textfeld",
+         "Grün hast du schon aufgenommen, Weiß fehlt noch. Blau hinterlegt ist, was du gerade "
+         "hinzugefügt hast."),
         ("Meine Umgebung …",
          "Lädt Straßen und Orte aus deiner Gegend und macht daraus Navigationssätze. Dort trägst "
          "du auch eigene Ziele ein."),
