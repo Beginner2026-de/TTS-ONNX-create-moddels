@@ -8,9 +8,9 @@ description: Personen und Sprechstile anlegen, den Ordnerbaum unter stimmen/ ver
 ```text
 stimmen/<person>/person.json
 stimmen/<person>/<stil>/stil.json, textplan.txt
-stimmen/<person>/<stil>/trainingsdaten/0001/original.wav, audio.wav, text.txt
-stimmen/<person>/<stil>/training/   metadata.csv, config.json, cache/, lightning_logs/
-stimmen/<person>/<stil>/export/     piper/, android/
+stimmen/<person>/<stil>/trainingsdaten/0001/original.wav, audio.wav, text.txt, pruefung.json, verstanden.json
+stimmen/<person>/<stil>/training/   metadata.csv, config.json, cache/, lightning_logs/, batchspeicher.json
+stimmen/<person>/<stil>/export/     staende/, piper/, android/, handy.json
 ```
 
 - `.venv/bin/python -m stimmstudio.core.cli` `neue-person "Anna" --einverstanden`
@@ -23,6 +23,8 @@ Zu welcher Kategorie ein Satz gehört, steht in `<stil>/kategorien.json`. Der Te
 
 ## Regeln
 
+- In der Oberfläche stehen Person und Stil als Baum auf der Seite „Stimme“. Die Auswahl merkt sich `einstellungen.json`.
+- Neue Sätze zeigt dort immer erst `gui/vorschau.py`: was da ist, was dazukommt.
 - `meine_orte.json` verrät den Wohnort: nie committen, nie ausgeben. Zum Testen eine öffentliche Adresse und einen anderen `pfade.KARTE` nehmen.
 - Satzvorlagen für die Umgebung stehen in `core/ortssaetze.py`, für andere Sprachen in `prompts/<sprache>/navigation.json`.
 - `--einverstanden` nur setzen, wenn der Nutzer die Zustimmung der Person bestätigt hat.

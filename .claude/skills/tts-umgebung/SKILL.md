@@ -8,7 +8,7 @@ description: PC und .venv für das Piper-Training einrichten, prüfen oder repar
 Es gibt eine einzige `.venv` (Python 3.12, uv) für Oberfläche und Training.
 
 - Prüfen: `.venv/bin/python -m stimmstudio.core.cli` `pruefe-pc`
-- Trainingspaket installieren: `scripts/training_einrichten.sh` (mehrere GB, wiederholbar)
+- Trainingspaket installieren: in der Oberfläche unter „Einstellungen“, „Einrichten“ oder `scripts/training_einrichten.sh` (mehrere GB, wiederholbar)
 
 ## Regeln
 

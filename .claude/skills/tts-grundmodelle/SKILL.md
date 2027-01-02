@@ -8,7 +8,7 @@ description: Piper-Basis-Checkpoints je Sprache laden, auswählen oder den Katal
 - Zeigen: `.venv/bin/python -m stimmstudio.core.cli` `grundmodelle`
 - Laden: `.venv/bin/python -m stimmstudio.core.cli` `lade de_DE-thorsten-medium` (setzt fort, prüft SHA-256)
 
-Katalog: `grundmodelle/katalog.json`. Die Oberfläche liest ihn beim Start und zeigt nur die gewählte Sprache.
+Katalog: `grundmodelle/katalog.json`. Die Oberfläche („Einstellungen“, „Grundmodelle“) liest ihn beim Start und zeigt nur die gewählte Sprache.
 `probe` ist die fertige ONNX-Stimme für „Stimme anhören“, geladen nach `grundmodelle/stimmen/`. Sie dient nur zum Anhören und Vergleichen.
 
 ## Neues Modell eintragen

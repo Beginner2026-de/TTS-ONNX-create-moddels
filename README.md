@@ -30,7 +30,7 @@ Spracherkennung stellt sich selbst darauf ein. Die Übersetzungen hat noch kein 
 
 ## Checkliste
 
-Oben im Programm stehen die Arbeitsschritte. Was man selten braucht, liegt unten links unter „Einstellungen“.
+Links im Programm stehen die sieben Arbeitsschritte. Was man selten braucht, liegt unten links unter „Einstellungen“.
 
 ### Vorab: Handy testen
 
@@ -58,6 +58,12 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] Ein Modell geladen, empfohlen ist Whisper small (375 MB)
 - [ ] Das gewünschte Modell ist ausgewählt
 
+### Einstellungen: Mikrofon
+
+- [ ] Ruhiger Raum, Mikrofon und Lautsprecher gewählt
+- [ ] Aufnahmetaste geprüft: Leertaste, oder über „Taste: …“ eine eigene gewählt
+- [ ] Testaufnahme wird als gut bewertet und klingt beim Anhören sauber
+
 ### Einstellungen: Speicher
 
 - [ ] Ab und zu nachgesehen, was Platz belegt, und alte Speicherstände gelöscht
@@ -66,12 +72,6 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 
 - [ ] Person angelegt, Einverständnis liegt vor
 - [ ] Sprechstil angelegt, zum Beispiel `Navigation`, mit der richtigen gesprochenen Sprache
-
-### Einstellungen: Mikrofon
-
-- [ ] Ruhiger Raum, Mikrofon und Lautsprecher gewählt
-- [ ] Aufnahmetaste geprüft: Leertaste, oder über „Taste: …“ eine eigene gewählt
-- [ ] Testaufnahme wird als gut bewertet und klingt beim Anhören sauber
 
 ### 2. Texte
 
