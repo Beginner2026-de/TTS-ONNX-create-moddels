@@ -76,7 +76,6 @@
  "Das geht nur mit einem Zwischenstand.": "This only works with an interim version.",
  "Fertiges Modell": "Finished model",
  "Epoche {epoche}  (Training vom {start})": "Epoch {epoche}  (training from {start})",
- "Das Trainingspaket ist noch nicht installiert (Schritt 1).": "The training package is not installed yet (step 1).",
  "Der Name braucht mindestens einen Buchstaben oder eine Zahl.": "The name needs at least one letter or number.",
  "Ohne Einverständnis der Person darf keine Stimme angelegt werden.": "A voice may not be created without the person's consent.",
  "Die Person „{name}“ gibt es schon.": "The person “{name}” already exists.",
@@ -217,7 +216,6 @@
  "Noch ungefähr {minuten} Minuten.": "About {minuten} minutes left.",
  "{fehler} Details: {datei}": "{fehler} Details: {datei}",
  "Angehalten bei Epoche {epoche} von {epochen}. Fortgesetzt wird ab dem letzten Speicherstand (alle 10 Epochen).": "Paused at epoch {epoche} of {epochen}. It continues from the last saved state (every 10 epochs).",
- "Lade in Schritt 2 zuerst ein Grundmodell für {sprache}.": "First download a base model for {sprache} in step 2.",
  "Bereit.": "Ready.",
  "Ausgewählte nacheinander anhören": "Play selected one after another",
  "Geladen: {name}": "Loaded: {name}",
@@ -409,5 +407,10 @@
  "{anzahl} geändert. Das gilt ab dem nächsten Start des Trainings.": "{anzahl} changed. This applies from the next training start.",
  "Bei {anzahl} von {gesamt} Aufnahmen lohnt sich der Filter.": "The filter is worthwhile for {anzahl} of {gesamt} recordings.",
  "Bei {anzahl} hilft er kaum. Stört dort etwas, nimm den Satz neu auf.": "For {anzahl} it barely helps. If something bothers you there, record the sentence again.",
- "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort zurücknehmen.": "Shows in a table how noisy each recording is. Listen with and without the filter and filter all recordings where it is worthwhile. Every filter can be undone there."
+ "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort zurücknehmen.": "Shows in a table how noisy each recording is. Listen with and without the filter and filter all recordings where it is worthwhile. Every filter can be undone there.",
+ "Einstellungen": "Settings",
+ "Mikrofon …": "Microphone …",
+ "Das Trainingspaket ist noch nicht installiert (Einstellungen, „Einrichten“).": "The training package is not installed yet (Settings, “Setup”).",
+ "Lade zuerst ein Grundmodell für {sprache} (Einstellungen, „Grundmodelle“).": "First download a base model for {sprache} (Settings, “Base models”).",
+ "Öffnet die Einstellungen für Mikrofon und Lautsprecher. „Fertig“ bringt dich hierher zurück.": "Opens the settings for microphone and speakers. “Done” brings you back here."
 }

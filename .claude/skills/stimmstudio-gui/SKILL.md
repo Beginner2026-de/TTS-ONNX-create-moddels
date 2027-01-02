@@ -7,7 +7,7 @@ description: Die Oberfläche Stimmstudio ändern oder erweitern (PySide6): neue 
 
 - Start: `./start.sh`
 - `core/` enthält die Logik ohne Qt, `gui/` nur Anzeige. Lange Aufgaben laufen über `Arbeit` (Thread) oder `Befehl` (eigener Prozess mit der CLI).
-- Eine Seite erbt von `Seite`: `titel`, `kurz`, `hinweis`, `braucht`, dazu `baue`, `zeige`, `verlasse`, `erledigt`. Eintragen in `gui/seiten/__init__.py`.
+- Eine Seite erbt von `Seite`: `titel`, `kurz`, `hinweis`, `braucht`, dazu `baue`, `zeige`, `verlasse`, `erledigt`. Eintragen in `gui/seiten/__init__.py`: Arbeitsschritte in `SCHRITTE` (Leiste links), selten Gebrauchtes in `EINSTELLUNGEN` (Reiter hinter dem Zahnrad).
 - Seiten mit laufender Arbeit bieten `beschaeftigt()` und `brich_ab()`.
 
 ## Regeln

@@ -106,6 +106,9 @@ HILFE: dict[str, list[tuple[str, str]]] = {
         ("Nach einer guten Aufnahme gleich zum nächsten Satz",
          "Mit Haken geht es von selbst weiter, sobald die Aufnahme geprüft und in Ordnung ist. "
          "Bei einem Fehler bleibt der Satz stehen."),
+        ("Mikrofon …",
+         "Öffnet die Einstellungen für Mikrofon und Lautsprecher. „Fertig“ bringt dich hierher "
+         "zurück."),
         ("Auswahl behalten",
          "Markiere mit der Maus einen Bereich in der Welle. Alles außerhalb wird abgeschnitten."),
         ("Rauschen senken",

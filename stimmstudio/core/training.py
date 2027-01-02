@@ -151,7 +151,7 @@ def starte(stil: Stil, modell_id: str, epochen: int = 2000, batch: int = 16,
     if status(stil).laeuft:
         raise RuntimeError(t("Für diesen Sprechstil läuft schon ein Training."))
     if not umgebung.training_bereit():
-        raise RuntimeError(t("Das Trainingspaket ist noch nicht installiert (Schritt 1)."))
+        raise RuntimeError(t("Das Trainingspaket ist noch nicht installiert (Einstellungen, „Einrichten“)."))
     if epochen < SPEICHERN_ALLE or epochen % SPEICHERN_ALLE:
         raise ValueError(t("Die Epochen müssen ein Vielfaches von {SPEICHERN_ALLE} sein.", SPEICHERN_ALLE=SPEICHERN_ALLE))
     pruefung = pruefe_daten(stil)

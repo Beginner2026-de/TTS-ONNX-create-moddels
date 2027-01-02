@@ -1,4 +1,4 @@
-"""Schritt 7: Festlegen, was gesprochen wird."""
+"""Festlegen, was gesprochen wird."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QMessageBox, QPlainTextEdit, QSpinBox

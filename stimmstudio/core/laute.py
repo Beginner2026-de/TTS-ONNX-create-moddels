@@ -28,7 +28,7 @@ class Zerleger:
             from piper_tts.phonemize_espeak import EspeakPhonemizer
         except ImportError as fehler:
             raise RuntimeError(
-                t("Das Trainingspaket ist noch nicht installiert (Schritt 1).")) from fehler
+                t("Das Trainingspaket ist noch nicht installiert (Einstellungen, „Einrichten“).")) from fehler
         self._espeak, self._stimme = EspeakPhonemizer(), SPRACHEN[sprache][1]
 
     def __call__(self, satz: str) -> list[str]:

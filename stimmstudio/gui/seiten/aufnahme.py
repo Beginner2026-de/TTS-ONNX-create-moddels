@@ -1,4 +1,4 @@
-"""Schritt 8: Satz für Satz aufnehmen, anhören, bearbeiten."""
+"""Satz für Satz aufnehmen, anhören, bearbeiten."""
 
 import shutil
 
@@ -96,7 +96,8 @@ class AufnahmeSeite(Seite):
         self.automatisch.setChecked(einstellungen.lies("automatisch_weiter", False))
         self.automatisch.toggled.connect(lambda an: einstellungen.setze("automatisch_weiter", an))
         self.taste = Aufnahmetaste(self, self._umschalten)
-        self.layout_.addLayout(reihe(self.automatisch, None, self.taste))
+        self.mikrofon = knopf(t("Mikrofon …"), lambda: self.gehe_zu.emit("Mikrofon"))
+        self.layout_.addLayout(reihe(self.automatisch, None, self.mikrofon, self.taste))
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
 
@@ -128,7 +129,7 @@ class AufnahmeSeite(Seite):
         self.zuhoerer = Zuhoerer(self)
         self.zuhoerer.fertig.connect(self._gehoert)
         self.zuhoerer.gescheitert.connect(self._nicht_gehoert)
-        for k in (self.aufnehmen, self.anhoeren, self.naechster, self.automatisch):
+        for k in (self.aufnehmen, self.anhoeren, self.naechster, self.automatisch, self.mikrofon):
             k.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
     def zeige(self) -> None:
@@ -285,7 +286,7 @@ class AufnahmeSeite(Seite):
             self.spieler.stoppe()
             if self.rekorder.starte():
                 self.aufnehmen.setText(t("Stopp"))
-                for teil in (self.auswahl, self.anhoeren, self.naechster, self.werkzeuge, self.taste):
+                for teil in (self.auswahl, self.anhoeren, self.naechster, self.werkzeuge, self.taste, self.mikrofon):
                     teil.setEnabled(False)
                 self.verstanden.hide()
                 melde(self.meldung, t("Aufnahme läuft …"))
@@ -293,6 +294,7 @@ class AufnahmeSeite(Seite):
         samples = self.rekorder.stoppe()
         self.auswahl.setEnabled(True)
         self.taste.setEnabled(True)
+        self.mikrofon.setEnabled(True)
         self.werkzeuge.setEnabled(True)
         b = audio.bewerte(samples, audio.AUFNAHMERATE)
         if not len(samples) or b.sprache_db < -60:

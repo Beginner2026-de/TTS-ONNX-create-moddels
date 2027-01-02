@@ -1,4 +1,4 @@
-"""Schritt 1 bis 3: PC einrichten, Grundmodelle und Spracherkennung laden."""
+"""PC einrichten, Grundmodelle und Spracherkennung laden."""
 
 import tempfile
 from pathlib import Path

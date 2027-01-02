@@ -1,4 +1,4 @@
-"""Schritt 6: Anforderungen erklären und Mikrofon testen."""
+"""Anforderungen erklären und Mikrofon testen."""
 
 import tempfile
 from pathlib import Path

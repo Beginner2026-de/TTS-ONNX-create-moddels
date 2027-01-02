@@ -76,7 +76,6 @@
  "Das geht nur mit einem Zwischenstand.": "Isso só funciona com uma versão intermediária.",
  "Fertiges Modell": "Modelo pronto",
  "Epoche {epoche}  (Training vom {start})": "Época {epoche}  (treinamento de {start})",
- "Das Trainingspaket ist noch nicht installiert (Schritt 1).": "O pacote de treinamento ainda não está instalado (passo 1).",
  "Der Name braucht mindestens einen Buchstaben oder eine Zahl.": "O nome precisa de pelo menos uma letra ou um número.",
  "Ohne Einverständnis der Person darf keine Stimme angelegt werden.": "Nenhuma voz pode ser criada sem o consentimento da pessoa.",
  "Die Person „{name}“ gibt es schon.": "A pessoa “{name}” já existe.",
@@ -217,7 +216,6 @@
  "Noch ungefähr {minuten} Minuten.": "Faltam cerca de {minuten} minutos.",
  "{fehler} Details: {datei}": "{fehler} Detalhes: {datei}",
  "Angehalten bei Epoche {epoche} von {epochen}. Fortgesetzt wird ab dem letzten Speicherstand (alle 10 Epochen).": "Pausado na época {epoche} de {epochen}. Continua a partir do último estado salvo (a cada 10 épocas).",
- "Lade in Schritt 2 zuerst ein Grundmodell für {sprache}.": "Baixe primeiro no passo 2 um modelo base ({sprache}).",
  "Bereit.": "Pronto.",
  "Ausgewählte nacheinander anhören": "Ouvir os selecionados um após o outro",
  "Geladen: {name}": "Carregado: {name}",
@@ -409,5 +407,10 @@
  "{anzahl} geändert. Das gilt ab dem nächsten Start des Trainings.": "{anzahl} alteradas. Vale a partir do próximo início do treinamento.",
  "Bei {anzahl} von {gesamt} Aufnahmen lohnt sich der Filter.": "O filtro vale a pena em {anzahl} de {gesamt} gravações.",
  "Bei {anzahl} hilft er kaum. Stört dort etwas, nimm den Satz neu auf.": "Em {anzahl} ele quase não ajuda. Se algo incomodar, grave a frase de novo.",
- "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort zurücknehmen.": "Mostra em uma tabela quanto ruído cada gravação tem. Ouça com e sem filtro e filtre todas em que vale a pena. Cada filtro pode ser desfeito ali."
+ "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort zurücknehmen.": "Mostra em uma tabela quanto ruído cada gravação tem. Ouça com e sem filtro e filtre todas em que vale a pena. Cada filtro pode ser desfeito ali.",
+ "Einstellungen": "Configurações",
+ "Mikrofon …": "Microfone …",
+ "Das Trainingspaket ist noch nicht installiert (Einstellungen, „Einrichten“).": "O pacote de treinamento ainda não está instalado (Configurações, “Preparação”).",
+ "Lade zuerst ein Grundmodell für {sprache} (Einstellungen, „Grundmodelle“).": "Baixe primeiro um modelo base para {sprache} (Configurações, “Modelos base”).",
+ "Öffnet die Einstellungen für Mikrofon und Lautsprecher. „Fertig“ bringt dich hierher zurück.": "Abre as configurações de microfone e alto-falante. “Concluir” traz você de volta para cá."
 }

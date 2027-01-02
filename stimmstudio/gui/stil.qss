@@ -2,6 +2,13 @@
 QMainWindow, QStackedWidget, #inhalt { background: #1b1e24; }
 QWidget { color: #e8eaed; }
 #links { background: #14161b; }
+QPushButton[art="leiste"] { background: transparent; border: none; text-align: left; padding: 9px 10px; color: #aeb4be; }
+QPushButton[art="leiste"]:hover { color: #ffffff; }
+QPushButton[art="leiste"]:checked { background: #2b303a; color: #ffffff; }
+#reiter::tab { padding: 9px 18px; color: #aeb4be; border-bottom: 2px solid #2d323b; }
+#reiter::tab:hover { color: #ffffff; }
+#reiter::tab:selected { color: #ffffff; border-bottom: 2px solid #6ea8fe; }
+#reiter QToolButton { background: #323843; }
 #leiste { background: #14161b; border: none; padding: 12px 8px; }
 #leiste::item { padding: 9px 12px; border-radius: 6px; color: #aeb4be; }
 #leiste::item:selected { background: #2b303a; color: #ffffff; }

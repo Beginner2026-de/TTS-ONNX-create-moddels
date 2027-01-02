@@ -1,4 +1,4 @@
-"""Schritt 11: Zwischenstände und fertige Modelle mit eigenem Text vergleichen."""
+"""Zwischenstände und fertige Modelle mit eigenem Text vergleichen."""
 
 import tempfile
 from collections.abc import Callable

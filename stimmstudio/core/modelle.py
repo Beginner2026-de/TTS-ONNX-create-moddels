@@ -111,7 +111,7 @@ class Sprecher:
         try:
             from piper_tts import PiperVoice
         except ImportError as fehler:
-            raise RuntimeError(t("Das Trainingspaket ist noch nicht installiert (Schritt 1).")) from fehler
+            raise RuntimeError(t("Das Trainingspaket ist noch nicht installiert (Einstellungen, „Einrichten“).")) from fehler
         schluessel = (datei, datei.stat().st_mtime_ns)
         stimme = self._stimmen.pop(schluessel, None) or PiperVoice.load(str(datei))
         self._stimmen[schluessel] = stimme

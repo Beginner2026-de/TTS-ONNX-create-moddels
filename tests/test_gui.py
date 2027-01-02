@@ -37,7 +37,7 @@ def seite(fenster, name):
 
 
 def test_gesperrt_ohne_person(fenster):
-    fenster.oeffne(6)
+    fenster.oeffne(2)
     assert fenster.stapel.currentIndex() == 0
 
 
@@ -48,7 +48,7 @@ def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkey
     monkeypatch.setattr(ton.Rekorder, "starte", lambda self: aktiv.append(1) or True)
     monkeypatch.setattr(ton.Rekorder, "stoppe", lambda self: aktiv.clear() or samples)
 
-    fenster.oeffne(3)
+    fenster.oeffne(0)
     person = seite(fenster, "Person")
     person.name.setText("Anna")
     person._anlegen()
@@ -59,7 +59,6 @@ def test_vom_namen_bis_zur_bearbeiteten_aufnahme(fenster, daten, sprache, monkey
     stil = seite(fenster, "Sprechstil")
     stil.name.setText("Fröhlich")
     stil._anlegen()
-    fenster.weiter.click()
     fenster.weiter.click()
     texte = seite(fenster, "Texte")
     texte.thema.setCurrentIndex(texte.thema.findData("eigene"))
@@ -96,6 +95,27 @@ def test_alle_seiten_oeffnen(fenster, stil):
         fenster.oeffne(i)
         assert fenster.stapel.currentIndex() == i
     fenster.oeffne(0)
+
+
+def test_einstellungen_fuehren_zurueck_zum_schritt(app, fenster, stil):
+    from stimmstudio.core import projekt
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    fenster.show()
+    aufnahme = seite(fenster, "Aufnahme")
+    fenster.oeffne(fenster.seiten.index(aufnahme))
+    assert not fenster.reiter.isVisible()
+    aufnahme.mikrofon.click()
+    assert fenster.stapel.currentWidget() is seite(fenster, "Mikrofon") and fenster.reiter.isVisible()
+    assert fenster.leiste.currentRow() == -1 and fenster.einstellungen.isChecked()
+    fenster.reiter.setCurrentIndex(1)
+    assert fenster.stapel.currentWidget() is seite(fenster, "Grundmodelle")
+    assert fenster.weiter.text() == "Fertig" and not fenster.zurueck.isVisible()
+    fenster.weiter.click()
+    assert fenster.stapel.currentWidget() is aufnahme and not fenster.einstellungen.isChecked()
+    fenster.einstellungen.click()  # merkt sich den Reiter
+    assert fenster.stapel.currentWidget() is seite(fenster, "Grundmodelle")
+    fenster.leiste.setCurrentRow(0)
+    assert fenster.stapel.currentIndex() == 0
 
 
 def test_geraete_werden_gemerkt(fenster, monkeypatch):
@@ -207,13 +227,13 @@ def test_warnung_bleibt_beim_oeffnen_sichtbar(fenster, stil, sprache):
 
 
 def test_doppelklick_geht_weiter(fenster, stil):
-    fenster.oeffne(3)
+    fenster.oeffne(0)
     person = seite(fenster, "Person")
     person.liste.itemDoubleClicked.emit(person.liste.item(0))
     assert fenster.stapel.currentWidget() is seite(fenster, "Sprechstil")
     stile = seite(fenster, "Sprechstil")
     stile.liste.itemDoubleClicked.emit(stile.liste.item(0))
-    assert fenster.stapel.currentWidget() is seite(fenster, "Mikrofon")
+    assert fenster.stapel.currentWidget() is seite(fenster, "Texte")
     assert fenster.zustand.stil == stil
 
 

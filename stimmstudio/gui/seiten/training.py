@@ -1,4 +1,4 @@
-"""Schritt 9 und 10: Daten prüfen, trainieren."""
+"""Daten prüfen, trainieren."""
 
 from datetime import datetime
 from pathlib import Path
@@ -347,7 +347,7 @@ class TrainingSeite(Seite):
         elif s.epochen:
             melde(self.meldung, t("Angehalten bei Epoche {epoche} von {epochen}. Fortgesetzt wird ab dem letzten Speicherstand (alle 10 Epochen).", epoche=s.epoche, epochen=s.epochen))
         elif not hat_modell:
-            melde(self.meldung, t("Lade in Schritt 2 zuerst ein Grundmodell für {sprache}.",
+            melde(self.meldung, t("Lade zuerst ein Grundmodell für {sprache} (Einstellungen, „Grundmodelle“).",
                                   sprache=projekt.SPRACHEN[stil.sprache][0]), False)
         else:
             melde(self.meldung, t("Bereit."))

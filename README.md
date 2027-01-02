@@ -15,7 +15,7 @@ Android. Deshalb braucht das Handy eine TTS-App, die das eigene Modell lädt.
 ```
 
 Beim ersten Start entsteht die `.venv`. Voraussetzungen: Linux, NVIDIA-Grafikkarte,
-`uv`, `git`, `gcc` und `ffmpeg`. Alles Weitere lädt die Oberfläche in Schritt 1 bis 3.
+`uv`, `git`, `gcc` und `ffmpeg`. Alles Weitere lädst du in der Oberfläche unter „Einstellungen“.
 
 ## Sprachen
 
@@ -30,7 +30,7 @@ Spracherkennung stellt sich selbst darauf ein. Die Übersetzungen hat noch kein 
 
 ## Checkliste
 
-Die Schritte entsprechen den Seiten im Programm.
+Oben im Programm stehen die Arbeitsschritte. Was man selten braucht, liegt unten links unter „Einstellungen“.
 
 ### Vorab: Handy testen
 
@@ -42,48 +42,48 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] VoxSherpa in den Android-Einstellungen als bevorzugte Sprachausgabe wählen
 - [ ] In HERE WeGo eine kurze Route starten: Kommt die Ansage rechtzeitig?
 
-### 1. Einrichten
+### Einstellungen: Einrichten
 
 - [ ] Alle fünf Prüfungen sind grün
 - [ ] Trainingspaket ist installiert
 
-### 2. Grundmodelle
+### Einstellungen: Grundmodelle
 
 - [ ] Deine Sprache gewählt und mit „Stimme anhören“ verglichen
 - [ ] Ein Modell mit ähnlicher Stimmlage ist geladen, auf Deutsch Thorsten (tiefer) oder Kerstin (höher)
 - [ ] Lizenz angesehen, falls du die Stimme weitergeben willst
 
-### 3. Spracherkennung (freiwillig)
+### Einstellungen: Spracherkennung (freiwillig)
 
 - [ ] Ein Modell geladen, empfohlen ist Whisper small (375 MB)
 - [ ] Das gewünschte Modell ist ausgewählt
 
-### 4. und 5. Person und Sprechstil
+### 1. und 2. Person und Sprechstil
 
 - [ ] Person angelegt, Einverständnis liegt vor
 - [ ] Sprechstil angelegt, zum Beispiel `Navigation`, mit der richtigen gesprochenen Sprache
 
-### 6. Mikrofon
+### Einstellungen: Mikrofon
 
 - [ ] Ruhiger Raum, Mikrofon und Lautsprecher gewählt
 - [ ] Aufnahmetaste geprüft: Leertaste, oder über „Taste: …“ eine eigene gewählt
 - [ ] Testaufnahme wird als gut bewertet und klingt beim Anhören sauber
 
-### 7. Texte
+### 3. Texte
 
 - [ ] Etwa 60 Minuten geplant, Navigation und allgemeine Sätze gemischt
 - [ ] Über „Meine Umgebung …“ echte Straßen, Autobahnen und Orte geholt und auf der Karte geprüft, ob die Stelle stimmt
 - [ ] Wichtige eigene Ziele von Hand ergänzt
 - [ ] Zahlen und Abkürzungen ausgeschrieben
 
-### 8. Aufnahme
+### 4. Aufnahme
 
 - [ ] Ein Satz pro Aufnahme, gleichmäßig gesprochen
 - [ ] „Nach einer guten Aufnahme gleich zum nächsten Satz“ eingeschaltet: Mit geladener
   Spracherkennung geht es erst weiter, wenn auch der Text stimmt
 - [ ] Mehrere kurze Sitzungen statt einer langen
 
-### 9. Prüfen
+### 5. Prüfen
 
 - [ ] Alle Aufnahmen sind gut, Problemfälle neu aufgenommen oder gelöscht
 - [ ] Orange markierte Stellen angehört (Doppelklick öffnet die Aufnahme)
@@ -91,23 +91,23 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] „Rauschen prüfen …“ geöffnet, mit und ohne Filter verglichen
 - [ ] „Aufnahmen sichern“ auf ein anderes Laufwerk (`stimmen/` liegt nicht auf GitHub)
 
-### 10. Training
+### 6. Training
 
 - [ ] Kurzer Probelauf mit 10 Epochen läuft durch
 - [ ] Danach „Mein Modell weiter trainieren“ oder wieder ein Grundmodell gewählt
 - [ ] Volles Training mit 2.000 Epochen abgeschlossen
 
-### 11. Vergleichen
+### 7. Vergleichen
 
 - [ ] Zwischenstände mit eigenem Text verglichen, auch schon während des Trainings
 - [ ] Besten Stand mit „Fürs Handy nehmen“ übernommen
 
-### 12. Export
+### 8. Export
 
 - [ ] Nur wenn beim Vergleichen nichts übernommen wurde: „Modell erzeugen“
 - [ ] „Wie am Handy“ klingt gut, auch bei „weiter“, „Ausfahrt“ und „Kreuzung“
 
-### 13. Handy
+### 9. Handy
 
 - [ ] Modell in VoxSherpa importiert (Anleitung unten)
 - [ ] Echte Route mit HERE WeGo getestet, als Beifahrer oder zu Fuß

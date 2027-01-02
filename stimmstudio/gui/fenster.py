@@ -1,21 +1,31 @@
-"""Hauptfenster: links die Schritte, rechts immer genau eine Seite."""
+"""Hauptfenster: links die Schritte und die Einstellungen, rechts immer genau eine Seite."""
 
 import sys
 from pathlib import Path
 
 from PySide6.QtCore import QLibraryInfo, QLocale, Qt, QTranslator
-from PySide6.QtGui import QColor, QPalette, QShortcut
+from PySide6.QtGui import QColor, QIcon, QPalette, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QHBoxLayout, QListWidget, QMainWindow, QMessageBox, QStackedWidget,
-    QVBoxLayout, QWidget,
+    QTabBar, QVBoxLayout, QWidget,
 )
 
 from .. import sprache
-from ..core import einstellungen
+from ..core import einstellungen, projekt, umgebung
 from ..sprache import t
 from .bausteine import Seite, Zustand, knopf, reihe, text
 from .hilfe import Hilfefenster
-from .seiten import SEITEN
+from .seiten import SCHRITTE, SEITEN
+
+
+class Leiste(QListWidget):
+    def focusInEvent(self, ereignis) -> None:
+        # Qt wählt sonst von selbst den ersten Schritt, wenn gerade die Einstellungen offen sind.
+        zeile = self.currentRow()
+        self.blockSignals(True)
+        super().focusInEvent(ereignis)
+        self.setCurrentRow(zeile)
+        self.blockSignals(False)
 
 
 class Fenster(QMainWindow):
@@ -26,14 +36,19 @@ class Fenster(QMainWindow):
         self.setWindowTitle("Stimmstudio")
         self.resize(1120, 780)
         self.zustand = Zustand()
-        self.leiste = QListWidget(objectName="leiste")
+        self.leiste = Leiste(objectName="leiste")
         self.stapel = QStackedWidget()
         self.seiten: list[Seite] = [klasse(self.zustand) for klasse in SEITEN]
+        self.reiter = QTabBar(objectName="reiter", drawBase=False, expanding=False, usesScrollButtons=True)
+        self._schritt = 0  # dorthin führt „Fertig“ aus den Einstellungen zurück
         for nummer, seite in enumerate(self.seiten, 1):
-            self.leiste.addItem(f"{nummer}.  {t(seite.kurz)}")
+            if nummer <= len(SCHRITTE):
+                self.leiste.addItem(f"{nummer}.  {t(seite.kurz)}")
+            else:
+                self.reiter.addTab(t(seite.kurz))
             self.stapel.addWidget(seite)
             seite.stand_geaendert.connect(self._aktualisiere)
-            seite.gehe_weiter.connect(lambda: self.oeffne(self.stapel.currentIndex() + 1))
+            seite.gehe_weiter.connect(self._weiter)
             seite.gehe_zu.connect(self._gehe_zu)
             seite.hilfe.connect(self._hilfe)
         self.hilfe = Hilfefenster(self)
@@ -50,16 +65,27 @@ class Fenster(QMainWindow):
         spalte.addWidget(self.leiste, 1)
         unten = QVBoxLayout()
         unten.setContentsMargins(16, 0, 16, 24)
+        self.einstellungen = knopf(t("Einstellungen"), self._einstellungen, "leiste")
+        self.einstellungen.setIcon(QIcon(str(Path(__file__).parent / "bilder/zahnrad.svg")))
+        self.einstellungen.setCheckable(True)
+        self.einstellungen.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # Die Leertaste gehört der Aufnahme.
+        unten.addWidget(self.einstellungen)
+        unten.addSpacing(12)
         # Zweisprachig, damit man die Auswahl auch in einer fremden Sprache wiederfindet.
         unten.addWidget(text("Sprache / Language", "kontext"))
         unten.addWidget(self.sprachwahl)
         spalte.addLayout(unten)
         self.kontext = text("", "kontext")
         self.zurueck = knopf(t("Zurück"), lambda: self.oeffne(self.stapel.currentIndex() - 1))
-        self.weiter = knopf(t("Weiter"), lambda: self.oeffne(self.stapel.currentIndex() + 1), "haupt")
+        self.weiter = knopf(t("Weiter"), self._weiter, "haupt")
 
         rechts = QVBoxLayout()
         rechts.setContentsMargins(0, 0, 0, 0)
+        self.reiterzeile = QWidget()
+        oben = QHBoxLayout(self.reiterzeile)
+        oben.setContentsMargins(40, 24, 40, 0)
+        oben.addWidget(self.reiter)
+        rechts.addWidget(self.reiterzeile)
         rechts.addWidget(self.stapel, 1)
         fuss = reihe(self.zurueck, self.kontext, self.weiter)
         fuss.setStretch(1, 1)
@@ -75,6 +101,7 @@ class Fenster(QMainWindow):
         self.setCentralWidget(mitte)
 
         self.leiste.currentRowChanged.connect(self.oeffne)
+        self.reiter.currentChanged.connect(lambda i: self.oeffne(len(SCHRITTE) + i))
         self.zustand.geaendert.connect(self._aktualisiere)
         self.oeffne(0)
 
@@ -88,12 +115,31 @@ class Fenster(QMainWindow):
         if alt != nummer:
             self.seiten[alt].verlasse()
         self.stapel.setCurrentIndex(nummer)
-        self.leiste.blockSignals(True)
-        self.leiste.setCurrentRow(nummer)
-        self.leiste.blockSignals(False)
+        schritt = nummer < len(SCHRITTE)
+        if schritt:
+            self._schritt = nummer
+        for auswahl in (self.leiste, self.reiter):
+            auswahl.blockSignals(True)
+        self.leiste.setCurrentRow(nummer if schritt else -1)
+        if not schritt:
+            self.reiter.setCurrentIndex(nummer - len(SCHRITTE))
+        for auswahl in (self.leiste, self.reiter):
+            auswahl.blockSignals(False)
+        self.reiterzeile.setVisible(not schritt)
+        self.einstellungen.setChecked(not schritt)
         self.hilfe.zeige(self.seiten[nummer].kurz)
         self.seiten[nummer].zeige()
         self._aktualisiere()
+
+    def _weiter(self) -> None:
+        nummer = self.stapel.currentIndex()
+        self.oeffne(nummer + 1 if nummer < len(SCHRITTE) else self._schritt)
+
+    def _einstellungen(self) -> None:
+        if self.stapel.currentIndex() >= len(SCHRITTE):
+            self.oeffne(self._schritt)
+        else:
+            self.oeffne(len(SCHRITTE) + self.reiter.currentIndex())
 
     def _hilfe(self) -> None:
         self.hilfe.show()
@@ -105,17 +151,17 @@ class Fenster(QMainWindow):
 
     def _aktualisiere(self) -> None:
         nummer = self.stapel.currentIndex()
-        for i, seite in enumerate(self.seiten):
+        for i, seite in enumerate(self.seiten[: len(SCHRITTE)]):
             eintrag = self.leiste.item(i)
             schalter = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
             eintrag.setFlags(schalter if self._erlaubt(seite) else Qt.ItemFlag.NoItemFlags)
-        letzte = nummer == len(self.seiten) - 1
+        schritt, letzte = nummer < len(SCHRITTE), nummer == len(SCHRITTE) - 1
+        self.zurueck.setVisible(schritt)
         self.zurueck.setEnabled(nummer > 0)
         self.weiter.setVisible(not letzte)
-        self.weiter.setEnabled(
-            not letzte and self.seiten[nummer].erledigt()
-            and self._erlaubt(self.seiten[nummer + 1])
-        )
+        self.weiter.setText(t("Weiter") if schritt else t("Fertig"))
+        self.weiter.setEnabled(not letzte and (not schritt or (
+            self.seiten[nummer].erledigt() and self._erlaubt(self.seiten[nummer + 1]))))
         teile = [t.name for t in (self.zustand.person, self.zustand.stil) if t]
         self.kontext.setText("  ›  ".join(teile))
 
@@ -128,7 +174,7 @@ class Fenster(QMainWindow):
             QMessageBox.information(
                 self, "Stimmstudio", t("Warte, bis der laufende Vorgang fertig ist."))
             return
-        nummer = self.stapel.currentIndex()
+        nummer, schritt = self.stapel.currentIndex(), self._schritt
         self.seiten[nummer].verlasse()
         einstellungen.setze("oberflaeche", kuerzel)
         sprache.setze(kuerzel)
@@ -136,6 +182,7 @@ class Fenster(QMainWindow):
         neu = Fenster()
         neu.resize(self.size())
         neu.zustand.waehle(self.zustand.person, self.zustand.stil)
+        neu.oeffne(schritt)
         neu.oeffne(nummer)
         neu.show()
         if self.hilfe.isVisible():
@@ -212,5 +259,7 @@ def starte() -> int:
     app.setDesktopFileName("stimmstudio")
     gestalte(app)
     Fenster.offen = Fenster()
+    if not projekt.personen() and not umgebung.training_bereit():
+        Fenster.offen._gehe_zu("Einrichten")  # der allererste Start
     Fenster.offen.show()
     return app.exec()

@@ -76,7 +76,6 @@
  "Das geht nur mit einem Zwischenstand.": "Funziona solo con una versione intermedia.",
  "Fertiges Modell": "Modello finito",
  "Epoche {epoche}  (Training vom {start})": "Epoca {epoche}  (addestramento del {start})",
- "Das Trainingspaket ist noch nicht installiert (Schritt 1).": "Il pacchetto di addestramento non è ancora installato (passo 1).",
  "Der Name braucht mindestens einen Buchstaben oder eine Zahl.": "Il nome deve contenere almeno una lettera o un numero.",
  "Ohne Einverständnis der Person darf keine Stimme angelegt werden.": "Non si può creare una voce senza il consenso della persona.",
  "Die Person „{name}“ gibt es schon.": "La persona «{name}» esiste già.",
@@ -217,7 +216,6 @@
  "Noch ungefähr {minuten} Minuten.": "Ancora circa {minuten} minuti.",
  "{fehler} Details: {datei}": "{fehler} Dettagli: {datei}",
  "Angehalten bei Epoche {epoche} von {epochen}. Fortgesetzt wird ab dem letzten Speicherstand (alle 10 Epochen).": "In pausa all'epoca {epoche} di {epochen}. Si riprende dall'ultimo stato salvato (ogni 10 epoche).",
- "Lade in Schritt 2 zuerst ein Grundmodell für {sprache}.": "Scarica prima nel passo 2 un modello di base ({sprache}).",
  "Bereit.": "Pronto.",
  "Ausgewählte nacheinander anhören": "Ascolta i selezionati uno dopo l'altro",
  "Geladen: {name}": "Caricato: {name}",
@@ -409,5 +407,10 @@
  "{anzahl} geändert. Das gilt ab dem nächsten Start des Trainings.": "{anzahl} modificate. Vale dal prossimo avvio dell’addestramento.",
  "Bei {anzahl} von {gesamt} Aufnahmen lohnt sich der Filter.": "Il filtro conviene per {anzahl} registrazioni su {gesamt}.",
  "Bei {anzahl} hilft er kaum. Stört dort etwas, nimm den Satz neu auf.": "Per {anzahl} aiuta poco. Se qualcosa disturba, registra di nuovo la frase.",
- "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort zurücknehmen.": "Mostra in una tabella quanto rumore ha ogni registrazione. Puoi ascoltarle con e senza filtro e filtrare tutte quelle per cui conviene. Ogni filtro si può annullare lì."
+ "Zeigt in einer Tabelle, wie stark jede Aufnahme rauscht. Du hörst sie mit und ohne Filter und kannst alle filtern, bei denen es sich lohnt. Jeder Filter lässt sich dort zurücknehmen.": "Mostra in una tabella quanto rumore ha ogni registrazione. Puoi ascoltarle con e senza filtro e filtrare tutte quelle per cui conviene. Ogni filtro si può annullare lì.",
+ "Einstellungen": "Impostazioni",
+ "Mikrofon …": "Microfono …",
+ "Das Trainingspaket ist noch nicht installiert (Einstellungen, „Einrichten“).": "Il pacchetto di addestramento non è ancora installato (Impostazioni, «Preparazione»).",
+ "Lade zuerst ein Grundmodell für {sprache} (Einstellungen, „Grundmodelle“).": "Scarica prima un modello di base per {sprache} (Impostazioni, «Modelli di base»).",
+ "Öffnet die Einstellungen für Mikrofon und Lautsprecher. „Fertig“ bringt dich hierher zurück.": "Apre le impostazioni di microfono e altoparlante. «Fine» ti riporta qui."
 }
