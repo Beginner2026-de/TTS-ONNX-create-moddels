@@ -44,6 +44,22 @@ HILFE: dict[str, list[tuple[str, str]]] = {
          "Größere Modelle verstehen meist genauer, brauchen aber mehr Platz und Zeit. Eins "
          "genügt."),
     ],
+    "Speicher": [
+        ("Spracherkennung und Grundmodelle",
+         "Aus dem Internet geladen. Gelöschte kannst du jederzeit neu herunterladen."),
+        ("Erzeugte Modelle",
+         "Die fertigen Stimmen zum Anhören, dieselben wie im Schritt „Modelle“. Jede belegt rund "
+         "63 MB."),
+        ("Speicherstände aus dem Training",
+         "Auch Checkpoints genannt. Damit lernt deine Stimme später weiter. Jeder belegt rund "
+         "850 MB. Behalte bei deinem neuesten Training den letzten Stand, die übrigen kannst du "
+         "meist löschen."),
+        ("Ausgewählte löschen …",
+         "Legt alles Angehakte nach Rückfrage in den Papierkorb. Der Platz wird erst frei, wenn "
+         "du den Papierkorb leerst. Aufnahmen lassen sich hier nicht löschen."),
+        ("Ordner öffnen",
+         "Zeigt den Ordner des angeklickten Eintrags."),
+    ],
     "Stimme": [
         ("Person",
          "Die Person, deren Stimme gelernt wird. Jede Person bekommt einen eigenen Ordner auf "

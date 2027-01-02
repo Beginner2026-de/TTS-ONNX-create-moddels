@@ -14,7 +14,7 @@ from ...core import export, modelle, papierkorb, texte
 from ...core.modelle import Modell
 from ...sprache import t
 from .. import ton
-from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
+from ..bausteine import Arbeit, Befehl, Seite, knopf, melde, platz, reihe, text
 
 
 class ModelleSeite(Seite):
@@ -76,7 +76,7 @@ class ModelleSeite(Seite):
         spalte.setContentsMargins(0, 0, 8, 0)
         for m in self.eintraege:
             haken = QCheckBox(self._name(m))
-            haken.setToolTip(f"{m.datei}\n{self._mb(m.datei.stat().st_size)}")
+            haken.setToolTip(f"{m.datei}\n{platz(m.datei.stat().st_size)}")
             haken.setChecked(m.datei in gewaehlt)
             haken.toggled.connect(self._schalte)
             self.haken[m.datei] = haken
@@ -114,10 +114,6 @@ class ModelleSeite(Seite):
         self.umschalter.setText(t("Keins auswählen") if an and all(an) else t("Alle auswählen"))
         self.holen.setEnabled(not self.befehl.laeuft and modelle.neuer_speicherstand(self.zustand.stil))
 
-    @staticmethod
-    def _mb(anzahl: int) -> str:
-        return f"{komma(anzahl / 1e9)} GB" if anzahl >= 1e9 else f"{anzahl / 1e6:.0f} MB"
-
     def _waehle_alle(self) -> None:
         an = not all(h.isChecked() for h in self.haken.values())
         for h in self.haken.values():
@@ -128,11 +124,11 @@ class ModelleSeite(Seite):
             return
         weg = [m for m in self.eintraege if self.haken[m.datei].isChecked()]
         namen = [self._name(m) for m in weg[:12]] + (["…"] if len(weg) > 12 else [])
-        platz = sum(papierkorb.groesse(d) for m in weg for d in modelle.dateien(m))
+        groesse = sum(papierkorb.groesse(d) for m in weg for d in modelle.dateien(m))
         frage = t("Diese Modelle in den Papierkorb legen?") + "<br><br>" + "<br>".join(
             f"• {escape(n)}" for n in namen) + "<br><br>" + t(
             "{anzahl} Modelle, {platz}. Aufnahmen und Training bleiben erhalten.",
-            anzahl=len(weg), platz=self._mb(platz))
+            anzahl=len(weg), platz=platz(groesse))
         if any(m.stil and not m.ist_stand for m in weg):
             frage += " " + t("Das Modell fürs Handy ist dabei.")
         if QMessageBox.question(self, "Stimmstudio", frage) != QMessageBox.StandardButton.Yes:

@@ -102,6 +102,11 @@ def komma(zahl: float) -> str:
     return wert if sprache.aktuell() == "en" else wert.replace(".", ",")
 
 
+def platz(anzahl: int) -> str:
+    """Dateigröße in MB oder GB."""
+    return f"{komma(anzahl / 1e9)} GB" if anzahl >= 1e9 else f"{anzahl / 1e6:.0f} MB"
+
+
 def reihe(*teile: QWidget | None) -> QHBoxLayout:
     """Nebeneinander; None steht für einen dehnbaren Abstand."""
     zeile = QHBoxLayout()

@@ -39,8 +39,11 @@ def zeitpunkt(zeit: datetime) -> str:
 
 def name_des_stands(epoche: int, lauf: str) -> str:
     """So heißt ein Modell überall im Programm."""
-    return t("Epoche {epoche}, Training vom {start}", epoche=epoche,
-             start=zeitpunkt(datetime.strptime(lauf, ZEIT)))
+    return t("Epoche {epoche}, Training vom {start}", epoche=epoche, start=startzeit(lauf))
+
+
+def startzeit(lauf: str) -> str:
+    return zeitpunkt(datetime.strptime(lauf, ZEIT))
 
 
 def epoche_von(datei: Path) -> int:
@@ -138,12 +141,17 @@ def uebernimm(modell: Modell) -> Path:
     return ziel
 
 
-def _lauf_von(stil: Stil, checkpoint: Path) -> str:
-    """Zu welchem Training gehört der Speicherstand? Das letzte, das vor ihm begonnen hat."""
-    zeit = time.strftime(ZEIT, time.localtime(checkpoint.stat().st_mtime))
-    laeufe = {o.name for o in (stil.export / "staende").glob("*") if o.is_dir()}
-    laeufe.add(lies_json(stil.training / "lauf.json").get("staende", zeit))
-    return max((lauf for lauf in laeufe if lauf <= zeit), default=zeit)
+def lauf_von(stil: Stil, ordner: Path) -> str:
+    """Zu welchem Training gehört ein Ordner version_N? Er entsteht kurz nach dem Start."""
+    datei = ordner / "hparams.yaml"
+    beginn = (datei if datei.exists() else ordner).stat().st_mtime
+    lauf = lies_json(stil.training / "lauf.json")
+    if lauf and 0 <= beginn - lauf["gestartet"] < 600:
+        return lauf["staende"]  # auch nach „Fortsetzen“ der erste Start
+    laeufe = [o.name for o in (stil.export / "staende").glob("*") if o.is_dir()]
+    abstand = {n: beginn - datetime.strptime(n, ZEIT).timestamp() for n in laeufe}
+    passend = [n for n in laeufe if 0 <= abstand[n] < 180]
+    return max(passend, default=time.strftime(ZEIT, time.localtime(beginn)))
 
 
 def neuer_speicherstand(stil: Stil) -> bool:
@@ -164,7 +172,7 @@ def hole_stand(stil: Stil, checkpoint: Path | None = None) -> Modell:
     config = stil.training / "config.json"
     if not config.exists():
         raise FileNotFoundError(t("Die config.json aus dem Training fehlt."))
-    lauf = _lauf_von(stil, checkpoint)
+    lauf = lauf_von(stil, checkpoint.parent.parent)
     epoche = torch.load(checkpoint, map_location="cpu", mmap=True, weights_only=False)["epoch"] + 1
     ziel = stil.export / "staende" / lauf / f"epoche-{epoche:05d}.onnx"
     wandle_stand(checkpoint, ziel, config)

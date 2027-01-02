@@ -58,6 +58,10 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] Ein Modell geladen, empfohlen ist Whisper small (375 MB)
 - [ ] Das gewünschte Modell ist ausgewählt
 
+### Einstellungen: Speicher
+
+- [ ] Ab und zu nachgesehen, was Platz belegt, und alte Speicherstände gelöscht
+
 ### 1. Stimme
 
 - [ ] Person angelegt, Einverständnis liegt vor
@@ -165,7 +169,8 @@ Aus jedem Sprechstil entsteht ein eigenes Modell.
 - **Auswahl:** Person, Sprechstil und letzter Schritt sind beim nächsten Start wieder da.
 - **Hilfe:** Der Knopf oben rechts (oder F1) erklärt auf jeder Seite alle Einstellungen, zum Beispiel Epochen und Batch.
 - **Speicherplatz:** Ein Checkpoint belegt rund 850 MB. Je Trainingslauf bleiben bis zu 6 liegen, also etwa 5 GB.
-  Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB.
+  Dazu kommen etwa 20 Zwischenstände mit je rund 63 MB. Unter „Einstellungen“, „Speicher“ siehst du alles als Ordnerbaum und
+  kannst aufräumen. Gelöschtes kommt in den Papierkorb. Der Platz wird erst frei, wenn du ihn leerst.
 - **Meine Umgebung:** Ort oder Postleitzahl reicht. Suche und Kartenbild kommen von OpenStreetMap,
   deine Eingabe geht nur dorthin und wird nicht gespeichert. Die gefundenen Namen liegen in `meine_orte.json`, nur auf dem PC und nie auf GitHub.
 - **Text und Aufnahme:** Beide müssen übereinstimmen. Das Training lernt daraus, wie du jeden Laut sprichst.

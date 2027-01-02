@@ -3,6 +3,7 @@ import http.server
 import os
 import sys
 import threading
+import time
 import zipfile
 
 import numpy as np
@@ -11,7 +12,7 @@ import pytest
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
 from stimmstudio.core import (
-    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, texte, training,
+    audio, einstellungen, erkennung, karte, ortssaetze, export, grundmodelle, laute, markierung, modelle, projekt, rauschen, sicherung, speicher, texte, training,
 )
 
 
@@ -306,13 +307,52 @@ def test_neuesten_stand_holen(stil, monkeypatch):
     letzter.write_bytes(b"x")
     (stil.training / "config.json").write_text("{}")
     # Das laufende Training hat schon begonnen, als dieser Stand entstand, das nächste noch nicht.
-    projekt.schreibe_json(stil.training / "lauf.json", {"staende": "2020-01-01_10-00-00"})
+    projekt.schreibe_json(stil.training / "lauf.json", {"staende": "2020-01-01_10-00-00", "gestartet": time.time() - 5})
     lege_modell(stil.export / "staende/2099-01-01_10-00-00/epoche-00010.onnx")
     os.utime(stil.export / "staende/2099-01-01_10-00-00/epoche-00010.onnx", (0, 0))
     assert modelle.neuer_speicherstand(stil)
     m = modelle.hole_stand(stil)
     assert m.name == "Epoche 140, Training vom 01.01.2020 10:00" and m in modelle.von_stil(stil)
     assert not modelle.neuer_speicherstand(stil)
+
+
+def test_speicher_zeigt_und_loescht(stil, sprache, tmp_path, monkeypatch):
+    monkeypatch.setattr(pfade, "GRUNDMODELLE", tmp_path / "grund")
+    monkeypatch.setattr(pfade, "WURZEL", tmp_path / "programm")
+    monkeypatch.setattr(erkennung, "aktiv", lambda: None)
+    (tmp_path / "grund").mkdir()
+    (tmp_path / "grund/de_DE-thorsten-medium.ckpt").write_bytes(b"x" * 100)
+    audio.schreibe(stil.neuer_clip("Eins.").audio, *sprache)
+    for version, zeit in ((0, 1_600_000_000), (1, 1_700_000_000)):
+        ordner = stil.training / f"lightning_logs/version_{version}"
+        (ordner / "checkpoints").mkdir(parents=True)
+        (ordner / "hparams.yaml").write_text("")
+        os.utime(ordner / "hparams.yaml", (zeit, zeit))
+        (ordner / "checkpoints/epoch=9-val_mel=0.4.ckpt").write_bytes(b"x" * 10)
+        (ordner / "checkpoints/last.ckpt").write_bytes(b"x" * 10)
+    laeuft = []
+    monkeypatch.setattr(training, "status", lambda s: training.Status(laeuft=bool(laeuft)))
+
+    def finde(name, liste=None):
+        for e in speicher.uebersicht() if liste is None else liste:
+            if e.name.startswith(name):
+                return e
+            if treffer := finde(name, e.kinder):
+                return treffer
+
+    assert finde("Thorsten").groesse == 100
+    neu, alt = finde("Speicherstände").kinder
+    assert alt.groesse == 20 and {e.name for e in alt.kinder} == {"Letzter Stand", "Nach 10 Epochen"}
+    aufnahmen = finde("Aufnahmen")
+    assert aufnahmen.groesse > 1000 and not aufnahmen.loeschbar
+    with pytest.raises(ValueError):
+        speicher.loesche([aufnahmen])
+    laeuft.append(1)
+    neu, alt = finde("Speicherstände").kinder
+    assert not neu.loeschbar and alt.loeschbar  # Das laufende Training ist geschützt.
+    speicher.loesche([*alt.kinder, finde("Thorsten")])
+    assert len(finde("Speicherstände").kinder) == 1 and finde("Thorsten") is None
+    assert stil.clips()[0].audio.exists()
 
 
 def test_abstand_der_zwischenstaende():

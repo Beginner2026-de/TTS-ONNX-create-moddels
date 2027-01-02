@@ -236,8 +236,12 @@ def status(stil: Stil) -> Status:
     if s.fertig:
         s.epoche = s.epochen
     elif s.laeuft:
-        with (stil.training / "training.log").open("rb") as datei:
-            erste = re.search(rb"Epoch (\d+)", datei.read(400000))
+        log = stil.training / "training.log"
+        anfang = b""
+        if log.exists():
+            with log.open("rb") as datei:
+                anfang = datei.read(400000)
+        erste = re.search(rb"Epoch (\d+)", anfang)
         geschafft = s.epoche - int(erste.group(1)) if erste else 0
         if geschafft >= 2:
             je_epoche = (time.time() - lauf["gestartet"]) / geschafft

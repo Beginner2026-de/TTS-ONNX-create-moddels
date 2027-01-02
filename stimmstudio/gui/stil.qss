@@ -42,6 +42,10 @@ QLabel[stand="gut"] { color: #6fd08c; }
 QLabel[stand="schlecht"] { color: #ffb26b; }
 #log { font-family: monospace; font-size: 12px; color: #b9bfc9; }
 QCheckBox { spacing: 10px; }
+QTreeWidget::indicator { width: 16px; height: 16px; background: #14161b; border: 2px solid #7d8694; border-radius: 4px; }
+QTreeWidget::indicator:hover { border-color: #6ea8fe; }
+QTreeWidget::indicator:checked { background: #2f6fde; border-color: #6ea8fe; image: url(BILDER/haken.svg); }
+QTreeWidget::indicator:indeterminate { background: #2f6fde; border-color: #6ea8fe; image: url(BILDER/minus.svg); }
 QCheckBox::indicator { width: 20px; height: 20px; background: #14161b; border: 2px solid #7d8694; border-radius: 5px; }
 QCheckBox::indicator:hover, QCheckBox::indicator:focus { border-color: #6ea8fe; }
 QCheckBox::indicator:checked { background: #2f6fde; border-color: #6ea8fe; image: url(BILDER/haken.svg); }

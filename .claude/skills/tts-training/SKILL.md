@@ -17,6 +17,7 @@ Das Training läuft losgelöst und überlebt das Schließen der Oberfläche.
 
 ## Regeln
 
+- Platz zeigen: `.venv/bin/python -m stimmstudio.core.cli` `speicher`. Was löschbar ist, steht in `core/speicher.py`. Das laufende Training und Aufnahmen sind geschützt.
 - `--data.vowel_clusters` nicht setzen. Sherpa auf Android kennt nur Einzelzeichen, „ei“, „au“ und „eu“ wären dort falsch.
 - Pipers Cache hängt nur an Zeile und Text. `schreibe_metadaten` legt deshalb für jeden Stand der Aufnahmen einen eigenen Cache an. Das nicht umgehen.
 - `piper_start.py` speichert nur alle 10 Epochen (je Checkpoint rund 850 MB). Epochen müssen ein Vielfaches von 10 sein.

@@ -218,6 +218,31 @@ def test_ausgewaehlte_modelle_loeschen(fenster, stil, monkeypatch):
     assert "Papierkorb" in v.meldung.text()
 
 
+def test_speicher_auswaehlen_und_loeschen(app, fenster, stil, monkeypatch):
+    from stimmstudio.core import speicher
+    geloescht, fragen = [], []
+    a, b, c = (speicher.Eintrag(n, [stil.ordner / n], letzter_stand=n == "a", groesse=10**9) for n in "abc")
+    fest = speicher.Eintrag("fest", [stil.daten], fest=True)
+    monkeypatch.setattr(speicher, "uebersicht", lambda: [
+        speicher.Eintrag("Gruppe", kinder=[a, b]), speicher.Eintrag("Rest", kinder=[c, fest])])
+    monkeypatch.setattr(speicher, "loesche", geloescht.extend)
+    monkeypatch.setattr(QMessageBox, "question", lambda *x: fragen.append(x[2]) or QMessageBox.StandardButton.Yes)
+    s = seite(fenster, "Speicher")
+    fenster.oeffne(fenster.seiten.index(s))
+    warte_auf(app, lambda: s.arbeit is None)
+    assert not s.loeschen.isEnabled()
+    gruppe = s.baum.topLevelItem(0)
+    gruppe.setCheckState(0, Qt.CheckState.Checked)  # hakt alles darunter an
+    rest = s.baum.topLevelItem(1)
+    assert rest.data(0, Qt.ItemDataRole.CheckStateRole) is None  # enthält Geschütztes
+    assert rest.child(1).data(0, Qt.ItemDataRole.CheckStateRole) is None
+    assert "2,0 GB" in s.meldung.text() and s.loeschen.isEnabled()
+    s.loeschen.click()
+    assert geloescht == [a, b] and "Letzter Stand" in fragen[0] and "fest" not in fragen[0]
+    warte_auf(app, lambda: s.arbeit is None)
+    assert s.meldung.text().startswith("Erledigt") and not s.loeschen.isEnabled()
+
+
 def test_automatisch_weiter(fenster, stil, sprache, monkeypatch):
     from stimmstudio.core import projekt
     aktiv = []

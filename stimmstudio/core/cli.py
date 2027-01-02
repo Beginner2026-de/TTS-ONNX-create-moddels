@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    erkennung, export, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, texte, training, umgebung,
+    erkennung, export, grundmodelle, karte, laute, modelle, projekt, rauschen, sicherung, speicher, texte, training, umgebung,
 )
 
 
@@ -35,6 +35,7 @@ def main(argumente: list[str] | None = None) -> int:
     b.add_argument("--sprache", default="de_DE")
     b = sub.add_parser("sichere", help="Aufnahmen als ZIP sichern")
     b.add_argument("ordner", type=Path)
+    sub.add_parser("speicher", help="zeigen, was wie viel Platz belegt")
     sub.add_parser("modelle", help="alle ONNX-Modelle und Zwischenstände zeigen")
     b = sub.add_parser("vergleiche", help="denselben Text mit mehreren ONNX-Modellen sprechen")
     b.add_argument("text")
@@ -144,6 +145,14 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         return 0
     if a.befehl == "sichere":
         print(sicherung.sichere(a.ordner))
+        return 0
+    if a.befehl == "speicher":
+        def zeige_ast(eintraege: list[speicher.Eintrag], tiefe: int = 0) -> None:
+            for e in eintraege:
+                print(f"{e.groesse / 1e6:8.0f} MB  {'  ' * tiefe}{e.name}  {e.hinweis}")
+                zeige_ast(e.kinder, tiefe + 1)
+
+        zeige_ast(speicher.uebersicht())
         return 0
     if a.befehl == "modelle":
         for m in modelle.alle():

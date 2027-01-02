@@ -5,6 +5,7 @@ from .einrichtung import EinrichtungSeite, ErkennungSeite, GrundmodellSeite
 from .handy import HandySeite
 from .mikrofon import MikrofonSeite
 from .modelle import ModelleSeite
+from .speicher import SpeicherSeite
 from .stimme import StimmeSeite
 from .texte import TexteSeite
 from .training import PruefSeite, TrainingSeite
@@ -15,5 +16,5 @@ SCHRITTE = [
     ModelleSeite, HandySeite,
 ]
 # Selten gebraucht, hinter dem Knopf „Einstellungen“
-EINSTELLUNGEN = [MikrofonSeite, GrundmodellSeite, ErkennungSeite, EinrichtungSeite]
+EINSTELLUNGEN = [MikrofonSeite, GrundmodellSeite, ErkennungSeite, SpeicherSeite, EinrichtungSeite]
 SEITEN = SCHRITTE + EINSTELLUNGEN
