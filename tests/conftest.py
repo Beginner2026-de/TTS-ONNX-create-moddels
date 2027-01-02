@@ -8,7 +8,7 @@ import pytest
 
 from stimmstudio import pfade
 from stimmstudio import sprache as oberflaeche
-from stimmstudio.core import erkennung, karte, projekt
+from stimmstudio.core import erkennung, karte, papierkorb, projekt
 
 
 def kein_netz(*_):
@@ -23,6 +23,9 @@ def daten(tmp_path, monkeypatch):
     monkeypatch.setattr(pfade, "KARTE", tmp_path / "meine_orte.json")
     monkeypatch.setattr(erkennung, "aktiv", lambda: None)
     monkeypatch.setattr(karte, "_hole", kein_netz)
+    # Nie in den echten Papierkorb: hier verschwindet es einfach.
+    monkeypatch.setattr(papierkorb, "_verschiebe", lambda pfad: bool(
+        pfad.rename(tmp_path / f"weg-{len(list(tmp_path.iterdir()))}")))
     oberflaeche.setze("de")
     return tmp_path / "stimmen"
 

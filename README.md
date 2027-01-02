@@ -97,18 +97,16 @@ Vor dem Aufnehmen mit einer fertigen Stimme prüfen, ob die ganze Kette läuft.
 - [ ] Danach „Mein Modell weiter trainieren“ oder wieder ein Grundmodell gewählt
 - [ ] Volles Training mit 2.000 Epochen abgeschlossen
 
-### 6. Vergleichen
+### 6. Modelle
 
-- [ ] Zwischenstände mit eigenem Text verglichen, auch schon während des Trainings
-- [ ] Besten Stand mit „Fürs Handy nehmen“ übernommen
+- [ ] Modelle mit eigenem Text verglichen, auch schon während des Trainings
+- [ ] Nach dem Anhalten: „Neuesten Stand holen“, falls er noch nicht in der Liste steht
+- [ ] Bestes Modell mit „Fürs Handy nehmen“ gewählt
+- [ ] Überflüssige Modelle mit „Ausgewählte löschen …“ in den Papierkorb gelegt
 
-### 7. Export
+### 7. Handy
 
-- [ ] Nur wenn beim Vergleichen nichts übernommen wurde: „Modell erzeugen“
-- [ ] „Wie am Handy“ klingt gut, auch bei „weiter“, „Ausfahrt“ und „Kreuzung“
-
-### 8. Handy
-
+- [ ] „Wie am Handy anhören“ klingt gut, auch bei „weiter“, „Ausfahrt“ und „Kreuzung“
 - [ ] Modell in VoxSherpa importiert (Anleitung unten)
 - [ ] Echte Route mit HERE WeGo getestet, als Beifahrer oder zu Fuß
 
@@ -118,8 +116,9 @@ VoxSherpa kann eigene Piper-Modelle laden und sie ganz Android als Stimme anbiet
 HERE WeGo. Nimm dafür die beiden Dateien aus `export/android/`. Die Dateien aus
 `export/piper/` funktionieren dort nicht, weil `tokens.txt` fehlt.
 
-1. `model.onnx` eindeutig umbenennen, zum Beispiel `anna-ruhig-1.onnx`. VoxSherpa lehnt ein
-   zweites Modell mit gleichem Namen ab. `tokens.txt` behält ihren Namen.
+1. Der Dateiname nennt Person, Stil, Epoche und Trainingsbeginn, zum Beispiel
+   `anna-ruhig_epoche-1300_2027-01-01_22-01.onnx`. So ist er eindeutig, denn VoxSherpa lehnt ein
+   zweites Modell mit gleichem Namen ab. Auch `tokens.txt` behält ihren Namen.
 2. Beide Dateien aufs Handy kopieren.
 3. In VoxSherpa: **Models** → **+** → **Import Local Model**, beide Dateien wählen.
 4. Die Sprache der Stimme wählen, für Deutsch **German**. Sonst ordnet Android sie falsch zu.
@@ -146,8 +145,9 @@ stimmen/                     nur lokal, nie auf GitHub
         ├── training/        Checkpoints und Protokoll
         └── export/
             ├── staende/     Zwischenstände aus dem Training als ONNX
-            ├── piper/       .onnx und .onnx.json für den PC
-            └── android/     model.onnx und tokens.txt für das Handy
+            ├── piper/       das fürs Handy gewählte Modell als .onnx und .onnx.json für den PC
+            ├── android/     dasselbe für das Handy, mit tokens.txt
+            └── handy.json   aus welchem Training und welcher Epoche es stammt
 
 grundmodelle/                Kataloge, geladene Checkpoints, fertige Stimmen und Spracherkennung
 prompts/<sprache>/           Vorlesetexte und Bausteine für Navigationssätze

@@ -171,7 +171,7 @@ def test_vergleich_spielt_der_reihe_nach(app, fenster, stil, monkeypatch):
                         lambda self, datei, satz, ziel: gesprochen.append((datei.stem, satz)))
     monkeypatch.setattr(ton.Spieler, "spiele", lambda self, pfad: gespielt.append(pfad))
     fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
-    v = seite(fenster, "Vergleichen")
+    v = seite(fenster, "Modelle")
     fenster.oeffne(fenster.seiten.index(v))
     v.feld.setPlainText("Mein\neigener Text.")
     v.alle.click()  # vorgewählt sind die zwei neuesten
@@ -185,13 +185,37 @@ def test_vergleich_spielt_der_reihe_nach(app, fenster, stil, monkeypatch):
     v._spiele([v.eintraege[0]])
     v._spiele([v.eintraege[2]])
     warte_auf(app, lambda: len(gespielt) == 3)
-    assert "Epoche 10 " in v.meldung.text()
+    assert "Epoche 10," in v.meldung.text()
 
     # Stopp während des Erzeugens spielt nichts mehr.
     v._spiele([v.eintraege[0]])
     v._halte_an()
     warte_auf(app, lambda: v.arbeit is None)
     assert len(gespielt) == 3
+
+
+def test_ausgewaehlte_modelle_loeschen(fenster, stil, monkeypatch):
+    from stimmstudio.core import modelle, projekt
+    monkeypatch.setattr(modelle, "fertige_stimmen", lambda: [])
+    for epoche in (10, 20, 30):
+        datei = stil.export / f"staende/2027-01-02_18-30-00/epoche-{epoche:05d}.onnx"
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        datei.write_bytes(b"")
+        datei.with_name(datei.name + ".json").write_text("{}")
+    fragen, antwort = [], [QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes]
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: fragen.append(a[2]) or antwort.pop(0))
+    fenster.zustand.waehle(projekt.Person(stil.ordner.parent), stil)
+    v = seite(fenster, "Modelle")
+    fenster.oeffne(fenster.seiten.index(v))
+    v.umschalter.click()
+    assert all(h.isChecked() for h in v.haken.values()) and v.umschalter.text() == "Keins auswählen"
+    v.haken[v.eintraege[0].datei].setChecked(False)  # das neueste behalten
+    v.haken[v.eintraege[2].datei].setChecked(False)  # das älteste behalten
+    v.loeschen.click()
+    assert "Epoche 20," in fragen[0] and "Epoche 30," not in fragen[0] and len(v.eintraege) == 3
+    v.loeschen.click()
+    assert [m.name.split(",")[0] for m in v.eintraege] == ["Epoche 30", "Epoche 10"]
+    assert "Papierkorb" in v.meldung.text()
 
 
 def test_automatisch_weiter(fenster, stil, sprache, monkeypatch):

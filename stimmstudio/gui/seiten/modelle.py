@@ -1,7 +1,8 @@
-"""Zwischenstände und fertige Modelle mit eigenem Text vergleichen."""
+"""Alle Modelle mit eigenem Text vergleichen, eins fürs Handy wählen, Überflüssiges löschen."""
 
 import tempfile
 from collections.abc import Callable
+from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -9,20 +10,21 @@ from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QFrame, QMessageBox, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from ...core import export, modelle, texte
+from ...core import export, modelle, papierkorb, texte
 from ...core.modelle import Modell
 from ...sprache import t
 from .. import ton
-from ..bausteine import Arbeit, Seite, knopf, melde, reihe, text
+from ..bausteine import Arbeit, Befehl, Seite, knopf, komma, melde, reihe, text
 
 
-class VergleichSeite(Seite):
+class ModelleSeite(Seite):
     titel = "Modelle vergleichen"
-    kurz = "Vergleichen"
+    kurz = "Modelle"
     braucht = "stil"
     hinweis = (
-        "Schreib einen Text und hör ihn mit jedem Modell. Während des Trainings kommen hier "
-        "regelmäßig neue Zwischenstände dazu. Mehr Epochen klingen nicht immer besser."
+        "Schreib einen Text und hör ihn mit jedem Modell. Das Training legt hier regelmäßig neue "
+        "Modelle ab. Nimm das, was dir am besten gefällt, fürs Handy. Mehr Epochen klingen nicht "
+        "immer besser."
     )
 
     def baue(self) -> None:
@@ -34,6 +36,16 @@ class VergleichSeite(Seite):
         self.layout_.addLayout(reihe(
             self.alle, self.stopp, None, knopf(t("Anderes ONNX laden …"), self._lade_datei)
         ))
+        self.umschalter = knopf(t("Alle auswählen"), self._waehle_alle)
+        self.loeschen = knopf(t("Ausgewählte löschen …"), self._loesche)
+        self.holen = knopf(t("Neuesten Stand holen"), self._hole)
+        self.holen.setToolTip(t("Macht den letzten Speicherstand aus dem Training anhörbar"))
+        self.layout_.addLayout(reihe(self.umschalter, self.loeschen, None, self.holen))
+        self.befehl = Befehl()
+        self.befehl.setFixedHeight(120)
+        self.befehl.hide()
+        self.befehl.beendet.connect(self._geholt)
+        self.layout_.addWidget(self.befehl)
         self.meldung = text()
         self.layout_.addWidget(self.meldung)
         self.rollen = QScrollArea(widgetResizable=True, frameShape=QFrame.Shape.NoFrame)
@@ -64,12 +76,17 @@ class VergleichSeite(Seite):
         spalte.setContentsMargins(0, 0, 8, 0)
         for m in self.eintraege:
             haken = QCheckBox(self._name(m))
-            haken.setToolTip(str(m.datei))
+            haken.setToolTip(f"{m.datei}\n{self._mb(m.datei.stat().st_size)}")
             haken.setChecked(m.datei in gewaehlt)
             haken.toggled.connect(self._schalte)
             self.haken[m.datei] = haken
             teile = [haken, None]
-            if m.ist_stand:
+            if m.handy:
+                marke = text(t("✓ fürs Handy gewählt"))
+                marke.setWordWrap(False)
+                melde(marke, marke.text(), True)
+                teile.append(marke)
+            elif m.ist_stand:
                 teile.append(knopf(t("Fürs Handy nehmen"), lambda m=m: self._uebernimm(m)))
             teile.append(knopf(t("▶  Anhören"), lambda m=m: self._spiele([m])))
             spalte.addLayout(reihe(*teile))
@@ -90,7 +107,60 @@ class VergleichSeite(Seite):
         return f"{next(p.name for p in modelle.projekt.personen() if p.ordner == m.stil.ordner.parent)} › {m.stil.name} › {m.name}"
 
     def _schalte(self) -> None:
-        self.alle.setEnabled(any(h.isChecked() for h in self.haken.values()))
+        an = [h.isChecked() for h in self.haken.values()]
+        self.alle.setEnabled(any(an))
+        self.loeschen.setEnabled(any(an))
+        self.umschalter.setEnabled(bool(an))
+        self.umschalter.setText(t("Keins auswählen") if an and all(an) else t("Alle auswählen"))
+        self.holen.setEnabled(not self.befehl.laeuft and modelle.neuer_speicherstand(self.zustand.stil))
+
+    @staticmethod
+    def _mb(anzahl: int) -> str:
+        return f"{komma(anzahl / 1e9)} GB" if anzahl >= 1e9 else f"{anzahl / 1e6:.0f} MB"
+
+    def _waehle_alle(self) -> None:
+        an = not all(h.isChecked() for h in self.haken.values())
+        for h in self.haken.values():
+            h.setChecked(an)
+
+    def _loesche(self) -> None:
+        if self._laeuft():
+            return
+        weg = [m for m in self.eintraege if self.haken[m.datei].isChecked()]
+        namen = [self._name(m) for m in weg[:12]] + (["…"] if len(weg) > 12 else [])
+        platz = sum(papierkorb.groesse(d) for m in weg for d in modelle.dateien(m))
+        frage = t("Diese Modelle in den Papierkorb legen?") + "<br><br>" + "<br>".join(
+            f"• {escape(n)}" for n in namen) + "<br><br>" + t(
+            "{anzahl} Modelle, {platz}. Aufnahmen und Training bleiben erhalten.",
+            anzahl=len(weg), platz=self._mb(platz))
+        if any(m.stil and not m.ist_stand for m in weg):
+            frage += " " + t("Das Modell fürs Handy ist dabei.")
+        if QMessageBox.question(self, "Stimmstudio", frage) != QMessageBox.StandardButton.Yes:
+            return
+        self._halte_an()
+        try:
+            modelle.loesche(weg)
+        except OSError as fehler:
+            self.zeige()
+            melde(self.meldung, str(fehler), False)
+            return
+        self.zeige()
+        melde(self.meldung, t("{anzahl} gelöscht. Der Platz wird frei, wenn du den Papierkorb leerst.",
+                              anzahl=len(weg)), True)
+
+    def _hole(self) -> None:
+        stil = self.zustand.stil
+        self.befehl.hide()
+        self.befehl.cli("hole-stand", stil.ordner.parent.name, stil.ordner.name)
+        self.holen.setEnabled(False)
+        melde(self.meldung, t("Der neueste Stand wird umgewandelt. Das dauert einen Moment …"))
+
+    def _geholt(self, gut: bool) -> None:
+        self.befehl.setVisible(not gut)
+        if self.zustand.stil and self.isVisible():
+            self.zeige()
+        melde(self.meldung, t("Der neueste Stand steht jetzt in der Liste.") if gut
+              else t("Fehlgeschlagen. Die Ausgabe unten zeigt den Grund."), gut)
 
     def _spiele_auswahl(self) -> None:
         self._spiele([m for m in self.eintraege if self.haken[m.datei].isChecked()])
@@ -127,7 +197,8 @@ class VergleichSeite(Seite):
         if self._laeuft():
             return
         if export.piper_datei(m.stil).exists():
-            frage = t("Das bisherige fertige Modell durch „{name}“ ersetzen?", name=m.name)
+            frage = t("Fürs Handy ist gerade gewählt: {alt}. Durch „{name}“ ersetzen?",
+                      alt=modelle.handy_name(m.stil) or "?", name=m.name)
             if QMessageBox.question(self, "Stimmstudio", frage) != QMessageBox.StandardButton.Yes:
                 return
         self._halte_an()
@@ -135,7 +206,8 @@ class VergleichSeite(Seite):
 
         def fertig() -> None:
             self.zeige()
-            melde(self.meldung, t("Übernommen: {name}. Weiter geht es im Schritt „Handy“.", name=m.name), True)
+            melde(self.meldung, t("Fürs Handy gewählt: {name}. Weiter geht es im Schritt „Handy“.",
+                                  name=m.name), True)
             self.stand_geaendert.emit()
 
         self._arbeite(lambda: modelle.uebernimm(m), fertig)
@@ -183,3 +255,9 @@ class VergleichSeite(Seite):
         self._halte_an()
         if self.arbeit:
             self.arbeit.wait(20000)
+
+    def beschaeftigt(self) -> bool:
+        return self.befehl.laeuft
+
+    def brich_ab(self) -> None:
+        self.befehl.beende()

@@ -1,5 +1,6 @@
 import hashlib
 import http.server
+import os
 import sys
 import threading
 import zipfile
@@ -256,11 +257,62 @@ def test_modelle_finden(stil, tmp_path, monkeypatch):
     modelle.lade_datei(fremd)
     modelle.lade_datei(fremd)
     namen = [m.name for m in modelle.alle(stil)]
-    assert namen == ["Fertiges Modell", "Epoche 1000  (Training vom 02.01.2027 18:30)",
-                     "Epoche 200  (Training vom 02.01.2027 18:30)",
-                     "Epoche 100  (Training vom 02.01.2027 18:30)", "andere"]
+    assert namen[0].startswith("Modell vom ") and namen[0].endswith("Epoche unbekannt")
+    assert namen[1:] == ["Epoche 1000, Training vom 02.01.2027 18:30",
+                         "Epoche 200, Training vom 02.01.2027 18:30",
+                         "Epoche 100, Training vom 02.01.2027 18:30", "andere"]
     with pytest.raises(ValueError, match="json"):
         modelle.lade_datei(ordner / "epoche-00300.onnx")
+
+
+def test_handymodell_behaelt_seinen_namen(stil, monkeypatch):
+    monkeypatch.setattr(export, "wandle_fuer_android", lambda m, ziel, s: (
+        ziel.parent.mkdir(parents=True, exist_ok=True), ziel.write_bytes(m.read_bytes())))
+    ordner = stil.export / "staende/2027-01-02_18-30-00"
+    for epoche in (100, 200):
+        lege_modell(ordner / f"epoche-{epoche:05d}.onnx")
+    zweihundert, hundert = modelle.von_stil(stil)
+    assert modelle.handy_name(stil) is None
+    modelle.uebernimm(zweihundert)
+    modelle.uebernimm(hundert)  # Es liegt immer nur ein Modell im Handy-Ordner.
+    dateien = [d.name for d in export.android_ordner(stil).iterdir()]
+    assert dateien == ["joerg-weiss-ruhig_epoche-100_2027-01-02_18-30.onnx"]
+    assert modelle.handy_name(stil) == hundert.name == "Epoche 100, Training vom 02.01.2027 18:30"
+    assert [m.handy for m in modelle.von_stil(stil)] == [False, True]
+
+    modelle.loesche([m for m in modelle.von_stil(stil) if m.handy])
+    kopie, rest = modelle.von_stil(stil)  # Die Kopie fürs Handy bleibt und behält den Namen.
+    assert kopie.handy and not kopie.ist_stand and kopie.name == hundert.name
+    assert not hundert.datei.exists() and export.android_datei(stil).exists()
+    modelle.loesche([kopie])
+    assert modelle.von_stil(stil) == [rest] and export.android_datei(stil) is None
+
+
+def test_fremdes_modell_loeschen_laesst_die_datei_liegen(tmp_path, monkeypatch):
+    monkeypatch.setattr(modelle, "fertige_stimmen", lambda: [])
+    fremd = lege_modell(tmp_path / "andere.onnx")
+    modelle.lade_datei(fremd)
+    modelle.loesche(modelle.geladene())
+    assert modelle.geladene() == [] and fremd.exists()
+
+
+def test_neuesten_stand_holen(stil, monkeypatch):
+    import torch
+    monkeypatch.setattr(modelle, "wandle_stand", lambda c, ziel, config: lege_modell(ziel))
+    monkeypatch.setattr(torch, "load", lambda *a, **w: {"epoch": 139})
+    assert not modelle.neuer_speicherstand(stil)
+    letzter = stil.training / "lightning_logs/version_0/checkpoints/last.ckpt"
+    letzter.parent.mkdir(parents=True)
+    letzter.write_bytes(b"x")
+    (stil.training / "config.json").write_text("{}")
+    # Das laufende Training hat schon begonnen, als dieser Stand entstand, das nächste noch nicht.
+    projekt.schreibe_json(stil.training / "lauf.json", {"staende": "2020-01-01_10-00-00"})
+    lege_modell(stil.export / "staende/2099-01-01_10-00-00/epoche-00010.onnx")
+    os.utime(stil.export / "staende/2099-01-01_10-00-00/epoche-00010.onnx", (0, 0))
+    assert modelle.neuer_speicherstand(stil)
+    m = modelle.hole_stand(stil)
+    assert m.name == "Epoche 140, Training vom 01.01.2020 10:00" and m in modelle.von_stil(stil)
+    assert not modelle.neuer_speicherstand(stil)
 
 
 def test_abstand_der_zwischenstaende():

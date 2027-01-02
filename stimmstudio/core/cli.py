@@ -70,7 +70,9 @@ def main(argumente: list[str] | None = None) -> int:
     b.add_argument("--fortsetzen", action="store_true")
     stilbefehl("status", "Stand des Trainings")
     stilbefehl("stoppe", "Training anhalten")
-    b = stilbefehl("exportiere", "ONNX für Piper und Android erzeugen")
+    b = stilbefehl("hole-stand", "Speicherstand aus dem Training als ONNX anhörbar machen")
+    b.add_argument("--checkpoint", type=Path, help="Standard: letzter Stand")
+    b = stilbefehl("exportiere", "dasselbe und gleich fürs Handy nehmen")
     b.add_argument("--checkpoint", type=Path, help="Standard: letzter Stand")
     b = stilbefehl("sprich", "Hörprobe erzeugen")
     b.add_argument("text", nargs="?")
@@ -224,11 +226,12 @@ def _fuehre_aus(a: argparse.Namespace) -> int:
         print(training.status(stil))
     elif a.befehl == "stoppe":
         training.stoppe(stil)
-    elif a.befehl == "exportiere":
-        checkpoint = a.checkpoint or training.letzter_checkpoint(stil)
-        if checkpoint is None:
-            raise ValueError("Noch kein Checkpoint vorhanden.")
-        print(export.exportiere(stil, checkpoint))
+    elif a.befehl in ("hole-stand", "exportiere"):
+        m = modelle.hole_stand(stil, a.checkpoint)
+        print(m.name, m.datei)
+        if a.befehl == "exportiere":
+            modelle.uebernimm(m)
+            print(export.android_datei(stil))
     elif a.befehl == "sprich":
         print(export.sprich(stil, a.text or texte.testsatz(stil.sprache), a.android))
     return 0

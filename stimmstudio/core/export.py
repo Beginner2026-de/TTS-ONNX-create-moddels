@@ -1,8 +1,6 @@
-"""Checkpoint nach ONNX wandeln, für Android umbauen, Hörprobe erzeugen."""
+"""ONNX-Modell für Android umbauen, Hörprobe erzeugen."""
 
 import json
-import shutil
-import subprocess
 import wave
 from pathlib import Path
 
@@ -19,20 +17,9 @@ def android_ordner(stil: Stil) -> Path:
     return stil.export / "android"
 
 
-def exportiere(stil: Stil, checkpoint: Path) -> Path:
-    config = stil.training / "config.json"
-    if not config.exists():
-        raise FileNotFoundError(t("Die config.json aus dem Training fehlt."))
-    ziel = piper_datei(stil)
-    ziel.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        [str(pfade.PYTHON), "-m", "piper_tts.train.export_onnx",
-         "--checkpoint", str(checkpoint), "--output-file", str(ziel)],
-        cwd=pfade.WURZEL, check=True,
-    )
-    shutil.copyfile(config, f"{ziel}.json")
-    wandle_fuer_android(ziel, android_ordner(stil), stil.sprache)
-    return ziel
+def android_datei(stil: Stil) -> Path | None:
+    """Das Modell fürs Handy. Es ist immer nur eins da."""
+    return next(iter(sorted(android_ordner(stil).glob("*.onnx"))), None)
 
 
 def tokens(config: dict) -> list[str]:
@@ -47,6 +34,7 @@ def tokens(config: dict) -> list[str]:
 
 
 def wandle_fuer_android(modell: Path, ziel: Path, sprache: str) -> None:
+    """Schreibt das Modell nach ziel und tokens.txt daneben."""
     import onnx
 
     config = json.loads(Path(f"{modell}.json").read_text(encoding="utf-8"))
@@ -62,9 +50,11 @@ def wandle_fuer_android(modell: Path, ziel: Path, sprache: str) -> None:
     for schluessel, wert in angaben.items():
         eintrag = netz.metadata_props.add()
         eintrag.key, eintrag.value = schluessel, str(wert)
-    ziel.mkdir(parents=True, exist_ok=True)
-    onnx.save(netz, str(ziel / "model.onnx"))
-    (ziel / "tokens.txt").write_text("\n".join(zeilen) + "\n", encoding="utf-8")
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    teil = ziel.with_suffix(".teil")
+    onnx.save(netz, str(teil))
+    teil.replace(ziel)
+    (ziel.parent / "tokens.txt").write_text("\n".join(zeilen) + "\n", encoding="utf-8")
 
 
 def sprich(stil: Stil, text: str, android: bool = False) -> Path:
@@ -74,10 +64,12 @@ def sprich(stil: Stil, text: str, android: bool = False) -> Path:
         import sherpa_onnx
         import soundfile as sf
 
-        ordner = android_ordner(stil)
+        ordner, modell = android_ordner(stil), android_datei(stil)
+        if modell is None:
+            raise ValueError(t("Wähle zuerst im Schritt „Modelle“ ein Modell fürs Handy."))
         config = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
             vits=sherpa_onnx.OfflineTtsVitsModelConfig(
-                model=str(ordner / "model.onnx"), tokens=str(ordner / "tokens.txt"),
+                model=str(modell), tokens=str(ordner / "tokens.txt"),
                 data_dir=str(pfade.PIPER / "src/piper_tts/espeak-ng-data"),
             ),
             num_threads=2,

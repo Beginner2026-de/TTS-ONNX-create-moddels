@@ -163,35 +163,34 @@ HILFE: dict[str, list[tuple[str, str]]] = {
         ("Fortsetzen",
          "Macht ein angehaltenes Training weiter. Es gilt die Epochenzahl vom ersten Start."),
     ],
-    "Vergleichen": [
-        ("Zwischenstand",
-         "Ein fertiges Modell von unterwegs, zum Beispiel nach 500 Epochen. So hörst du, wie "
-         "sich die Stimme entwickelt."),
+    "Modelle": [
+        ("Name des Modells",
+         "Die Epoche sagt, wie lange die Stimme schon gelernt hatte. Dahinter steht, wann dieses "
+         "Training begonnen hat. Genau so heißt das Modell auch im Schritt „Handy“."),
         ("Ausgewählte nacheinander anhören",
          "Spricht deinen Text mit jedem angehakten Modell. Achte auf Aussprache, Betonung und "
          "Rauschen."),
         ("Fürs Handy nehmen",
          "Bereitet genau dieses Modell für dein Handy vor. Nimm das, was dir am besten gefällt, "
          "nicht automatisch das letzte."),
+        ("Neuesten Stand holen",
+         "Das Training legt nur ab und zu ein Modell zum Anhören ab. Damit bekommst du den "
+         "letzten Speicherstand sofort, zum Beispiel nach dem Anhalten."),
+        ("Ausgewählte löschen …",
+         "Legt die angehakten Modelle in den Papierkorb. Vorher siehst du noch einmal, welche das "
+         "sind. Das Modell fürs Handy ist eine eigene Kopie und bleibt erhalten, auch wenn du "
+         "seinen Eintrag löschst."),
         ("Anderes ONNX laden …",
          "Öffnet eine Piper-Stimme von deinem PC zum Mitvergleichen. ONNX ist das Dateiformat "
          "der fertigen Stimme."),
     ],
-    "Export": [
-        ("Speicherstand",
-         "Der Punkt im Training, aus dem das Modell entsteht. Im Zweifel nimm den letzten Stand."),
-        ("Modell erzeugen",
-         "Macht aus dem Speicherstand eine fertige Stimme für PC und Handy."),
-        ("Mit Piper anhören",
-         "Spielt deinen Text mit der PC-Fassung ab."),
-        ("Wie am Handy anhören",
-         "Spielt deinen Text so ab, wie die Android-App ihn spricht. Klingt das gut, passt es "
-         "auch am Handy."),
-    ],
     "Handy": [
-        ("model.onnx",
-         "Deine fertige Stimme. Gib jeder Datei einen eigenen Namen, sonst lehnt VoxSherpa die "
-         "zweite ab."),
+        ("Wie am Handy anhören",
+         "Spielt deinen Text so ab, wie die Android-App ihn spricht. Achte auf „ei“, „au“ und "
+         "„eu“. Klingt das gut, passt es auch am Handy."),
+        ("Datei mit .onnx",
+         "Deine fertige Stimme. Im Namen stehen Person, Sprechstil, Epoche und Beginn des "
+         "Trainings. So erkennst du sie am Handy wieder."),
         ("tokens.txt",
          "Die Liste der Laute, die zur Stimme gehört. Ohne sie lässt sich die Stimme am Handy "
          "nicht laden. Den Namen nicht ändern."),
